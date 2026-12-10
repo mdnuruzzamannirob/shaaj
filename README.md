@@ -99,8 +99,7 @@ the drafting blueprints outside the public repository.
 
 The pnpm monorepo contains the Next.js web and NestJS API scaffolds. The root workspace discovers packages under
 `apps/*` and `packages/*`. See [ADR-023](docs/04-architecture/adr/README.md#adr-023) for the workspace and Turborepo
-decisions. The root lockfile serves the workspace. A scaffold lockfile is also tracked under `apps/web`, so the
-repository still has two lockfiles.
+decisions. The root `pnpm-lock.yaml` is the shared lockfile for the workspace.
 
 ```text
 SHAAJ/
