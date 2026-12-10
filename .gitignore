@@ -7,6 +7,9 @@ dist/
 coverage/
 *.tsbuildinfo
 
+# Generated Prisma client
+/apps/api/src/generated/prisma/
+
 # Local environment and secrets
 .env
 .env.*
@@ -18,3 +21,8 @@ coverage/
 
 # Turborepo local cache
 .turbo/
+
+# AI tools
+.agents
+.claude
+.windsurf
