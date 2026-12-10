@@ -1,16 +1,13 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import 'dotenv/config';
+import { getDatabaseUrl } from './config/database-url';
 import { PrismaClient } from './generated/prisma/client';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleDestroy {
   constructor() {
-    const connectionString = process.env.DATABASE_URL;
-
-    if (!connectionString) {
-      throw new Error('DATABASE_URL is required');
-    }
+    const connectionString = getDatabaseUrl(process.env.DATABASE_URL);
 
     super({ adapter: new PrismaPg({ connectionString }) });
   }
