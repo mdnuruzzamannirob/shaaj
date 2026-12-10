@@ -314,8 +314,8 @@ importers:
         specifier: 16.5.1
         version: 16.5.1(@typescript-eslint/parser@8.75.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3))(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)
       tailwindcss:
-        specifier: 4.3.3
-        version: 4.3.3
+        specifier: 4.3.5
+        version: 4.3.5
       typescript:
         specifier: ^5
         version: 5.9.3
@@ -1481,6 +1481,9 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
+
+  '@rolldown/pluginutils@1.1.1':
+    resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
 
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
@@ -3628,8 +3631,8 @@ packages:
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
 
-  minimizer-webpack-plugin@5.16.0:
-    resolution: {integrity: sha512-jUhMjI2Bmz5M4QGZUfPSIoowY9fIl+bFqGm4ZKadKrEreK2JDVaqtBwPcwincRvWg4b0lawKzdcb8Ag/4+WLwg==}
+  minimizer-webpack-plugin@5.15.0:
+    resolution: {integrity: sha512-Hq9fxhXGzaLlC9fbTlDhvUHrxEWIvIUjRI0CC1FZXQOgj1vgWjfcKLX1MJ6D1lCytfLKIAB+Hxd5Y0VInOn8Hw==}
     engines: {node: '>= 10.13.0'}
     peerDependencies:
       '@minify-html/node': '*'
@@ -4152,8 +4155,8 @@ packages:
   scheduler@0.28.0:
     resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
 
-  schema-utils@4.8.7:
-    resolution: {integrity: sha512-TL0+BLZQMYoG5cSl7jn7SnQKYXMZPrffVBvvQHI47awo/mYo708xdEepGvK6LZ+Y1in9lo7EfcrO7R//OQifZQ==}
+  schema-utils@4.8.6:
+    resolution: {integrity: sha512-p1AakpIb7UaoNejuUDx3I4Szh1rRrTurfbHpdyeUvOLWeZ+2D93xepCWWb1bhA9l/Ca0msnHIxtRAVXknESeHA==}
     engines: {node: '>= 10.13.0'}
     hasBin: true
     peerDependencies:
@@ -4375,6 +4378,9 @@ packages:
 
   tailwindcss@4.3.3:
     resolution: {integrity: sha512-gOhV3P7ufE62QDGg1zVaTgCR+EtPv92k2nIhVcVKcLmxT1sUBsQGhnZj175j+MqRt4zLF7ic+sCYjfhxMxj7YQ==}
+
+  tailwindcss@4.3.5:
+    resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
 
   tapable@2.3.6:
     resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
@@ -5775,6 +5781,8 @@ snapshots:
 
   '@rolldown/binding-win32-x64-msvc@1.4.0':
     optional: true
+
+  '@rolldown/pluginutils@1.1.1': {}
 
   '@rolldown/pluginutils@1.1.2': {}
 
@@ -7993,10 +8001,10 @@ snapshots:
 
   minimist@1.2.8: {}
 
-  minimizer-webpack-plugin@5.16.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(lightningcss@1.32.0)(postcss@8.5.23)(sharp@0.35.6(@types/node@24.19.4))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(lightningcss@1.32.0)(postcss@8.5.23)(sharp@0.35.6(@types/node@24.19.4))):
+  minimizer-webpack-plugin@5.15.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(lightningcss@1.32.0)(postcss@8.5.23)(sharp@0.35.6(@types/node@24.19.4))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(lightningcss@1.32.0)(postcss@8.5.23)(sharp@0.35.6(@types/node@24.19.4))):
     dependencies:
       jest-worker: 27.5.1
-      schema-utils: 4.8.7(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(lightningcss@1.32.0)(postcss@8.5.23)(sharp@0.35.6(@types/node@24.19.4)))
+      schema-utils: 4.8.6(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(lightningcss@1.32.0)(postcss@8.5.23)(sharp@0.35.6(@types/node@24.19.4)))
       terser: 5.51.4
       webpack: 5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(lightningcss@1.32.0)(postcss@8.5.23)(sharp@0.35.6(@types/node@24.19.4))
     optionalDependencies:
@@ -8472,7 +8480,7 @@ snapshots:
   rolldown@1.4.0:
     dependencies:
       '@oxc-project/types': 0.161.0
-      '@rolldown/pluginutils': 1.1.2
+      '@rolldown/pluginutils': 1.1.1
     optionalDependencies:
       '@rolldown/binding-android-arm-eabi': 1.4.0
       '@rolldown/binding-android-arm64': 1.4.0
@@ -8540,7 +8548,7 @@ snapshots:
 
   scheduler@0.28.0: {}
 
-  schema-utils@4.8.7(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(lightningcss@1.32.0)(postcss@8.5.23)(sharp@0.35.6(@types/node@24.19.4))):
+  schema-utils@4.8.6(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(lightningcss@1.32.0)(postcss@8.5.23)(sharp@0.35.6(@types/node@24.19.4))):
     dependencies:
       '@types/json-schema': 7.0.15
       ajv: 8.20.0
@@ -8867,6 +8875,8 @@ snapshots:
 
   tailwindcss@4.3.3: {}
 
+  tailwindcss@4.3.5: {}
+
   tapable@2.3.6: {}
 
   terser@5.51.4:
@@ -9182,8 +9192,8 @@ snapshots:
       events: 3.3.0
       graceful-fs: 4.2.12
       mime-db: 1.54.0
-      minimizer-webpack-plugin: 5.16.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(lightningcss@1.32.0)(postcss@8.5.23)(sharp@0.35.6(@types/node@24.19.4))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(lightningcss@1.32.0)(postcss@8.5.23)(sharp@0.35.6(@types/node@24.19.4)))
-      schema-utils: 4.8.7(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(lightningcss@1.32.0)(postcss@8.5.23)(sharp@0.35.6(@types/node@24.19.4)))
+      minimizer-webpack-plugin: 5.15.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(lightningcss@1.32.0)(postcss@8.5.23)(sharp@0.35.6(@types/node@24.19.4))(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(lightningcss@1.32.0)(postcss@8.5.23)(sharp@0.35.6(@types/node@24.19.4)))
+      schema-utils: 4.8.6(webpack@5.113.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(lightningcss@1.32.0)(postcss@8.5.23)(sharp@0.35.6(@types/node@24.19.4)))
       tapable: 2.3.6
       watchpack: 2.6.4
       webpack-sources: 3.7.1
