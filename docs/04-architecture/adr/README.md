@@ -1,7 +1,7 @@
 # SHAAJ — Architecture Decision Records
 
 | Attribute | Value |
-| --- | --- |
+| --------------------------------- | ------------------------------------------------------------------------------------------ |
 | Collection ID | SHAAJ-ADR-001 |
 | Version | 1.0 |
 | Owner | Project Owner |
@@ -40,7 +40,7 @@ packaging. The root approval register records the accepted collection.
 ### Reference baseline
 
 | Reference | Responsibility |
-| --- | --- |
+| ------------------------------------------------------ | --------------------------------------------------------- |
 | [Project Charter](../../01-product/project-charter.md) | Scope, authorization and success criteria |
 | [BRD](../../01-product/business-requirements.md) | Business requirements |
 | [BRP](../../01-product/business-rules.md) | Rules, invariants, policy values |
@@ -89,7 +89,7 @@ All decisions below are accepted selections; implementation evidence is pending.
 narrative, ADR-002–026 are source-supported elaborations.
 
 | ID | Original decision (verbatim) | Evidence |
-| --- | --- | --- |
+| ------------------- | ------------------------------------------- | -------- |
 | [ADR-001](#adr-001) | Modular Monolith architecture | Pending |
 | [ADR-002](#adr-002) | TypeScript across frontend and backend | Pending |
 | [ADR-003](#adr-003) | Next.js App Router frontend | Pending |
@@ -938,6 +938,8 @@ Access, refund support, query semantics, webhook verification and credentials pe
 
 ### ADR-016 — Mock/manual courier integration
 
+**Current decision (11 December 2026):** Use Pathao sandbox with mock/manual fallback. Sandbox capabilities remain subject to integration testing; live dispatch is excluded.
+
 - **Decision status:** Accepted baseline (Phase 05).
 - **Evidence status:** Pending.
 - **Source:** register line 8033; §§5.35; 4.26; 4.47.
@@ -1275,7 +1277,9 @@ Reproducible low-overhead single-host portfolio deployment.
 
 **Original selection:** Docker Compose initial deployment.
 
-**Effective scope (source-supported):** Docker Compose initial web/API/worker/PostgreSQL with Caddy reverse proxy,
+**Current decision (11 December 2026):** Nginx replaces Caddy as the selected reverse proxy.
+
+**Historical source scope:** Docker Compose initial web/API/worker/PostgreSQL with Caddy reverse proxy,
 private DB network and persistent volume, off-host media/backups; separate migration step and controlled deployment.
 
 #### Alternatives and provenance
@@ -1330,6 +1334,10 @@ Single developer needs shared tooling and synchronized contracts across web/API.
 **Effective scope (source-supported):** pnpm workspace monorepo, apps/web and apps/api, packages/contracts and
 packages/config, infra and tests, one lockfile; approved lean docs tree.
 
+**Owner decision (11 December 2026):** Add Turborepo for workspace task orchestration alongside pnpm. pnpm remains the
+package manager and workspace authority. Turborepo is not yet installed or configured; task execution and caching
+remain unverified. This addition does not change package boundaries or replace the original workspace selection.
+
 #### Alternatives and provenance
 
 Source selects workspace layout. Proposed comparison: multi-repo (cross-repo coordination), alternative npm/yarn
@@ -1351,7 +1359,10 @@ Dependency direction, package exports and CI workspace boundaries need maintenan
 #### Validation plan and evidence — planned
 
 SPIKE-001: reproducible install and builds, generated client compatibility, secret isolation and independent app/worker
-entrypoints. Evidence: not yet available.
+entrypoints. For Turborepo, verify task selection and dependency ordering, cache hits and invalidation, output
+restoration,
+environment-sensitive builds, and nonzero failure propagation. Development tasks must not cache long-running processes;
+integration tests depending on external state must not reuse stale results. Evidence: not yet available.
 
 #### Revisit criteria — proposed analytical triggers
 
@@ -1645,7 +1656,7 @@ IDs are blueprint-local. “Documented” means the design concern is recorded, 
 all open technical gates below, the owner remains Project Owner; resolve at the named stage with evidence.
 
 | Finding | Severity | Related ADR | Evidence / gap | Handling and remaining gate | Disposition |
-| --- | --- | --- | --- | --- | --- |
+| ------- | -------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | ADR-A01 | Medium | 001–026 | Only one complete narrative in §5.52 | Preserve all original titles, ADR-001 full example and source anchors; elaborate 25 other records without pretending historical narratives exist. | Documented; no runtime verification claimed |
 | ADR-A02 | High | 001–026 | Accepted architecture versus validated implementation conflated easily | Separate accepted selection, narrative approval and evidence status; leave all spike results pending unless evidence exists. | Documented; no runtime verification claimed |
 | ADR-A03 | Medium | 002, 007, 008, 009, 012–014, 017, 019, 020, 023–026 | Not all alternatives explicitly recorded | Label new comparison as proposed analysis, avoid claims of previous evaluation or rejection. | Documented; no runtime verification claimed |
@@ -1680,7 +1691,7 @@ all open technical gates below, the owner remains Project Owner; resolve at the 
 The following gates carry forward; none has been closed by document approval.
 
 | Topic | Reference | Required resolution stage |
-| --- | --- | --- |
+| ----------------------------------------------------------- | --------------------------- | --------------------------------------------------------------- |
 | Runtime/framework compatibility and pinned versions | ADR-002–006, 023 | SPIKE-001, before framework-dependent development |
 | Checkout coordinator/shared transaction propagation | ADR-001, 004, 006, 008, 009 | SPIKE-003; before atomic order operations |
 | Physical schema, global lock graph and money/cost residuals | ADR-005–009, 025 | DBD + relevant feature design; concurrency and finance tests |
@@ -1729,7 +1740,7 @@ package pin, permission grant, financial convention or provider approval has bee
 ## Appendix A — Source Traceability
 
 | Source | Content |
-| --- | --- |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `SHAAJ.md` §5.52, lines 8018–8043 | 26 exact original decision titles; order matches index |
 | §5.52, lines 8047–8092 | ADR-001 complete narrative, historically Proposed — Pending Approval; subsequently accepted |
 | §5.3–5.6 | Drivers, architecture comparison, stack rationale, recorded alternatives, excluded technologies |
@@ -1752,7 +1763,7 @@ The following are the six comparisons actually recorded in §5.5, translated int
 comparisons in reconstructed records are labelled analytical unless source-supported.
 
 | Selected | Alternatives | Recorded rationale (English paraphrase) |
-| --- | --- | --- |
+| --------------- | --------------------------- | ------------------------------------------------------- |
 | Next.js | Vite + React SPA | Public catalog SEO and rendering support |
 | NestJS | Express, Fastify standalone | Structured backend organization |
 | PostgreSQL | MySQL, MongoDB | Relational commerce model and transaction requirements |
@@ -1763,7 +1774,7 @@ comparisons in reconstructed records are labelled analytical unless source-suppo
 ### A.2 Initial exclusions (original §5.6, English paraphrase)
 
 | Technology | Reason |
-| --- | --- |
+| ------------- | -------------------------------------------------------------- |
 | Kubernetes | Unnecessary orchestration at current deployment scale |
 | Kafka | No large-scale event-streaming requirement |
 | Elasticsearch | Initial 2,000-product catalog can use PostgreSQL |

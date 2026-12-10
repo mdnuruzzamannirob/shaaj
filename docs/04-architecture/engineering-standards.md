@@ -15,24 +15,56 @@ blueprint. No execution date, independent sign-off, tool installation or test re
 
 ## Contents
 
-- [00. Document Control](#section-00-document-control)
-- [01. Engineering Principles](#section-01-engineering-principles)
-- [02. Toolchain & Development Environment](#section-02-toolchain-development-environment)
-- [03. Repository & Module Conventions](#section-03-repository-module-conventions)
-- [04. Coding Conventions](#section-04-coding-conventions)
-- [05. Frontend Engineering](#section-05-frontend-engineering)
-- [06. Backend & Integration Engineering](#section-06-backend-integration-engineering)
-- [07. Data & Transaction Engineering](#section-07-data-transaction-engineering)
-- [08. Secure Engineering & Observability](#section-08-secure-engineering-observability)
-- [09. Git & Development Workflow](#section-09-git-development-workflow)
-- [10. Testing Standards & Evidence](#section-10-testing-standards-evidence)
-- [11. CI/CD & Release Engineering](#section-11-ci-cd-release-engineering)
-- [12. Quality Gates & Defect Management](#section-12-quality-gates-defect-management)
-- [13. Kickoff & Technical Validation](#section-13-kickoff-technical-validation)
-- [14. Change Control, Open Decisions & Maintenance](#section-14-change-control-open-decisions-maintenance)
-- [15. Approval](#section-15-approval)
-- [Appendix A — Review and Work Item Templates](#section-appendix-a-review-and-work-item-templates)
-- [Appendix B — Source Traceability and Document Validation](#section-appendix-b-source-traceability-and-document-validation)
+- [SHAAJ — Engineering Standards](#shaaj--engineering-standards)
+  - [Contents](#contents)
+  - [00. Document Control](#00-document-control)
+  - [01. Engineering Principles](#01-engineering-principles)
+    - [1.1 Maintainability and testability obligations (source §3.29)](#11-maintainability-and-testability-obligations-source-329)
+  - [02. Toolchain \& Development Environment](#02-toolchain--development-environment)
+    - [2.1 Environment separation (source §5.44)](#21-environment-separation-source-544)
+  - [03. Repository \& Module Conventions](#03-repository--module-conventions)
+  - [04. Coding Conventions](#04-coding-conventions)
+  - [05. Frontend Engineering](#05-frontend-engineering)
+  - [06. Backend \& Integration Engineering](#06-backend--integration-engineering)
+    - [6.1 API, provider adapters and durable processing](#61-api-provider-adapters-and-durable-processing)
+  - [07. Data \& Transaction Engineering](#07-data--transaction-engineering)
+  - [08. Secure Engineering \& Observability](#08-secure-engineering--observability)
+    - [8.1 Logging, audit and recovery](#81-logging-audit-and-recovery)
+  - [09. Git \& Development Workflow](#09-git--development-workflow)
+    - [9.1 Branch and commit conventions (source §7.41)](#91-branch-and-commit-conventions-source-741)
+    - [9.2 Work item fields and workflow (source §7.43)](#92-work-item-fields-and-workflow-source-743)
+  - [10. Testing Standards \& Evidence](#10-testing-standards--evidence)
+    - [10.1 Test categories (source §5.49)](#101-test-categories-source-549)
+    - [10.2 Critical design verification matrix (source §5.50)](#102-critical-design-verification-matrix-source-550)
+    - [10.3 Test practices and evidence](#103-test-practices-and-evidence)
+    - [10.4 Performance verification (source §3.24)](#104-performance-verification-source-324)
+      - [Performance test baseline](#performance-test-baseline)
+  - [11. CI/CD \& Release Engineering](#11-cicd--release-engineering)
+    - [11.1 Release acceptance criteria (source §7.52)](#111-release-acceptance-criteria-source-752)
+  - [12. Quality Gates \& Defect Management](#12-quality-gates--defect-management)
+    - [Definition of Ready (source §7.36)](#definition-of-ready-source-736)
+    - [Definition of Done (source §7.37)](#definition-of-done-source-737)
+    - [Quality gates (source §7.38)](#quality-gates-source-738)
+    - [Defect severity (source §7.39)](#defect-severity-source-739)
+    - [Milestone verification (source §7.40)](#milestone-verification-source-740)
+    - [Gate application (derived practice)](#gate-application-derived-practice)
+  - [13. Kickoff \& Technical Validation](#13-kickoff--technical-validation)
+    - [13.1 Architecture validation spikes (source §7.15)](#131-architecture-validation-spikes-source-715)
+    - [13.2 Iteration 01 scope (source §7.26; planning estimate)](#132-iteration-01-scope-source-726-planning-estimate)
+    - [13.3 Phase 08 kickoff sequence (source lines 12688–12711)](#133-phase-08-kickoff-sequence-source-lines-1268812711)
+  - [14. Change Control, Open Decisions \& Maintenance](#14-change-control-open-decisions--maintenance)
+    - [14.1 Initial candidate resolution gates](#141-initial-candidate-resolution-gates)
+    - [14.2 Audit handoff snapshot](#142-audit-handoff-snapshot)
+    - [14.3 Maintenance ownership](#143-maintenance-ownership)
+  - [15. Approval](#15-approval)
+  - [Appendix A — Review and Work Item Templates](#appendix-a--review-and-work-item-templates)
+    - [A.1 Pull request template (source §7.42)](#a1-pull-request-template-source-742)
+    - [A.2 Issue template (source §7.44)](#a2-issue-template-source-744)
+    - [A.3 Verification evidence record (derived example)](#a3-verification-evidence-record-derived-example)
+  - [Appendix B — Source Traceability and Document Validation](#appendix-b--source-traceability-and-document-validation)
+    - [B.1 Original conversation source map](#b1-original-conversation-source-map)
+    - [B.2 Planning decision references (source §7.55; historical extract)](#b2-planning-decision-references-source-755-historical-extract)
+    - [B.3 Validation and limitations](#b3-validation-and-limitations)
 
 <a id="section-00-document-control"></a>
 
@@ -94,6 +126,7 @@ scope, failures and evidence.
 | Runtime | TypeScript on Node.js 24 LTS; PostgreSQL 18; Next.js App Router, React, NestJS, Prisma; pnpm workspace | Baseline selection, compatibility not proven; SPIKE-001 |
 | Package versions | Pin compatible framework/package versions using committed pnpm lockfile | Baseline; exact versions, pnpm and runtime pin file pending |
 | Installation | Clean local/CI install from locked dependency graph; use the same package manager version | Derived; proposed `pnpm install --frozen-lockfile` after bootstrap; verify command works |
+| Task orchestration | Turborepo alongside pnpm workspaces | Selected by owner; installation, task graph and cache behavior pending verification |
 | Shared config | `packages/config` owns shared lint and TS configuration; per-app overrides only when justified | Baseline path; exact config and scripts candidate |
 | Source generation | `packages/contracts` generated typed API client from OpenAPI; regeneration reviewed with contract changes | Baseline; generator, drift check and output policy unresolved |
 | Environment setup | Docker Compose local services and Mailpit; mock providers by default; `.env.example` tracked | Baseline; actual service names, ports and commands pending |
@@ -105,6 +138,15 @@ Candidate kickoff settings: root scripts `format:check`, `lint`, `typecheck`, `t
 test command behavior in I01. A root script must fail nonzero on applicable failure. Record verified commands in root
 README/Developer Guide, not two authoritative copies. This document does not generate package.json, lockfile, tsconfig,
 lint config or workflow YAML.
+
+For the Turborepo setup, define package scripts before orchestrating them, and verify actual workspace dependencies
+before
+using dependency-based task ordering. Review build inputs, outputs and relevant environment variables for cache
+correctness;
+do not cache long-running development tasks or tests dependent on external state. Confirm clean-clone installation,
+task failures, cache hits and invalidation before describing the workflow as verified. Remote caching is optional and
+not
+required for local development.
 
 ### 2.1 Environment separation (source §5.44)
 
@@ -141,7 +183,7 @@ shaaj/
   packages/contracts/        # generated client/contracts
   packages/config/           # shared tooling configuration
   infra/docker/
-  infra/caddy/
+  infra/nginx/
   infra/scripts/
   tests/e2e/
   tests/performance/
@@ -397,8 +439,8 @@ repository templates supersede them. No mandatory duplicate daily reports.
 
 | Test type | Tools | Scope |
 | ----------------- | ------------------------------------------ | -------------------------------------------------- |
-| Unit | Jest | Pricing, refund math, eligibility, state guards |
-| Integration | Jest + real PostgreSQL | Transactions, constraints, concurrency |
+| Unit | Vitest | Pricing, refund math, eligibility, state guards |
+| Integration | Vitest + real PostgreSQL | Transactions, constraints, concurrency |
 | API | Supertest | Validation, permissions, response contracts |
 | Provider contract | Mock and sandbox tests | Payment and courier adapters |
 | End-to-end | Playwright | Customer purchase and admin fulfillment |
@@ -438,8 +480,8 @@ repeat all tests.
 
 | Type | Planned convention / evidence | Gate |
 | --- | --- | --- |
-| Unit (Jest) | Deterministic pure domain tests: money/rounding, state guards, eligibility, errors; boundary values and rule branches; meaningful assertions, not snapshot-only | QG-003/004; NFR-035/037 |
-| DB integration (Jest + PostgreSQL) | Apply migrations to isolated DB; concurrent last-SKU, rollback, duplicate mutation, refund cap, return quantities, locks and history; confirm final balances and events | QG-005; SPIKE-002/003 |
+| Unit (Vitest) | Deterministic pure domain tests: money/rounding, state guards, eligibility, errors; boundary values and rule branches; meaningful assertions, not snapshot-only | QG-003/004; NFR-035/037 |
+| DB integration (Vitest + PostgreSQL) | Apply migrations to isolated DB; concurrent last-SKU, rollback, duplicate mutation, refund cap, return quantities, locks and history; confirm final balances and events | QG-005; SPIKE-002/003 |
 | API (Supertest) | Validate DTOs, wire contracts, authorized/unauthorized actors, ownership, state errors, duplicate request, problem format, correlation and PII redaction | QG-004/006; API, AUT |
 | Provider contracts | Deterministic mock for success/failure/timeout/dedup; sandbox only with approved credentials and feature evidence; verify query and safe reconciliation | QG-004/005; SPIKE-004/005 |
 | E2E (Playwright) | Guest & account purchase, admin fulfillment, after-sales; critical paths plus meaningful negative/exception cases; no real payment/courier | QG-004/007/008; NFR-036 |
@@ -453,7 +495,7 @@ for synthetic IDs and explicit state; isolate database records and test sessions
 expiry, avoid uncontrolled network calls and arbitrary sleeps in concurrency checks; exercise actual parallel operations
 with synchronization and assert postconditions, not just HTTP status. Failures are evidence, not a reason to weaken
 invariant or increase retry indefinitely. Track flaky tests as defects; do not use retries to claim a clean first pass.
-Exact database lifecycle, clock injection, test file naming (`*.spec.ts` candidate), Jest config and test environments
+Exact database lifecycle, clock injection, test file naming (`*.spec.ts` candidate), Vitest config and test environments
 remain kickoff decisions.
 
 For each evidence record capture test/requirement/UC/INV references, commit SHA, environment/version/config without

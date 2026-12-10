@@ -8,12 +8,16 @@ December 2026. The next engineering task requires a workstation check. Applicati
 
 ## Contents
 
-- [Project scope](#section-project-scope)
-- [Architecture direction](#section-architecture-direction)
-- [Approved documentation baseline](#section-approved-documentation-baseline)
-- [Repository layout](#section-repository-layout)
-- [Development kickoff](#section-development-kickoff)
-- [Verification and open gates](#section-verification-and-open-gates)
+- [SHAAJ — সাজ](#shaaj--সাজ)
+  - [Contents](#contents)
+  - [Project scope](#project-scope)
+  - [Architecture direction](#architecture-direction)
+  - [Approved documentation baseline](#approved-documentation-baseline)
+    - [Reading and maintenance](#reading-and-maintenance)
+  - [Repository layout](#repository-layout)
+  - [Development kickoff](#development-kickoff)
+    - [Local environment verification — next gate](#local-environment-verification--next-gate)
+  - [Verification and open gates](#verification-and-open-gates)
 
 <a id="section-project-scope"></a>
 
@@ -23,7 +27,8 @@ SHAAJ models an online-first D2C retailer offering contemporary and ethnic-fusio
 portfolio release supports product discovery, variant-level inventory, guest and account checkout, COD and sandbox/mock
 online payment, order fulfillment, returns, exchanges, refunds and role-scoped administration. BDT, Bangladesh-only
 delivery, English interface with Bengali Unicode support, and Asia/Dhaka business time apply. The effective SRS and
-business rules define the exact scope and release priorities. Use synthetic data, mock/manual courier and sandbox/mock
+business rules define the exact scope and release priorities. Use synthetic data, Pathao sandbox or mock/manual
+courier and sandbox/mock
 payments only. No real customer data, real payments, live courier contracts or commercial operation are authorized.
 
 <a id="section-architecture-direction"></a>
@@ -36,7 +41,9 @@ payments only. No real customer data, real payments, live courier contracts or c
   microservices or external broker in the baseline.
 - Cookie-based isolated customer/staff sessions, server-enforced scoped authorization, MFA for privileged access,
   transaction-scoped inventory and monetary invariants.
-- pnpm workspace, Docker Compose, GitHub Actions, Jest/Supertest/Playwright/k6/axe as selected engineering direction.
+- pnpm workspace and Turborepo for package management and task orchestration, respectively; Docker Compose, GitHub Actions,
+  Vitest/Supertest/Playwright/k6/axe are the selected engineering direction. Turborepo setup is planned, not yet
+  installed.
   Exact versions, commands, configurations and feasibility remain subject to implementation validation and SPIKE-001.
   See the architecture and engineering standards for authority.
 
@@ -90,8 +97,10 @@ the drafting blueprints outside the public repository.
 
 ## Repository layout
 
-Current package contains the root README and 21 approved documents. The following implementation directories and files
-are planned, not created by this closeout:
+The pnpm monorepo contains the Next.js web and NestJS API scaffolds. The root workspace discovers packages under
+`apps/*` and `packages/*`. See [ADR-023](docs/04-architecture/adr/README.md#adr-023) for the workspace and Turborepo
+decisions. The root lockfile serves the workspace. A scaffold lockfile is also tracked under `apps/web`, so the
+repository still has two lockfiles.
 
 ```text
 SHAAJ/
@@ -104,22 +113,23 @@ SHAAJ/
 │   ├── 05-design/
 │   ├── 06-planning/
 │   └── 07-quality/
-├── apps/web/                # planned
-├── apps/api/                # planned: API + worker
+├── apps/web/                # Next.js scaffold for storefront and admin
+├── apps/api/                # NestJS API scaffold; worker planned
 ├── packages/contracts/      # planned
 ├── packages/config/         # planned
 ├── infra/docker/            # planned
-├── infra/caddy/             # planned
+├── infra/nginx/             # planned
 ├── infra/scripts/           # planned
 ├── tests/e2e/               # planned
 ├── tests/performance/       # planned
 ├── .github/workflows/       # planned
-├── .gitignore               # planned
+├── .gitignore
 ├── .env.example             # planned
 ├── docker-compose.yml       # planned
-├── pnpm-workspace.yaml      # planned
-├── package.json             # planned
-└── pnpm-lock.yaml           # planned
+├── pnpm-workspace.yaml
+├── package.json
+├── pnpm-lock.yaml
+└── turbo.json               # planned
 ```
 
 Add test specifications/reports, deployment/operations documentation, guides and portfolio outputs as actual evidence

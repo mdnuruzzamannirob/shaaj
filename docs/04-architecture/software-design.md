@@ -1,8 +1,8 @@
 # SHAAJ — Software Design Document
 
-**SHAAJ-SDD-001 | Version 1.0 | Document 09 of 21**  
+**SHAAJ-SDD-001 | Version 1.0 | Document 09 of 21**
 **Status:** Approved · [approval register](../../README.md#section-approved-documentation-baseline).
-**Date:** 10 December 2026  
+**Date:** 10 December 2026
 **Repository:** `docs/04-architecture/software-design.md`
 
 The storefront, administration interface, API and worker share a modular-monolith architecture. This document assigns
@@ -11,26 +11,46 @@ integrations.
 
 ## Contents
 
-- [00. Document Control](#section-00-document-control)
-- [01. Architecture Context & Design Drivers](#section-01-architecture-context-design-drivers)
-- [02. Architecture Selection & Technology Stack](#section-02-architecture-selection-technology-stack)
-- [03. High-Level Design](#section-03-high-level-design)
-- [04. Frontend Architecture](#section-04-frontend-architecture)
-- [05. Backend Architecture](#section-05-backend-architecture)
-- [06. Module Collaboration & Critical Services](#section-06-module-collaboration-critical-services)
-- [07. Persistence & Transaction Architecture](#section-07-persistence-transaction-architecture)
-- [08. API & Authorization Architecture](#section-08-api-authorization-architecture)
-- [09. External Integration Design](#section-09-external-integration-design)
-- [10. Reliability & Asynchronous Processing](#section-10-reliability-asynchronous-processing)
-- [11. Media, Search & Caching](#section-11-media-search-caching)
-- [12. Infrastructure & Deployment](#section-12-infrastructure-deployment)
-- [13. Quality Attributes & Operational Design](#section-13-quality-attributes-operational-design)
-- [14. Repository & Engineering Structure](#section-14-repository-engineering-structure)
-- [15. Architecture Decisions & Design Validation](#section-15-architecture-decisions-design-validation)
-- [16. Outstanding Decisions & Change Governance](#section-16-outstanding-decisions-change-governance)
-- [17. Approval](#section-17-approval)
-- [Appendix A — Original Phase 05 source index](#section-appendix-a-original-phase-05-source-index)
-- [Appendix B — Documentation validation and source limitations](#section-appendix-b-documentation-validation-and-source-limitations)
+- [SHAAJ — Software Design Document](#shaaj--software-design-document)
+  - [Contents](#contents)
+  - [00. Document Control](#00-document-control)
+    - [Baseline documents inspected](#baseline-documents-inspected)
+  - [01. Architecture Context \& Design Drivers](#01-architecture-context--design-drivers)
+    - [Amendment-to-design crosswalk](#amendment-to-design-crosswalk)
+  - [02. Architecture Selection \& Technology Stack](#02-architecture-selection--technology-stack)
+  - [03. High-Level Design](#03-high-level-design)
+    - [System context](#system-context)
+    - [Runtime and deployment boundaries](#runtime-and-deployment-boundaries)
+  - [04. Frontend Architecture](#04-frontend-architecture)
+    - [Frontend data flow](#frontend-data-flow)
+  - [05. Backend Architecture](#05-backend-architecture)
+    - [Backend layers](#backend-layers)
+  - [06. Module Collaboration \& Critical Services](#06-module-collaboration--critical-services)
+    - [Critical logical collaborations](#critical-logical-collaborations)
+    - [Conceptual service contracts — original §5.14](#conceptual-service-contracts--original-514)
+    - [Atomic checkout application sequence](#atomic-checkout-application-sequence)
+    - [Checkout and external initiation](#checkout-and-external-initiation)
+  - [07. Persistence \& Transaction Architecture](#07-persistence--transaction-architecture)
+  - [08. API \& Authorization Architecture](#08-api--authorization-architecture)
+  - [09. External Integration Design](#09-external-integration-design)
+    - [Integration trust and recovery](#integration-trust-and-recovery)
+  - [10. Reliability \& Asynchronous Processing](#10-reliability--asynchronous-processing)
+    - [Outbox and leased worker](#outbox-and-leased-worker)
+  - [11. Media, Search \& Caching](#11-media-search--caching)
+  - [12. Infrastructure \& Deployment](#12-infrastructure--deployment)
+    - [Delivery and recovery flow](#delivery-and-recovery-flow)
+  - [13. Quality Attributes \& Operational Design](#13-quality-attributes--operational-design)
+  - [14. Repository \& Engineering Structure](#14-repository--engineering-structure)
+    - [Original frontend route sketch](#original-frontend-route-sketch)
+    - [Original backend module sketch](#original-backend-module-sketch)
+    - [Original complex order module sketch](#original-complex-order-module-sketch)
+  - [15. Architecture Decisions \& Design Validation](#15-architecture-decisions--design-validation)
+  - [16. Outstanding Decisions \& Change Governance](#16-outstanding-decisions--change-governance)
+    - [Source risk and open-issue references](#source-risk-and-open-issue-references)
+    - [Ownership boundaries and maintenance](#ownership-boundaries-and-maintenance)
+  - [17. Approval](#17-approval)
+  - [Appendix A — Original Phase 05 source index](#appendix-a--original-phase-05-source-index)
+  - [Appendix B — Documentation validation and source limitations](#appendix-b--documentation-validation-and-source-limitations)
 
 <a id="section-00-document-control"></a>
 
@@ -171,10 +191,10 @@ _Source: `SHAAJ.md`, physical lines 6114–6150._
 | Product search | PostgreSQL search and trigram indexes |
 | Object storage | S3-compatible storage |
 | Payment | Mock provider + SSLCOMMERZ sandbox adapter |
-| Courier | Mock provider + authorized manual workflow |
+| Courier | Pathao sandbox, with mock provider and authorized manual fallback |
 | Local email testing | Mailpit |
-| Unit testing | Jest |
-| API integration testing | Jest + Supertest |
+| Unit testing | Vitest |
+| API integration testing | Vitest + Supertest |
 | Browser E2E testing | Playwright |
 | Load testing | k6 |
 | Accessibility testing | axe-core + manual verification |
@@ -182,7 +202,7 @@ _Source: `SHAAJ.md`, physical lines 6114–6150._
 | Package management | pnpm workspaces |
 | Version control | Git + GitHub |
 | Containerization | Docker + Docker Compose |
-| Reverse proxy | Caddy |
+| Reverse proxy | Nginx |
 | CI/CD | GitHub Actions |
 
 _Source: `SHAAJ.md`, physical lines 6160–6169._
@@ -234,7 +254,7 @@ _Source: `SHAAJ.md`, physical lines 6194–6203._
 ## 03. High-Level Design
 
 Only the reverse proxy is publicly exposed for HTTP/HTTPS. Browser requests reach the web app or same-origin API prefix
-through Caddy. Next.js server rendering may call the API on the private network; it must propagate authorized request
+through Nginx. Next.js server rendering may call the API on the private network; it must propagate authorized request
 context without exposing secrets. The API and worker share business modules and PostgreSQL; neither is a separate
 microservice. Database and worker have no public listener. S3-compatible media storage and encrypted backups may be
 off-host. The source assumes a single host initially; no redundancy or availability proof exists.
@@ -259,7 +279,7 @@ flowchart LR
   Shopper[Guest or registered customer] --> SHAAJ[SHAAJ storefront and administration]
   Staff[Authorized staff] --> SHAAJ
   SHAAJ <-->|Sandbox or mock facts| Pay[Payment provider]
-  SHAAJ <-->|Mock or manual shipment facts| Courier[Courier interface]
+  SHAAJ <-->|Sandbox or mock/manual shipment facts| Courier[Courier interface]
   SHAAJ --> Notify[Notification interface]
   SHAAJ --> Media[Object storage]
 ```
@@ -270,7 +290,7 @@ flowchart LR
 flowchart LR
   Browser[Browser] -->|HTTPS| Proxy
   subgraph Host[Initial single host]
-    Proxy[Caddy public ingress] --> Web[Next.js web]
+    Proxy[Nginx public ingress] --> Web[Next.js web]
     Proxy -->|/api/v1| API[NestJS API]
     Web -->|Internal API| API
     API --> DB[(PostgreSQL)]
@@ -279,7 +299,7 @@ flowchart LR
   API --> Adapters[Provider adapters]
   Worker --> Adapters
   Adapters --> Pay[Mock or sandbox payment]
-  Adapters --> Ship[Mock or manual courier]
+  Adapters --> Ship[Pathao sandbox or mock/manual courier]
   Adapters --> Mail[Notification provider]
   Adapters --> S3[(Object storage)]
   DB --> Backup[(Encrypted off-host backup)]
@@ -888,7 +908,7 @@ _Source: `SHAAJ.md`, physical lines 7666–7674._
 Local Compose and test/CI are isolated with deterministic mocks; Mailpit captures email. Staging is production-like and
 synthetic; portfolio demo cannot initiate real payments or live courier dispatch. Separate credentials and startup
 validation enforce this. Commercial production is future and conditional on merchant/provider and legal review. Only
-Caddy accepts public traffic, internal services use private networking. Proposed sizing is not confirmed capacity. One
+Nginx accepts public traffic, internal services use private networking. Proposed sizing is not confirmed capacity. One
 host is a single point of failure; benchmark and resize if needed. Off-host storage/backups reduce loss but do not make
 deployment HA.
 
@@ -965,8 +985,8 @@ _Source: `SHAAJ.md`, physical lines 7779–7789._
 
 | Test type | Tools | Scope |
 | ----------------- | ------------------------------------------ | -------------------------------------------------- |
-| Unit | Jest | Pricing, refund math, eligibility, state guards |
-| Integration | Jest + real PostgreSQL | Transactions, constraints, concurrency |
+| Unit | Vitest | Pricing, refund math, eligibility, state guards |
+| Integration | Vitest + real PostgreSQL | Transactions, constraints, concurrency |
 | API | Supertest | Validation, permissions, response contracts |
 | Provider contract | Mock and sandbox tests | Payment and courier adapters |
 | End-to-end | Playwright | Customer purchase and admin fulfillment |
@@ -988,13 +1008,17 @@ faults, sandbox contract tests confirm only supported behavior. No release with 
 
 ## 14. Repository & Engineering Structure
 
+The target structure is a pnpm workspace monorepo. pnpm manages workspace packages and the shared lockfile.
+Turborepo coordinates package scripts for builds, linting and tests through the root `turbo.json`. See
+[ADR-023](adr/README.md#adr-023) for the decision and its verification criteria.
+
 ```text
 shaaj/
   apps/web/                    # Next.js storefront and admin
   apps/api/                    # NestJS API and worker entrypoints; Prisma migrations
   packages/contracts/          # Generated API client / shared contracts
   packages/config/             # Shared lint/TypeScript config
-  infra/{docker,caddy,scripts}/
+  infra/{docker,nginx,scripts}/
   tests/{e2e,performance}/
   docs/
     01-product/
@@ -1017,6 +1041,7 @@ shaaj/
   .env.example
   docker-compose.yml
   pnpm-workspace.yaml
+  turbo.json                   # Planned workspace task configuration
   package.json
   pnpm-lock.yaml
   README.md
@@ -1309,7 +1334,7 @@ _Source: `SHAAJ.md`, physical lines 8131–8140._
 | ------------------------------------------- | ---------------------------------------------------------------- |
 | OI-001 — Technology stack | Selected; compatibility verification pending |
 | OI-002 — Payment provider | Mock and SSLCOMMERZ sandbox selected; API access/testing pending |
-| OI-003 — Courier provider | Mock/manual selected; live provider deferred |
+| OI-003 — Courier provider | Pathao sandbox selected; mock/manual fallback; live provider deferred |
 | OI-008 — Data retention | Technical design proposed; commercial/legal retention unresolved |
 | OI-009 — Performance testing infrastructure | Deferred to Phase 07–09 |
 | OI-010 — Budget and timeline | Deferred to Phase 07 |

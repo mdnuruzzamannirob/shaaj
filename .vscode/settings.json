@@ -1,3 +1,6 @@
 {
-  "cSpell.words": ["shaaj"]
+  "cSpell.words": ["shaaj"],
+  "[markdown]": {
+    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
+  }
 }

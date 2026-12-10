@@ -1,30 +1,45 @@
 # SHAAJ — Authorization & Permission Matrix
 
-**SHAAJ-AUT-001 · Version 1.0**  
+**SHAAJ-AUT-001 · Version 1.0**
 Software Engineering Case Study — Logical authorization specification
 
 Candidate permissions stay denied until the Project Owner explicitly approves the action and its scope.
 
 ## Contents
 
-- [00. Document Control](#section-00-document-control)
-- [01. Authorization Scope](#section-01-authorization-scope)
-- [02. Actors and Role Model](#section-02-actors-and-role-model)
-- [03. Access Contexts](#section-03-access-contexts)
-- [04. AUTH Rules and Decision Model](#section-04-auth-rules-and-decision-model)
-- [05. Staff Role Responsibilities](#section-05-staff-role-responsibilities)
-- [06. Resource-Action Permission Matrix](#section-06-resource-action-permission-matrix)
-- [07. Customer and Guest Authorization](#section-07-customer-and-guest-authorization)
-- [08. Privileged Assignment and Lifecycle](#section-08-privileged-assignment-and-lifecycle)
-- [09. Financial and Operational Guards](#section-09-financial-and-operational-guards)
-- [10. Data and Audit Access](#section-10-data-and-audit-access)
-- [11. Interface and External Boundaries](#section-11-interface-and-external-boundaries)
-- [12. Use Case Traceability](#section-12-use-case-traceability)
-- [13. Verification](#section-13-verification)
-- [14. Gap and Decision Register](#section-14-gap-and-decision-register)
-- [15. Change Governance and Approval](#section-15-change-governance-and-approval)
-- [Appendix A — Original Permission Matrices and Prose](#section-appendix-a-original-permission-matrices-and-prose)
-- [Appendix B — Source Traceability](#section-appendix-b-source-traceability)
+- [SHAAJ — Authorization \& Permission Matrix](#shaaj--authorization--permission-matrix)
+  - [Contents](#contents)
+  - [00. Document Control](#00-document-control)
+    - [Reference baselines](#reference-baselines)
+  - [01. Authorization Scope](#01-authorization-scope)
+  - [02. Actors and Role Model](#02-actors-and-role-model)
+  - [03. Access Contexts](#03-access-contexts)
+  - [04. AUTH Rules and Decision Model](#04-auth-rules-and-decision-model)
+    - [Effective SRS requirements](#effective-srs-requirements)
+    - [Authorization decision sequence](#authorization-decision-sequence)
+  - [05. Staff Role Responsibilities](#05-staff-role-responsibilities)
+    - [Explicit prose restrictions and grants](#explicit-prose-restrictions-and-grants)
+  - [06. Resource-Action Permission Matrix](#06-resource-action-permission-matrix)
+    - [Matrix interpretation notes](#matrix-interpretation-notes)
+    - [Decomposition validation register](#decomposition-validation-register)
+  - [07. Customer and Guest Authorization](#07-customer-and-guest-authorization)
+  - [08. Privileged Assignment and Lifecycle](#08-privileged-assignment-and-lifecycle)
+  - [09. Financial and Operational Guards](#09-financial-and-operational-guards)
+  - [10. Data and Audit Access](#10-data-and-audit-access)
+  - [11. Interface and External Boundaries](#11-interface-and-external-boundaries)
+  - [12. Use Case Traceability](#12-use-case-traceability)
+  - [13. Verification](#13-verification)
+    - [Original verification excerpts](#original-verification-excerpts)
+    - [Additional matrix-driven verification](#additional-matrix-driven-verification)
+  - [14. Gap and Decision Register](#14-gap-and-decision-register)
+    - [Candidate grant disposition](#candidate-grant-disposition)
+  - [15. Change Governance and Approval](#15-change-governance-and-approval)
+  - [Appendix A — Original Permission Matrices and Prose](#appendix-a--original-permission-matrices-and-prose)
+    - [A.1 Phase 03 preliminary matrix (historical; not additive)](#a1-phase-03-preliminary-matrix-historical-not-additive)
+    - [A.2 Phase 04 business operations — original matrix](#a2-phase-04-business-operations--original-matrix)
+    - [A.3 Phase 04 supporting operations — original matrix](#a3-phase-04-supporting-operations--original-matrix)
+    - [A.4 Explicit prose grants and restrictions](#a4-explicit-prose-grants-and-restrictions)
+  - [Appendix B — Source Traceability](#appendix-b--source-traceability)
 
 <a id="section-00-document-control"></a>
 

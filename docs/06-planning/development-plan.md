@@ -15,24 +15,60 @@
 
 ## Contents
 
-- [00. Document Control](#section-00-document-control)
-- [01. Project Execution Overview](#section-01-project-execution-overview)
-- [02. Development Methodology and Responsibilities](#section-02-development-methodology-and-responsibilities)
-- [03. Planning Assumptions and Constraints](#section-03-planning-assumptions-and-constraints)
-- [04. Scope and Release Strategy](#section-04-scope-and-release-strategy)
-- [05. Work Breakdown Structure](#section-05-work-breakdown-structure)
-- [06. Backlog and Execution Management](#section-06-backlog-and-execution-management)
-- [07. Technical Spike Plan](#section-07-technical-spike-plan)
-- [08. Effort and Capacity Planning](#section-08-effort-and-capacity-planning)
-- [09. Milestones and Relative Schedule](#section-09-milestones-and-relative-schedule)
-- [10. Iteration Planning and Rolling-Wave Roadmap](#section-10-iteration-planning-and-rolling-wave-roadmap)
-- [11. Dependencies and Critical Path](#section-11-dependencies-and-critical-path)
-- [12. Resource and Budget Planning](#section-12-resource-and-budget-planning)
-- [13. Quality Management and Engineering Workflow](#section-13-quality-management-and-engineering-workflow)
-- [14. Governance, Risk, Tracking and Review](#section-14-governance-risk-tracking-and-review)
-- [15. Release and Portfolio Acceptance](#section-15-release-and-portfolio-acceptance)
-- [16. Development Readiness, Approval and Maintenance](#section-16-development-readiness-approval-and-maintenance)
-- [Appendix A — Source Reconciliation and Audit](#section-appendix-a-source-reconciliation-and-audit)
+- [SHAAJ — Development Plan](#shaaj--development-plan)
+  - [Contents](#contents)
+  - [00. Document Control](#00-document-control)
+    - [Purpose and authority](#purpose-and-authority)
+    - [Authoritative document map](#authoritative-document-map)
+    - [Lean maintenance model](#lean-maintenance-model)
+  - [01. Project Execution Overview](#01-project-execution-overview)
+  - [02. Development Methodology and Responsibilities](#02-development-methodology-and-responsibilities)
+  - [03. Planning Assumptions and Constraints](#03-planning-assumptions-and-constraints)
+  - [04. Scope and Release Strategy](#04-scope-and-release-strategy)
+    - [Scope boundaries](#scope-boundaries)
+    - [Early internal vertical slice (MS-002)](#early-internal-vertical-slice-ms-002)
+    - [Scope control](#scope-control)
+  - [05. Work Breakdown Structure](#05-work-breakdown-structure)
+  - [06. Backlog and Execution Management](#06-backlog-and-execution-management)
+    - [Representative decomposition: BL-028](#representative-decomposition-bl-028)
+  - [07. Technical Spike Plan](#07-technical-spike-plan)
+  - [08. Effort and Capacity Planning](#08-effort-and-capacity-planning)
+    - [Three-point estimation](#three-point-estimation)
+    - [Contingency and timeline](#contingency-and-timeline)
+    - [Capacity comparison](#capacity-comparison)
+    - [Forecast and reserve management (proposed procedure)](#forecast-and-reserve-management-proposed-procedure)
+    - [Deferred enhancement effort](#deferred-enhancement-effort)
+  - [09. Milestones and Relative Schedule](#09-milestones-and-relative-schedule)
+    - [Milestone exit conditions (original)](#milestone-exit-conditions-original)
+    - [Cumulative effort and delivery gates (derived/proposed)](#cumulative-effort-and-delivery-gates-derivedproposed)
+  - [10. Iteration Planning and Rolling-Wave Roadmap](#10-iteration-planning-and-rolling-wave-roadmap)
+    - [I01 — Engineering kickoff](#i01--engineering-kickoff)
+    - [I02 — Application and design foundations](#i02--application-and-design-foundations)
+    - [I03 — First catalog and inventory slice](#i03--first-catalog-and-inventory-slice)
+    - [I04 — First shopping slice](#i04--first-shopping-slice)
+    - [I01 evidence and prerequisites (derived/proposed, not accepted work)](#i01-evidence-and-prerequisites-derivedproposed-not-accepted-work)
+    - [Remaining roadmap (original relative iteration windows)](#remaining-roadmap-original-relative-iteration-windows)
+  - [11. Dependencies and Critical Path](#11-dependencies-and-critical-path)
+    - [Dependency gates (source-supported elaboration)](#dependency-gates-source-supported-elaboration)
+  - [12. Resource and Budget Planning](#12-resource-and-budget-planning)
+    - [Development resources](#development-resources)
+    - [Historical hosting reference](#historical-hosting-reference)
+  - [13. Quality Management and Engineering Workflow](#13-quality-management-and-engineering-workflow)
+  - [14. Governance, Risk, Tracking and Review](#14-governance-risk-tracking-and-review)
+    - [Risk and change governance](#risk-and-change-governance)
+    - [Tracking and metrics](#tracking-and-metrics)
+    - [Review cadence](#review-cadence)
+  - [15. Release and Portfolio Acceptance](#15-release-and-portfolio-acceptance)
+    - [Release pipeline (source)](#release-pipeline-source)
+    - [Portfolio deliverables](#portfolio-deliverables)
+  - [16. Development Readiness, Approval and Maintenance](#16-development-readiness-approval-and-maintenance)
+    - [Readiness gates and current disposition](#readiness-gates-and-current-disposition)
+    - [Open planning and technical decisions](#open-planning-and-technical-decisions)
+  - [Appendix A — Source Reconciliation and Audit](#appendix-a--source-reconciliation-and-audit)
+    - [A.1 Source coverage](#a1-source-coverage)
+    - [A.2 Audit findings and follow-up disposition](#a2-audit-findings-and-follow-up-disposition)
+    - [A.3 Original register handoffs](#a3-original-register-handoffs)
+    - [A.4 Verification summary](#a4-verification-summary)
 
 <a id="section-00-document-control"></a>
 
@@ -619,7 +655,7 @@ is 125h (derived); future detailed I05–07 assignments remain open.
 | I01-004 | Preliminary framework setup | SPIKE-001 working build and pinned versions; loop back/revise bootstrap if incompatible |
 | I01-005 | Compatible environment; DB/container access | PostgreSQL/Prisma/Docker local foundation, migration smoke and clean start |
 | I01-006 | Local services/config contracts | Validated environment schema and secret-safe examples; separate local/test/demo config |
-| I01-007 | Reproducible workspace | CI/static/unit-test foundation with failure behavior; exact commands verified, not assumed |
+| I01-007 | Reproducible pnpm workspace; [Turborepo decision](../04-architecture/adr/README.md#adr-023) | Verify root build, lint and test tasks, failure propagation and build cache behavior before using those commands in CI |
 | I01-008 | Real local PostgreSQL and test fixture | SPIKE-002 last-item concurrency result and invariant checks |
 | I01-009 | Shared transaction design + DB | SPIKE-003 cross-module full rollback with injected failure |
 | I01-010 | All evidence available, blockers identified | README reproduction, review of commits/checks, next ready iteration plan |
@@ -735,7 +771,7 @@ to SPIKE-001 and ENG. No additional mandatory framework is selected by this plan
 | API documentation | OpenAPI / Swagger |
 | API testing | Bruno, Postman or equivalent |
 | Database inspection | Prisma Studio, DBeaver or equivalent |
-| Automated testing | Jest, Supertest, Playwright |
+| Automated testing | Vitest, Supertest, Playwright |
 | Performance testing | k6 |
 | Accessibility testing | axe-core |
 | Local email | Mailpit |

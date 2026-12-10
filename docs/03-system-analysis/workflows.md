@@ -4,26 +4,60 @@ Software Engineering Case Study | SHAAJ-WFS-001 v1.0
 
 ## Contents
 
-- [00. Document Control](#section-00-document-control)
-- [01. Workflow Conventions and Event Semantics](#section-01-workflow-conventions-and-event-semantics)
-- [02. Workflow Inventory and Traceability](#section-02-workflow-inventory-and-traceability)
-- [03. Identity, Catalog and Cart Workflows](#section-03-identity-catalog-and-cart-workflows)
-- [04. Checkout and Atomic Order Placement](#section-04-checkout-and-atomic-order-placement)
-- [05. Order Fulfillment State Machine](#section-05-order-fulfillment-state-machine)
-- [06. Payment Position and Payment Attempt Models](#section-06-payment-position-and-payment-attempt-models)
-- [07. Inventory Reservation and Stock Movements](#section-07-inventory-reservation-and-stock-movements)
-- [08. Shipment State Machine and Delivery Workflows](#section-08-shipment-state-machine-and-delivery-workflows)
-- [09. Cancellation and Expiry Coordination](#section-09-cancellation-and-expiry-coordination)
-- [10. Return and Inspection State Machine](#section-10-return-and-inspection-state-machine)
-- [11. Exchange and Replacement Workflow](#section-11-exchange-and-replacement-workflow)
-- [12. Refund Obligation and Execution State Machine](#section-12-refund-obligation-and-execution-state-machine)
-- [13. Collection, Settlement and Financial Recognition](#section-13-collection-settlement-and-financial-recognition)
-- [14. Cross-domain Events, Background Jobs and Recovery](#section-14-cross-domain-events-background-jobs-and-recovery)
-- [15. Combined State Scenarios and Decision Tables](#section-15-combined-state-scenarios-and-decision-tables)
-- [16. Exception and Verification Traceability](#section-16-exception-and-verification-traceability)
-- [17. Outstanding Decisions, Maintenance and Approval](#section-17-outstanding-decisions-maintenance-and-approval)
-- [Appendix A — Source Anchors and Reconciliation](#section-appendix-a-source-anchors-and-reconciliation)
-- [Appendix B — Workflow / State Domain Crosswalk](#section-appendix-b-workflow-state-domain-crosswalk)
+- [SHAAJ — System Workflows \& State Machines](#shaaj--system-workflows--state-machines)
+  - [Contents](#contents)
+  - [00. Document Control](#00-document-control)
+    - [00.1 References and interpretation](#001-references-and-interpretation)
+  - [01. Workflow Conventions and Event Semantics](#01-workflow-conventions-and-event-semantics)
+    - [01.1 Independent state domains](#011-independent-state-domains)
+  - [02. Workflow Inventory and Traceability](#02-workflow-inventory-and-traceability)
+  - [03. Identity, Catalog and Cart Workflows](#03-identity-catalog-and-cart-workflows)
+    - [03.1 WF-01 — Identity and protected access](#031-wf-01--identity-and-protected-access)
+    - [03.2 WF-02 / WF-11 — Product discovery, publication and maintenance](#032-wf-02--wf-11--product-discovery-publication-and-maintenance)
+    - [03.3 WF-03 — Cart and guest merge](#033-wf-03--cart-and-guest-merge)
+    - [03.4 WF-07 — Protected order access, receipt, tracking and policies](#034-wf-07--protected-order-access-receipt-tracking-and-policies)
+    - [03.5 WF-09 — Optional customer features](#035-wf-09--optional-customer-features)
+    - [03.6 WF-10 — Staff access, support and governance](#036-wf-10--staff-access-support-and-governance)
+    - [03.7 WF-20 — Policy content and optional marketing/reporting](#037-wf-20--policy-content-and-optional-marketingreporting)
+  - [04. Checkout and Atomic Order Placement](#04-checkout-and-atomic-order-placement)
+  - [05. Order Fulfillment State Machine](#05-order-fulfillment-state-machine)
+  - [06. Payment Position and Payment Attempt Models](#06-payment-position-and-payment-attempt-models)
+    - [06.1 Overall payment position (original five concepts)](#061-overall-payment-position-original-five-concepts)
+    - [06.2 Individual payment attempt (seven original states)](#062-individual-payment-attempt-seven-original-states)
+    - [06.3 WF-05 — Online initiation, reconciliation and recovery](#063-wf-05--online-initiation-reconciliation-and-recovery)
+    - [06.4 WF-06 — COD verification and expiry](#064-wf-06--cod-verification-and-expiry)
+  - [07. Inventory Reservation and Stock Movements](#07-inventory-reservation-and-stock-movements)
+    - [07.1 Stock effects (relative quantities)](#071-stock-effects-relative-quantities)
+    - [07.2 WF-12 — Receiving, adjustment and inspection disposition](#072-wf-12--receiving-adjustment-and-inspection-disposition)
+  - [08. Shipment State Machine and Delivery Workflows](#08-shipment-state-machine-and-delivery-workflows)
+    - [08.1 Type-specific effects](#081-type-specific-effects)
+    - [08.2 WF-14 — Booking and unknown response](#082-wf-14--booking-and-unknown-response)
+    - [08.3 Tracking and event ordering](#083-tracking-and-event-ordering)
+    - [08.4 WF-15 — Failed delivery and return-to-origin](#084-wf-15--failed-delivery-and-return-to-origin)
+  - [09. Cancellation and Expiry Coordination](#09-cancellation-and-expiry-coordination)
+  - [10. Return and Inspection State Machine](#10-return-and-inspection-state-machine)
+  - [11. Exchange and Replacement Workflow](#11-exchange-and-replacement-workflow)
+  - [12. Refund Obligation and Execution State Machine](#12-refund-obligation-and-execution-state-machine)
+  - [13. Collection, Settlement and Financial Recognition](#13-collection-settlement-and-financial-recognition)
+  - [14. Cross-domain Events, Background Jobs and Recovery](#14-cross-domain-events-background-jobs-and-recovery)
+    - [14.1 Source atomic boundaries](#141-source-atomic-boundaries)
+    - [14.2 Source job inventory](#142-source-job-inventory)
+    - [14.3 Source worker lifecycle (supporting technical model)](#143-source-worker-lifecycle-supporting-technical-model)
+    - [14.4 Source domain events](#144-source-domain-events)
+    - [14.5 Reconciliation, compensation and presentation](#145-reconciliation-compensation-and-presentation)
+  - [15. Combined State Scenarios and Decision Tables](#15-combined-state-scenarios-and-decision-tables)
+    - [15.1 Competing decisions and verification focus](#151-competing-decisions-and-verification-focus)
+  - [16. Exception and Verification Traceability](#16-exception-and-verification-traceability)
+  - [17. Outstanding Decisions, Maintenance and Approval](#17-outstanding-decisions-maintenance-and-approval)
+    - [17.1 Resolution gates](#171-resolution-gates)
+    - [17.2 Maintenance and approval](#172-maintenance-and-approval)
+  - [Appendix A — Source Anchors and Reconciliation](#appendix-a--source-anchors-and-reconciliation)
+    - [A.1 Approved amendment crosswalk](#a1-approved-amendment-crosswalk)
+    - [A.2 Audit disposition](#a2-audit-disposition)
+  - [Appendix B — Workflow / State Domain Crosswalk](#appendix-b--workflow--state-domain-crosswalk)
+    - [B.1 Use case coverage index](#b1-use-case-coverage-index)
+    - [B.2 Downstream ownership](#b2-downstream-ownership)
+    - [B.3 Document validation record](#b3-document-validation-record)
 
 <a id="section-00-document-control"></a>
 
@@ -136,7 +170,7 @@ separate services. The original direct UC mapping is owned by UCS; FR-055 is cro
 and 100 are Could. FR-094 policy display and authorized policy management remain mandatory. Optional paths apply only
 when included in the approved release. FR-055 covers significant order and shipment changes, with identity messages
 governed by their own identity requirements. The early COD demonstration is not the full MVP. Mock payment and
-mock/manual courier are the initial demonstration integrations; SSLCOMMERZ sandbox is the selected external
+Pathao sandbox and mock/manual courier are the demonstration integrations; SSLCOMMERZ sandbox is the selected external
 demonstration candidate pending validation.
 
 <a id="section-03-identity-catalog-and-cart-workflows"></a>
@@ -643,7 +677,8 @@ evidence can be retained without regressing current state.
 
 ### 08.2 WF-14 — Booking and unknown response
 
-Authorized operator creates eligible shipment (original order Packed), submits correlated booking to mock/manual adapter
+Authorized operator creates eligible shipment (original order Packed), submits correlated booking to Pathao sandbox or
+mock/manual adapter
 outside local transaction; persist verified consignment/tracking or unresolved booking evidence. On timeout,
 lookup/reconcile existing operation before any retry. A returned reference is booking evidence, not physical dispatch.
 If cancellation requires booking resolution, verify no handover, cancel/resolve booking first and coordinate §09. No
@@ -1272,7 +1307,7 @@ in §17.1.
 | A07-10 | High | 4.23/4.26 | Booking, packing and physical handover conflated | Different events; consume only actual applicable outbound handover. | §07/08 |
 | A07-11 | High | 4.26/5.17 | Shipment types share generic model; original order update unsafe for exchange/inbound | Type-specific effects; original outbound drives normal order fulfillment, replacement/return drive own cases. | §08 |
 | A07-12 | High | 4.26/4.53 | Out-of-order and missing provider events | Record stale evidence without regression; permit verified forward bypass only with guards/audit; exact provider mapping pending. | §08/17 |
-| A07-13 | High | 4.47/5.35 | Courier booking timed out but may have succeeded | Lookup/reconcile before retry, resolve booking before eligible cancellation; mock/manual only. | §08 |
+| A07-13 | High | 4.47/5.35 | Courier booking timed out but may have succeeded | Lookup/reconcile before retry, resolve booking before eligible cancellation; Pathao sandbox or mock/manual. | §08 |
 | A07-14 | High | 4.23/4.38 | RTO vs delivered-item return | Separate failed delivery/return-to-origin from normal eligible return; inspection for both. | §08/10 |
 | A07-15 | High | 4.27/4.38 | Return alternatives listed without all allowed edges | Explicit normal guards; unresolved cancellation/exception-review transitions marked for feature design, no invented policy. | §10/17 |
 | A07-16 | High | 4.15/4.47; CR-004 | Approval may be mistaken for replacement reservation | Conditional approval; post-inspection reserve; equal-value same product; alternate/refund on stock failure. | §11 |

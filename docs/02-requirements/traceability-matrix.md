@@ -1,28 +1,59 @@
 # SHAAJ — Requirements Traceability Matrix (RTM)
 
-**Document ID:** SHAAJ-RTM-001  
-**Version:** 1.0  
+**Document ID:** SHAAJ-RTM-001
+**Version:** 1.0
 **Status:** Approved · [approval register](../../README.md#section-approved-documentation-baseline).
-**Date:** 2026-12-10  
-**Owner:** Project owner / solo developer  
-**Repository:** `docs/02-requirements/traceability-matrix.md`  
+**Date:** 2026-12-10
+**Owner:** Project owner / solo developer
+**Repository:** `docs/02-requirements/traceability-matrix.md`
 **Baseline:** SRS v1.1 and 19 approved foundational documents; original SHAAJ.md retained as historical evidence.
 
 ## Contents
 
-- [00 Document Control](#section-00-document-control)
-- [01 Scope and Method](#section-01-scope-and-method)
-- [02 Business Objective and Requirement Crosswalk](#section-02-business-objective-and-requirement-crosswalk)
-- [03 Functional Requirement Matrix](#section-03-functional-requirement-matrix)
-- [04 Non-functional Requirement Matrix](#section-04-non-functional-requirement-matrix)
-- [05 Data Requirement Matrix](#section-05-data-requirement-matrix)
-- [06 External Interface Requirement Matrix](#section-06-external-interface-requirement-matrix)
-- [07 Cross-cutting Constraints and Critical Chains](#section-07-cross-cutting-constraints-and-critical-chains)
-- [08 Verification Coverage and Evidence](#section-08-verification-coverage-and-evidence)
-- [09 Reverse Traceability and Gap Register](#section-09-reverse-traceability-and-gap-register)
-- [10 Maintenance Change Control and Approval](#section-10-maintenance-change-control-and-approval)
-- [Appendix A Source Traceability](#section-appendix-a-source-traceability)
-- [Appendix B Association Provenance Anchors](#section-appendix-b-association-provenance-anchors)
+- [SHAAJ — Requirements Traceability Matrix (RTM)](#shaaj--requirements-traceability-matrix-rtm)
+  - [Contents](#contents)
+  - [00 Document Control](#00-document-control)
+  - [01 Scope and Method](#01-scope-and-method)
+    - [1.1 Association inventory](#11-association-inventory)
+    - [1.2 Interpretation and release applicability](#12-interpretation-and-release-applicability)
+  - [02 Business Objective and Requirement Crosswalk](#02-business-objective-and-requirement-crosswalk)
+  - [03 Functional Requirement Matrix](#03-functional-requirement-matrix)
+    - [Functional upstream and analysis](#functional-upstream-and-analysis)
+    - [Functional design and delivery](#functional-design-and-delivery)
+    - [Functional verification associations](#functional-verification-associations)
+  - [04 Non-functional Requirement Matrix](#04-non-functional-requirement-matrix)
+    - [Non-functional upstream and analysis](#non-functional-upstream-and-analysis)
+    - [Non-functional design and delivery](#non-functional-design-and-delivery)
+    - [Non-functional verification associations](#non-functional-verification-associations)
+  - [05 Data Requirement Matrix](#05-data-requirement-matrix)
+    - [Data upstream and analysis](#data-upstream-and-analysis)
+    - [Data design and delivery](#data-design-and-delivery)
+    - [Data verification associations](#data-verification-associations)
+  - [06 External Interface Requirement Matrix](#06-external-interface-requirement-matrix)
+    - [External Interface upstream and analysis](#external-interface-upstream-and-analysis)
+    - [External Interface design and delivery](#external-interface-design-and-delivery)
+    - [External Interface verification associations](#external-interface-verification-associations)
+  - [07 Cross-cutting Constraints and Critical Chains](#07-cross-cutting-constraints-and-critical-chains)
+    - [7.1 Amendment targets and binding guard handoff](#71-amendment-targets-and-binding-guard-handoff)
+    - [7.2 Critical chains (P relevance, not transitive proof)](#72-critical-chains-p-relevance-not-transitive-proof)
+  - [08 Verification Coverage and Evidence](#08-verification-coverage-and-evidence)
+    - [8.1 Test Plan handoff](#81-test-plan-handoff)
+  - [09 Reverse Traceability and Gap Register](#09-reverse-traceability-and-gap-register)
+    - [9.1 Derived backlog reverse index](#91-derived-backlog-reverse-index)
+    - [9.2 API gap reverse index](#92-api-gap-reverse-index)
+    - [9.3 Source scenario reverse index](#93-source-scenario-reverse-index)
+    - [9.4 Orphan and gap disposition](#94-orphan-and-gap-disposition)
+    - [9.5 Cross-document audit findings](#95-cross-document-audit-findings)
+  - [10 Maintenance Change Control and Approval](#10-maintenance-change-control-and-approval)
+    - [10.1 Static validation performed](#101-static-validation-performed)
+  - [Appendix A Source Traceability](#appendix-a-source-traceability)
+    - [BO → BREQ (§2.27)](#bo--breq-227)
+    - [BR → software requirement (§3.39)](#br--software-requirement-339)
+    - [BREQ → FR and verification (§3.40)](#breq--fr-and-verification-340)
+    - [Refined BREQ → FR → UC (§4.57)](#refined-breq--fr--uc-457)
+    - [Requirement → architecture (§5.56)](#requirement--architecture-556)
+    - [Requirement → UX (§6.52)](#requirement--ux-652)
+  - [Appendix B Association Provenance Anchors](#appendix-b-association-provenance-anchors)
 
 <a id="section-00-document-control"></a>
 

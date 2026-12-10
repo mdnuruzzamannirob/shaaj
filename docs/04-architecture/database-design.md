@@ -1,6 +1,6 @@
 # SHAAJ — Database Design Specification
 
-**SHAAJ-DBD-001 · Version 1.0**  
+**SHAAJ-DBD-001 · Version 1.0**
 Software Engineering Case Study | Database & Persistence Design
 
 ## Contents

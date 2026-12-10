@@ -102,7 +102,7 @@ flowchart LR
   G[Guest and registered customers] <--> S[SHAAJ storefront and administration]
   A[Authorized business staff] <--> S
   S <--> P[Payment provider or simulation]
-  S <--> C[Courier mock or manual operation]
+  S <--> C[Pathao sandbox or mock/manual courier]
   S --> N[Notification provider or test mailbox]
   S <--> M[Media storage interface]
 ```
@@ -172,7 +172,8 @@ and audit; conditional features retain their priority.
 
 Bangladesh-only serviceable delivery, BDT, English interface with Bengali Unicode support, Asia/Dhaka business timezone,
 one warehouse, one primary outbound shipment per order, guest and account checkout. Synthetic demonstration data; online
-payment via deterministic mock or sandbox and courier mock/manual only. Actual commercial operation, statutory
+payment via deterministic mock or sandbox and courier Pathao sandbox or mock/manual operations. Actual commercial
+operation, statutory
 compliance, live courier and live payments are excluded from the portfolio release. Technology choices, external access,
 exact physical schema and API contracts require design and validation; they are not implied by this SRS.
 
@@ -647,7 +648,8 @@ dataset generation, warm-up, workload arrival rate, endpoints, instrumentation a
 | SMS | Simulated or deferred | SMS gateway |
 | Media storage | Configured persistent storage | Managed object storage |
 
-Phase 05 selects deterministic mock and SSLCOMMERZ sandbox candidate, manual/mock courier, test mailbox or transactional
+Phase 05 selects deterministic mock and SSLCOMMERZ sandbox candidate, Pathao sandbox and manual/mock courier, test
+mailbox or transactional
 email, S3-compatible media storage. SMS is simulated/deferred. No live payment or courier dispatch in demo. Separate
 simulated/sandbox/live modes; reconcile uncertain external outcomes before retries; never duplicate business effects.
 Product media may be public; return evidence is private and permission scoped. Provider access and exact API/refund
@@ -1041,7 +1043,7 @@ before implementing or releasing the affected capability.
 | ------ | ------------------------------------------------------------------------ | ----------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | OI-001 | Specific technology stack | Phase 05 | Selected, validation pending | Phase 05 stack chosen; spike 001; compatibility not proven. |
 | OI-002 | Payment provider and supported API operations | Phase 05 | Selected, access/testing pending | Mock and SSLCOMMERZ sandbox; spike 004; no live transactions. |
-| OI-003 | Courier provider | Phase 05 | Resolved for demo; commercial deferred | Mock/manual courier; live provider outside scope. |
+| OI-003 | Courier provider | Phase 05 | Resolved for demo; commercial deferred | Pathao sandbox with mock/manual fallback; live provider outside scope. |
 | OI-004 | Detailed role-action permission matrix | Phase 04 | Logical decision approved; verification pending | §4.43–4.44 matrix/AUTH-001–010; complete resource-action coverage in Document 08, spike 006. |
 | OI-005 | Payment reservation reconciliation timeout and manual escalation rules | Phase 04 | Resolved in baseline | CR-001; actual provider behavior and tests pending. |
 | OI-006 | COD confirmation deadline and abandoned-order expiration | Phase 04 | Resolved in baseline | CR-002; scheduling and race verification pending. |
@@ -1082,7 +1084,7 @@ assigned to their named resolution artifact.
 | G-16 | Medium | NFR-022, §7.52 | 99.5% availability target not verified by pre-release smoke test. | Configure monitoring pre-release; measure over actual operating period. | Operations/Test report |
 | G-17 | High | NFR-015/016/024/037/042–045; §7.52 | Security/accessibility/coverage/recovery targets not yet evidenced. | Define measurable test scope, identified modules and restore exercise; do not claim conformance. | Security/test/operations design |
 | G-18 | Medium | NFR-048, OI-008; §§4.51,5.48,5.55 | Technical retention selected; deletion/anonymization and statutory obligations incomplete. | Reference BRP retention, encrypted off-host backup; preserve financial facts; defer legal claims. | Security/Operations |
-| G-19 | High | EIR-001/002/005/006, §§5.34–5.36,7.52 | Provider selection does not prove access or capability. | Mock accepted for FR-032; sandbox spike; manual/mock courier; live disabled. | Provider integration design |
+| G-19 | High | EIR-001/002/005/006, §§5.34–5.36,7.52 | Provider selection does not prove access or capability. | Mock accepted for FR-032; sandbox spike; Pathao sandbox and manual/mock courier; live disabled. | Provider integration design |
 | G-20 | Medium | §3.32, §6.38, §6.57 | 48 original views plus 8 supporting; high-fidelity designs not complete. | Keep logical coverage, not route count; reference UX artifact. | UI/UX design |
 | G-21 | Medium | §§3.39–3.40,4.57,5.56 | Mappings are partial, especially NFR/DR/EIR and individual test cases. | Preserve source mappings; expand as living RTM with all 171 IDs and evidence status. | Document 20 + milestones |
 | G-22 | Medium | AC-027/028, FR-026/090–093 | Coupon scenarios approved but enhancement conditional; mandatory itemized total still applies. | Do not mark coupon AC as mandatory MVP or remove from baseline. | SRS + test plan |

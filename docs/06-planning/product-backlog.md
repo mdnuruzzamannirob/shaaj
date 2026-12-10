@@ -1,11 +1,11 @@
 # SHAAJ — Product Backlog
 
-**Document ID:** SHAAJ-PBL-001  
-**Version:** 1.0  
-**Document group:** 18 of 21 foundational groups  
-**Owner:** Project Owner / solo developer  
+**Document ID:** SHAAJ-PBL-001
+**Version:** 1.0
+**Document group:** 18 of 21 foundational groups
+**Owner:** Project Owner / solo developer
 **Status:** Approved · [approval register](../../README.md#section-approved-documentation-baseline).
-**Repository path:** `docs/06-planning/product-backlog.md`  
+**Repository path:** `docs/06-planning/product-backlog.md`
 **Language:** English
 
 ## Contents

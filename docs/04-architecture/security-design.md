@@ -115,7 +115,7 @@ flowchart LR
     S[Staff browser]
   end
   subgraph H[Initial single-host private application network]
-    P[Caddy public ingress]
+    P[Nginx public ingress]
     W[Next.js web]
     A[NestJS API and authorization guards]
     J[Internal worker]
@@ -137,7 +137,7 @@ flowchart LR
   D -->|Encrypted backup| B[Off-host backup]
 ```
 
-Logical reconstruction, not verified deployment. Same-origin `/api/v1` browser access through Caddy; web server calls
+Logical reconstruction, not verified deployment. Same-origin `/api/v1` browser access through Nginx; web server calls
 internal API. API, worker and PostgreSQL are not publicly exposed directly. External objects and backups may be
 off-host. Browser cookies, callback payloads, job payloads, uploaded files and request data are not inherently trusted.
 TLS configuration for internal/off-host links, actual network policy, trusted proxy addresses, forwarding and storage
@@ -147,7 +147,7 @@ a business role.
 
 | Boundary | Assets / crossing | Required trust check | Design gap / verification |
 | --- | --- | --- | --- |
-| Internet → Caddy/API/web | HTTPS requests, cookie, query/body, headers | TLS, trusted proxy configuration, canonical host, CSRF and limits as applicable | TLS/HSTS rollout, forwarding sanitization, request size and timeout bounds |
+| Internet → Nginx/API/web | HTTPS requests, cookie, query/body, headers | TLS, trusted proxy configuration, canonical host, CSRF and limits as applicable | TLS/HSTS rollout, forwarding sanitization, request size and timeout bounds |
 | Public → guest cart | Guest cart token, cart mutations | Scope token to own cart; no protected order access | Token lifecycle and merge/checkout conversion binding |
 | Guest → verified order | Order number, email, single-use credential | Generic initiation response; consume verified token; order-only session | Post-checkout proof and recovery context |
 | Customer → protected data | Session, own profile/order/return | Audience, ownership, current session, field projection | SSR and cache isolation, list/download scopes |
@@ -177,7 +177,7 @@ record public.
 | Backups and environment credentials | Restricted; encrypted off-host backups, least privilege, separate environments | SEC-012/017/018 |
 | Public demo dataset and test fixtures | Synthetic identities and business records only; no live money or shipping | NFR-046, DR-014, EIR-006 |
 
-**Boundary enforcement:** Caddy terminates public ingress; web and API use the selected same-origin `/api/v1` route.
+**Boundary enforcement:** Nginx terminates public ingress; web and API use the selected same-origin `/api/v1` route.
 API, worker and database remain private; only explicit provider ingress is exposed through the public proxy. Forwarded
 headers must be trusted only from configured ingress. Web server rendering must use the caller’s scoped authority rather
 than a universal staff credential. Provider identity, worker identity and CI authority do not confer staff permissions.
@@ -453,7 +453,7 @@ remain open. See SD-A11/14/15/22/28.
 
 | Surface | Effective control | Proposed detail / open gate |
 | --- | --- | --- |
-| HTTPS and cookies | SEC-001: HTTPS, HSTS, secure cookie configuration | Caddy canonical host, proxy trust, HSTS rollout, certificate lifecycle and internal transport configuration open |
+| HTTPS and cookies | SEC-001: HTTPS, HSTS, secure cookie configuration | Nginx canonical host, proxy trust, HSTS rollout, certificate lifecycle and internal transport configuration open |
 | Cookie-authenticated mutations | SEC-005: independent CSRF validation | Validate applicable origin and token before mutation; SameSite=Lax alone insufficient. Exact issuance/rotation, origins and token form open |
 | Provider ingress | SEC-011: independent trusted event verification | Narrow designated adapter route, not blanket CSRF exemption; no browser redirect authority |
 | DTOs | SEC-007: explicit allowed fields, validation | Validate nested types, lengths, identifiers, integer/money bounds and permitted settings keys; no mass assignment; exact DTO rejection contract API-owned |
@@ -519,7 +519,8 @@ Preserve retention hold for unresolved cases (Section 11).
 ## 10. Integration & Business Integrity Security
 
 External events and internal job payloads are untrusted until verified. The selected mock payment adapter supports
-local/CI testing; SSLCOMMERZ sandbox selected but not validated; courier mock/manual operations only. Adapter
+local/CI testing; SSLCOMMERZ sandbox selected but not validated; Pathao sandbox and courier mock/manual operations.
+Adapter
 authentication or independent server-side verification must correlate the provider and merchant reference, order, amount
 and currency before affecting business state. Preserve distinct genuine transactions; deduplicate repeated events. No
 success inferred from redirect, timeout or an unverified payload. Exact callback semantics, response acknowledgement and
@@ -623,7 +624,7 @@ migration or complete authentication schema is claimed here.
 
 ## 12. Infrastructure, Secrets & Supply Chain
 
-Approved single-host baseline: Caddy ingress, Next.js web, NestJS API/worker, private PostgreSQL, off-host object
+Approved single-host baseline: Nginx ingress, Next.js web, NestJS API/worker, private PostgreSQL, off-host object
 storage and encrypted backups, Docker Compose. No directly public database or worker ports. Single-host failure is a
 known risk, not HA. Use distinct local/CI/staging/demo credentials and validate environment at startup. Commit
 `.env.example` placeholders only; no real secrets in source, browser bundles, build logs or public fixtures. Source
@@ -641,7 +642,7 @@ flowchart LR
  T --> G{Release and backup evidence accepted?}
  G -->|No| X[Block deployment]
  G -->|Yes| D[Demo deployment and health verification]
- D --> P[Caddy ingress]
+ D --> P[Nginx ingress]
  P --> A[Private application services]
  A --> DB[(Private PostgreSQL)]
 ```
@@ -703,7 +704,7 @@ components, not additional staff roles.
 
 ### SEC-001 — HTTPS, HSTS and secure cookie configuration
 
-- **Owner:** Caddy, web/API
+- **Owner:** Nginx, web/API
 - **Effective control / design elaboration:** HTTPS and host-only Secure/HttpOnly/Lax cookies; HSTS; validate canonical
   host and trusted forwarded headers; no public DB/worker.
 - **Failure guard:** Reject insecure public access or unsafe cookie/proxy configuration.
@@ -783,7 +784,7 @@ components, not additional staff roles.
 
 ### SEC-009 — Content Security Policy and security headers
 
-- **Owner:** Caddy / Next.js / API
+- **Owner:** Nginx / Next.js / API
 - **Effective control / design elaboration:** CSP and security headers; frame controls, content-type handling and safe
   error responses as proposed; reconcile sandbox redirect/image needs.
 - **Failure guard:** Block unsafe rendering/configuration; validate legitimate integration compatibility.
@@ -936,7 +937,7 @@ and platform compatibility. All eight remain planned until actual evidence is re
 
 ### Planned negative verification scenarios
 
-Use Jest, real PostgreSQL, Supertest, Playwright, mock/sandbox contract tests and CI scanning as approved. No new tool
+Use Vitest, real PostgreSQL, Supertest, Playwright, mock/sandbox contract tests and CI scanning as approved. No new tool
 selection is asserted. Include failed and concurrent behavior, not only happy path. Proposed test areas below are to be
 refined into executable cases; actual outcomes remain pending.
 
@@ -1014,7 +1015,7 @@ impact, not actual observed exploitability. No proposed mitigation grants a new 
 | --- | --- | --- |
 | SD-A01–08, SD-A11–13 | Project owner, Identity/API/DBD | Protected identity and guest operations; SPIKE-006 |
 | SD-A09/10/14/15 | Project owner, Access Control/AUT | Privileged bootstrap, grants, resource projections and protected endpoints |
-| SD-A16–19/25 | API/Web/Caddy | Relevant mutation, publication, browser and abuse-sensitive features |
+| SD-A16–19/25 | API/Web/Nginx | Relevant mutation, publication, browser and abuse-sensitive features |
 | SD-A20–22 | Integration/worker/finance | Payment, courier and durable jobs; SPIKE-004/005 |
 | SD-A23/24 | Media/API/storage | Media and private evidence; SPIKE-007 |
 | SD-A26–30 | Developer, CI, persistence | Environment setup and relevant protected feature/release |

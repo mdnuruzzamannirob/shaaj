@@ -89,8 +89,8 @@ Requirements/design approval enables preparation; affected implementation and re
 
 | Test type | Tools | Scope |
 | ----------------- | ------------------------------------------ | -------------------------------------------------- |
-| Unit | Jest | Pricing, refund math, eligibility, state guards |
-| Integration | Jest + real PostgreSQL | Transactions, constraints, concurrency |
+| Unit | Vitest | Pricing, refund math, eligibility, state guards |
+| Integration | Vitest + real PostgreSQL | Transactions, constraints, concurrency |
 | API | Supertest | Validation, permissions, response contracts |
 | Provider contract | Mock and sandbox tests | Payment and courier adapters |
 | End-to-end | Playwright | Customer purchase and admin fulfillment |
