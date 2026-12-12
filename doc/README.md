@@ -23,12 +23,12 @@ engineering portfolio project modeling a fictional Bangladeshi apparel retailer.
 | 04 — System Analysis | [Use Case Specifications](03-system-analysis/use-cases.md) | Version 1.0 — Approved |
 | 04 — System Analysis | [Workflows and State Machines](03-system-analysis/workflows.md) | Version 1.0 — Approved |
 | 04 — System Analysis | [Authorization and Permission Matrix](03-system-analysis/authorization.md) | Version 1.0 — Approved |
-| 05 — System Design | Software Design | Pending |
-| 05 — System Design | Database Design | Pending |
-| 05 — System Design | API Design | Pending |
-| 05 — System Design | Security Design | Pending |
-| 05 — System Design | Engineering Standards | Pending |
-| 05 — System Design | Architecture Decision Records | Pending |
+| 05 — System Design | [Software Design](04-architecture/software-design.md) | Version 1.0 — Approved |
+| 05 — System Design | [Database Design](04-architecture/database-design.md) | Version 1.0 — Approved |
+| 05 — System Design | [API Design](04-architecture/api-design.md) | Version 1.0 — Approved |
+| 05 — System Design | [Security Design](04-architecture/security-design.md) | Version 1.0 — Approved |
+| 05 — System Design | [Engineering Standards](04-architecture/engineering-standards.md) | Version 1.0 — Approved |
+| 05 — System Design | [Architecture Decision Records](04-architecture/adr/README.md) | Version 1.0 — Approved |
 | 06 — UI/UX Design | UI/UX Specification | Pending |
 | 06 — UI/UX Design | Design System | Pending |
 | 07 — Project Planning | Development Plan | Pending |

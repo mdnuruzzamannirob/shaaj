@@ -53,11 +53,11 @@ SRS owns the requirement text and priority. Execution evidence belongs in the li
 | BRP | [01-product/business-rules.md](../01-product/business-rules.md) | BR, INV, amendment guard |
 | BRD | [01-product/business-requirements.md](../01-product/business-requirements.md) | BREQ and BO links |
 | CH | [01-product/project-charter.md](../01-product/project-charter.md) | BO and scope |
-| DBD | Database Design (planned document) | 70 dictionary headings and DR enforcement |
-| SEC | Security Design (planned document) | SEC controls and security verification |
-| ENG | Engineering Standards (planned document) | engineering and verification gates |
-| SDD | Software Design (planned document) | module, driver and architecture links |
-| API | Api Design (planned document) | Planned operation and contract-gap references |
+| DBD | [Database Design](../04-architecture/database-design.md) | 70 dictionary headings and DR enforcement |
+| SEC | [Security Design](../04-architecture/security-design.md) | SEC controls and security verification |
+| ENG | [Engineering Standards](../04-architecture/engineering-standards.md) | engineering and verification gates |
+| SDD | [Software Design](../04-architecture/software-design.md) | module, driver and architecture links |
+| API | [API Design](../04-architecture/api-design.md) | Planned operation and contract-gap references |
 | PBL | Product Backlog (planned document) | 101 work items and proposed acceptance associations |
 | PMP | Development Plan (planned document) | release, iteration, quality and estimate authority |
 | RDR | Risk and Decision Register (planned document) | open decisions, 24 proposed gate groups |
@@ -66,7 +66,7 @@ SRS owns the requirement text and priority. Execution evidence belongs in the li
 | AUT | [Authorization](../03-system-analysis/authorization.md) | access conditions, candidate denial |
 | SAD | [System Analysis](../03-system-analysis/system-analysis.md) | analysis context and exceptions |
 | WFS | [Workflows](../03-system-analysis/workflows.md) | lifecycle and recovery guards |
-| ADR | Architecture Decision Records (planned document) | 26 architecture decisions; design choices, not runtime evidence |
+| ADR | [Architecture Decision Records](../04-architecture/adr/README.md) | 26 architecture decisions; design choices, not runtime evidence |
 
 ### 1.2 Inventory and relationship types
 
