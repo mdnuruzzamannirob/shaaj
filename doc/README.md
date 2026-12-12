@@ -1,8 +1,11 @@
 # SHAAJ — Project Documentation
 
-This directory contains the first versions of SHAAJ's project documents, prepared from the agreed blueprints and
-project planning decisions. Each document starts at version 1.0 and identifies its review status. SHAAJ is a solo
-engineering portfolio project modeling a fictional Bangladeshi apparel retailer. Documents are written in English.
+This directory contains 21 approved foundational documents at version 1.0 and nine blueprints for future
+implementation, testing, operations and portfolio deliverables. The foundational register tracks approved preparation;
+blueprints reserve each later document's structure while its completed content, evidence and approval remain pending.
+
+SHAAJ is a solo engineering portfolio project modeling a fictional Bangladeshi apparel retailer. Documents are written
+in English. Each completed document starts at version 1.0; a prepared blueprint is not an issued or approved document.
 
 ## Table of Contents
 
@@ -42,23 +45,32 @@ independently of implementation.
 
 ## Later Deliverables
 
-| Deliverable | Required preparation basis |
-| --- | --- |
-| Test Specifications | Pending — Phase 08–09: reviewed feature contracts, fixtures and concrete case design |
-| Test Report | Pending — Phase 09/increment review: executed tests and build-specific evidence |
-| Deployment Guide | Verified target configuration and deployment procedure |
-| Operations Guide | Verified monitoring, maintenance and recovery procedures |
-| Release Checklist | Release-specific checks and evidence |
-| Developer Guide | Verified setup and development procedures |
-| Admin User Guide | Implemented staff interfaces and tasks |
-| Case Study | Delivered capabilities and attributable evidence |
-| Retrospective | Actual delivery experience and outcomes |
+These files contain document-specific blueprints. Complete them against the actual contracts, implementation and
+evidence at the stated stage. Their header, control record and contents identify what must be authored; no test,
+deployment, operational or portfolio result is recorded by their existence.
+
+| Deliverable | Preparation status | Completion basis |
+| --- | --- | --- |
+| [Test Specifications](07-quality/test-specifications.md) | Blueprint — content and approval pending | Phase 08–09: reviewed contracts, concrete cases, deterministic fixtures and executable references |
+| [Test Report](07-quality/test-report.md) | Blueprint — content and approval pending | Phase 09/increment assessment: actual build-specific runs, metrics, defects and acceptance recommendation |
+| [Deployment Guide](08-operations/deployment-guide.md) | Blueprint — content and approval pending | Phase 10/before release: actual target configuration, verified rollout, smoke and recovery procedure |
+| [Operations Guide](08-operations/operations-guide.md) | Blueprint — content and approval pending | Phase 10 onward: verified monitoring, maintenance, domain runbooks, backups and restore/reconciliation |
+| [Release Checklist](08-operations/release-checklist.md) | Blueprint — content and approval pending | Phase 10/each release: candidate identity, applicable gate evidence, actual checks and owner decision |
+| [Developer Guide](09-guides/developer-guide.md) | Blueprint — content and approval pending | Phase 08–11: reproducible setup and actual module, test, contribution and troubleshooting workflows |
+| [Admin User Guide](09-guides/admin-user-guide.md) | Blueprint — content and approval pending | Phase 08–11: implemented staff tasks, accepted role scope and verified synthetic walkthroughs |
+| [Case Study](10-portfolio/case-study.md) | Blueprint — content and approval pending | Phase 12: delivered capabilities, attributable work, actual media and measured evidence |
+| [Retrospective](10-portfolio/retrospective.md) | Blueprint — content and approval pending | Phase 12/milestone reviews: recorded plan/actual outcomes, observed lessons and corrective actions |
+
+Release-critical setup/API/operations instructions must be ready before the affected public release. Phase 11
+consolidation does not postpone those prerequisites. Preserve pending decisions and measured-evidence boundaries while
+completing each blueprint.
 
 ## Writing and Review Rules
 
 - Use the agreed document-specific blueprint and retain useful business and engineering coverage.
 - Preserve stable requirement, rule, objective and decision IDs.
-- Link completed project documents directly. Identify related documents awaiting preparation by name and status.
+- Link completed documents and blueprint files directly. Keep their preparation and approval status explicit.
 - Record unresolved decisions with their impact and relevant owner or gate.
 - Distinguish selected design, implemented capability and observed verification.
+- Populate a blueprint from actual inputs before issuing its first completed version 1.0 and recording approval.
 - Check links, navigation, retained identifiers and internal consistency for each document.

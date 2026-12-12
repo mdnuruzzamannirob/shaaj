@@ -1,113 +1,169 @@
-# SHAAJ — সাজ
+# SHAAJ · সাজ
 
-SHAAJ is a software engineering portfolio project for a fictional, online-first Bangladeshi apparel retailer.
-It brings customer shopping and staff retail operations into one system, with particular attention to inventory,
-payment reconciliation, authorization and recovery from partial failures.
+**Bangladeshi fashion commerce, from storefront to settlement.**
 
-The project demonstrates the owner's work across business analysis, requirements, architecture, interface design,
-implementation, testing and deployment. The demonstration uses synthetic records and mock or sandbox integrations.
+A solo software engineering portfolio project for a fictional, single-brand apparel retailer. SHAAJ connects a
+customer storefront with the staff workflows behind it: catalog, inventory, orders, fulfillment, returns, exchanges
+and financial reconciliation.
 
-## Current status
+The project brings business analysis, system design, interface design and implementation into one traceable body of
+work. Its engineering focus is dependable behavior when stock is scarce, requests repeat, permissions change or an
+external service gives an uncertain answer.
 
-Phases 01–07 established the documentation baseline. Phase 08 implementation is underway.
+[Quick start](#quick-start) · [Architecture](#architecture) · [Documentation](#documentation) ·
+[Delivery status](#delivery-status)
 
-The repository currently contains Next.js and NestJS application scaffolds, a pnpm workspace with Turborepo,
-a PostgreSQL Compose service, Prisma integration, API configuration tests and a GitHub Actions verification workflow.
-Customer shopping and staff business workflows remain planned capabilities. The source inventory was checked on
-12 December 2026; this documentation update did not execute application tests or establish release acceptance.
+> **Project stage:** Phase 08 implementation is underway. The 21 foundational documents are approved; the repository
+> currently contains the application and infrastructure foundation. Commerce workflows and a public demo are pending.
 
-## Table of Contents
+## Contents
 
-- [Demo and Screenshots](#demo-and-screenshots)
-- [Core Capabilities](#core-capabilities)
-- [Architecture Overview](#architecture-overview)
+- [The Project](#the-project)
+- [Product Scope](#product-scope)
+- [Engineering Focus](#engineering-focus)
+- [Architecture](#architecture)
+- [Delivery Status](#delivery-status)
 - [Quick Start](#quick-start)
 - [Repository Layout](#repository-layout)
-- [Documentation Index](#documentation-index)
+- [Documentation](#documentation)
 - [Ownership and Attribution](#ownership-and-attribution)
 
-## Demo and Screenshots
+## The Project
 
-A portfolio demo, walkthrough and product screenshots are pending implementation. Demo access instructions will be
-published with the demonstrated release. The current web application is the initial framework scaffold.
+A fashion purchase connects many separate facts: what a customer selected, what stock can be promised, what was paid,
+what was physically handed over and what can later be returned or refunded. SHAAJ models those facts together while
+preserving their distinct lifecycles and responsibilities.
 
-## Core Capabilities
+The product serves Bangladesh in BDT, uses Asia/Dhaka business time and provides an English interface with Bengali
+Unicode support. The planned visual direction is editorial and product-led, with a shared design foundation for
+storefront and staff tools.
 
-The following describe the intended product scope. Release priorities and acceptance obligations are defined in the
-[SRS](doc/02-requirements/srs.md) and [Business Rules](doc/01-product/business-rules.md).
+The portfolio environment uses synthetic records, mock or supported sandbox payments, and mock/manual courier
+operations. Commercial transactions and real dispatch sit outside this release scope. The
+[Project Charter](doc/01-product/project-charter.md) explains the project's purpose and boundaries; the
+[Business Requirements](doc/01-product/business-requirements.md) document explains the modeled retailer.
 
-### Customer storefront
+## Product Scope
 
-- Browse and search apparel, select product variants and manage a shopping cart.
-- Place guest or account orders, use COD or mock/sandbox online payment and track fulfillment.
-- Access published policies and request eligible cancellations, returns or exchanges.
+The following is the planned product scope. Implementation acceptance follows the [SRS](doc/02-requirements/srs.md)
+and [Business Rules](doc/01-product/business-rules.md).
 
-### Retail operations
+| Customer storefront | Staff operations |
+| --- | --- |
+| Discover published apparel through categories, collections, search, filters and sorting | Create products, manage variants/media and control publication |
+| Inspect product details, size guides, variant options and availability | Receive inventory, review balances and record accountable stock adjustments |
+| Manage guest/account carts and place orders with transparent delivery charges and totals | Review orders, verify COD and manage guarded cancellation, packing and shipment workflows |
+| Use COD or mock/sandbox online payment with clear failure and unresolved states | Reconcile verified payments, COD collections and courier settlements |
+| Access own orders, receipts and tracking through account or verified guest access | Inspect returns, restore eligible stock, allocate replacements and execute permitted refunds |
+| Read policies and request eligible returns or exchanges | Manage authorized customer, staff, policy and settings tasks with scoped audit history |
 
-- Manage products, variant-level inventory, receipts and stock adjustments.
-- Review orders, verify COD, pack merchandise and record shipment progress.
-- Inspect returns, arrange replacements, manage refunds and reconcile collections and settlements.
-- Restrict staff actions by role, resource ownership and business state, with accountable audit history.
+Optional saved addresses, low-stock alerts, support notes, promotions, merchandising and reporting follow the Should
+release. Wishlist, CSV export and verified-purchase reviews follow the Could release. Mandatory policy management,
+operational queues and financial facts remain part of the MVP. See the
+[Product Backlog](doc/06-planning/product-backlog.md) for all 20 epics and 101 work items.
 
-The operating baseline uses BDT, Bangladesh delivery coverage, an English interface with Bengali Unicode support and
-Asia/Dhaka business time. Optional marketing and reporting features follow the SRS release priorities.
+## Engineering Focus
 
-## Architecture Overview
+- **Inventory that can be promised:** atomic multi-item reservations, last-unit concurrency and rollback; carts do not
+  reserve stock, and physical handover consumes an allocation once.
+- **Financial consistency:** exact BDT minor-unit arithmetic, immutable purchase snapshots, independent collection and
+  settlement records, and refund caps that include committed pending amounts.
+- **Safe external recovery:** independently verified payment outcomes, durable operation references and reconciliation
+  for timeout, duplicate, late and excess-payment cases.
+- **Durable background work:** transactional outbox/inbox and PostgreSQL-backed jobs with replay, interruption and
+  recovery safeguards.
+- **Scoped access:** separate customer/staff sessions, current server-side grants, resource/state guards and
+  applicable staff MFA; privileged role changes preserve independent approval requirements.
+- **Evidence-backed delivery:** meaningful rule, database, API and journey tests, measured quality targets and a clean
+  restore exercise before the relevant release acceptance.
 
-The selected design is a TypeScript modular monolith. A Next.js application serves the storefront and staff portal;
-a NestJS API and planned worker coordinate business operations. PostgreSQL owns transactional state, with Prisma and
-explicit SQL for database-specific integrity requirements.
+These are design and acceptance commitments. The [Test Plan](doc/07-quality/test-plan.md) defines the verification
+strategy; the [Traceability Matrix](doc/02-requirements/traceability-matrix.md) connects all 171 requirements to their
+business, design, work and verification context.
+
+## Architecture
+
+The selected design is a TypeScript modular monolith. One Next.js application hosts the storefront and staff portal; a
+NestJS API and planned worker coordinate domain operations. PostgreSQL is the transactional source of truth, with
+Prisma and explicit SQL where database-specific integrity requires it.
 
 ```mermaid
 flowchart LR
-    Customer[Customer] --> Web[Next.js storefront and staff portal]
-    Staff[Staff] --> Web
+    Shopper[Customer] --> Web[Next.js storefront and staff portal]
+    Staff[Authorized staff] --> Web
     Web --> API[NestJS API]
     API --> DB[(PostgreSQL)]
     Worker[Planned worker] --> DB
-    API --> Adapters[Planned provider adapters]
-    Worker --> Adapters
-    API --> Media[Planned S3-compatible storage]
+    API --> Integrations[Planned provider adapters]
+    Worker --> Integrations
+    API --> Media[Planned S3-compatible media]
 ```
 
-The diagram represents the target architecture. Durable PostgreSQL jobs/outbox, isolated customer/staff sessions,
-privileged MFA and provider adapters are design commitments awaiting their implementation and verification.
+This diagram describes the target system. Current application scaffolds do not establish implemented worker, provider,
+storage or commerce behavior.
 
-| Area | Repository selection |
+| Layer | Selection |
 | --- | --- |
 | Runtime and workspace | Node.js 24, pnpm, Turborepo |
 | Web | Next.js App Router, React, TypeScript, Tailwind CSS |
-| API and persistence | NestJS, PostgreSQL 18, Prisma |
-| Current checks | ESLint/oxlint, Vitest, GitHub Actions |
-| Planned release tooling | Docker Compose deployment, Nginx, Playwright, k6 and axe |
+| API and persistence | NestJS, PostgreSQL 18, Prisma and explicit SQL |
+| Current check foundation | ESLint/oxlint, Vitest, Supertest and GitHub Actions configuration |
+| Planned runtime and release services | PostgreSQL-backed worker, S3-compatible storage, Docker Compose and Nginx |
+| Planned verification tools | Playwright, k6, axe-core/manual accessibility checks, security scans and recovery drills |
 
-See the [Software Design](doc/04-architecture/software-design.md) and
-[Architecture Decision Records](doc/04-architecture/adr/README.md) for design rationale.
+Explore the [Software Design](doc/04-architecture/software-design.md),
+[Database Design](doc/04-architecture/database-design.md), [API Design](doc/04-architecture/api-design.md) and
+[Architecture Decision Records](doc/04-architecture/adr/README.md) for contracts and trade-offs. Actual versions and
+scripts live in the repository manifests and lockfile.
+
+## Delivery Status
+
+| Stage | Current position | Next evidence |
+| --- | --- | --- |
+| Phases 01–07 — initiation through planning | 21 foundational documents approved at version 1.0 | Resolve slice-specific decisions and complete the design assets and technical proofs needed by implementation |
+| Phase 08 — implementation | Next.js/NestJS scaffolds, workspace, PostgreSQL Compose service, Prisma foundation, starter/configuration tests and CI workflow are present | Implement and verify dependency-ready business slices |
+| Phase 09 — testing | Test Plan approved; Test Specifications and Test Report blueprints prepared | Concrete cases, executable suites and build-specific observed results |
+| Phase 10 — deployment | Deployment, operations and release-checklist blueprints prepared | Verified target configuration, deployment, smoke and recovery evidence |
+| Phase 11 — documentation | Foundations complete; developer and staff-guide blueprints prepared | Verified setup instructions and implemented task walkthroughs |
+| Phase 12 — portfolio presentation | Case study and retrospective blueprints prepared | Delivered behavior, attributable work, actual results and lessons |
+
+A public demo, product screenshots and walkthrough are pending implementation. They will be added with the release
+they demonstrate. Current status is based on source/configuration inspection on 12 December 2026; documentation
+preparation does not establish application test results or release acceptance.
 
 ## Quick Start
 
 ### Prerequisites
 
-Use the Node.js version in `.node-version` and the pnpm version in the root `package.json`.
-Docker with Compose is required to run the local PostgreSQL service.
+Use the Node.js version in [.node-version](.node-version), the pnpm version in [package.json](package.json), and
+Docker with Compose for local PostgreSQL.
 
-### Setup
+### Install and prepare
 
-Run these commands from the repository root.
+Run from the repository root. Create the API environment file from the example if you have not configured it yet; keep
+any existing local configuration.
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
-cp apps/api/.env.example apps/api/.env
+```
+
+```sh
+# First-time setup: create local configuration if the file is absent.
+test -f apps/api/.env || cp apps/api/.env.example apps/api/.env
+```
+
+```sh
 docker compose up -d db
 pnpm --filter api prisma:generate
 ```
 
-The example configuration targets the Compose database on local port 5433. Its credentials are local development
-values. Review configuration before using a different environment.
+The example configuration connects to local PostgreSQL on port 5433. Its credentials are development values; review
+configuration before targeting another environment. The domain schema is still to be implemented, so these commands
+prepare the current foundation rather than a seeded commerce application.
 
 ### Run the applications
 
-Start each application in a separate terminal.
+Use separate terminals:
 
 ```sh
 pnpm --filter web dev
@@ -117,10 +173,12 @@ pnpm --filter web dev
 pnpm --filter api start:dev
 ```
 
-The default web address is `http://localhost:3000`; the API listens on `http://localhost:4000` unless `PORT` overrides it.
-Expect the initial web scaffold and the API's root greeting endpoint at this stage.
+| Application | Default address | Current behavior |
+| --- | --- | --- |
+| Web | `http://localhost:3000` | Initial Next.js scaffold |
+| API | `http://localhost:4000` | NestJS root greeting; `PORT` can override the port |
 
-### Repository checks
+### Run repository checks
 
 ```sh
 pnpm lint
@@ -128,105 +186,67 @@ pnpm test
 pnpm build
 ```
 
-These commands are defined by the workspace and mirrored in the current CI workflow. API test and build tasks generate
-Prisma Client through Turborepo. The steps above were checked against configuration and scripts; a clean-machine run
-remains to be recorded. A dedicated Developer Guide is planned.
+These are declared workspace commands. API test/build tasks generate Prisma Client through Turborepo. Root test
+success does not imply browser or commerce acceptance: the web package currently has no test script, and complete
+domain suites remain to be implemented. A clean-machine run must be recorded separately. The
+[Developer Guide blueprint](doc/09-guides/developer-guide.md) reserves the future verified onboarding and workflow
+guide.
 
 ## Repository Layout
 
 ```text
 shaaj/
 ├── apps/
-│   ├── web/                   # Next.js application scaffold
-│   └── api/                   # NestJS application, Prisma and API tests
+│   ├── web/                         # Next.js application scaffold
+│   └── api/                         # NestJS application, Prisma and API tests
 ├── doc/
-│   ├── 01-product/
-│   ├── 02-requirements/
-│   ├── 03-system-analysis/
-│   ├── 04-architecture/adr/
-│   ├── 05-design/
-│   ├── 06-planning/
-│   └── 07-quality/
-├── .github/workflows/         # Repository verification
-├── docker-compose.yml         # Local PostgreSQL service
+│   ├── README.md                    # Document register and preparation status
+│   ├── 01-product/                  # Charter, business needs and policies
+│   ├── 02-requirements/             # SRS and traceability
+│   ├── 03-system-analysis/          # Use cases, lifecycles and authorization
+│   ├── 04-architecture/             # Software, data, API, security and standards
+│   │   └── adr/                    # Architecture decision records
+│   ├── 05-design/                   # UI/UX and design system
+│   ├── 06-planning/                 # Delivery, backlog, risks and decisions
+│   ├── 07-quality/                  # Approved Test Plan; future quality blueprints
+│   ├── 08-operations/               # Deployment, operations and release blueprints
+│   ├── 09-guides/                   # Developer and staff-guide blueprints
+│   └── 10-portfolio/                # Case study and retrospective blueprints
+├── .github/workflows/               # Repository verification workflow
+├── docker-compose.yml              # Local PostgreSQL service
 ├── pnpm-workspace.yaml
 ├── pnpm-lock.yaml
 ├── package.json
 └── turbo.json
 ```
 
-## Documentation Index
+## Documentation
 
 <a id="section-approved-documentation-baseline"></a>
 
-### Approved documentation baseline
+The [documentation register](doc/README.md) is the preparation index: **21 approved foundational documents** and
+**nine future-document blueprints**. Blueprints define the intended structure; their completed content, evidence and
+approval remain pending. Each completed document starts at version 1.0.
 
-The 21 foundational documents are approved first versions, prepared and approved on 12 December 2026. The
-[documentation register](doc/README.md) identifies each document's preparation phase and the later deliverables that
-require implementation or executed evidence. Document approval and implementation acceptance are tracked separately.
-
-| # | Document | Identifier | Version | Status |
-| --: | ------------------------------------------------------------------------------------- | ------------- | ------- | -------- |
-| 1 | [Project Charter](doc/01-product/project-charter.md) | SHAAJ-PC-001 | 1.0 | Approved |
-| 2 | [Business Requirements Document](doc/01-product/business-requirements.md) | SHAAJ-BRD-001 | 1.0 | Approved |
-| 3 | [Business Rules & Policies](doc/01-product/business-rules.md) | SHAAJ-BRP-001 | 1.0 | Approved |
-| 4 | [Software Requirements Specification](doc/02-requirements/srs.md) | SHAAJ-SRS-001 | 1.0 | Approved |
-| 5 | [System Analysis Specification](doc/03-system-analysis/system-analysis.md) | SHAAJ-SAD-001 | 1.0 | Approved |
-| 6 | [Use Case Specifications](doc/03-system-analysis/use-cases.md) | SHAAJ-UCS-001 | 1.0 | Approved |
-| 7 | [System Workflows & State Machines](doc/03-system-analysis/workflows.md) | SHAAJ-WFS-001 | 1.0 | Approved |
-| 8 | [Authorization & Permission Matrix](doc/03-system-analysis/authorization.md) | SHAAJ-AUT-001 | 1.0 | Approved |
-| 9 | [Software Design Document](doc/04-architecture/software-design.md) | SHAAJ-SDD-001 | 1.0 | Approved |
-| 10 | [Database Design Specification](doc/04-architecture/database-design.md) | SHAAJ-DBD-001 | 1.0 | Approved |
-| 11 | [API Design Specification](doc/04-architecture/api-design.md) | SHAAJ-API-001 | 1.0 | Approved |
-| 12 | [Security Design Specification](doc/04-architecture/security-design.md) | SHAAJ-SEC-001 | 1.0 | Approved |
-| 13 | [Architecture Decision Records](doc/04-architecture/adr/README.md) | SHAAJ-ADR-001 | 1.0 | Approved |
-| 14 | [Engineering Standards](doc/04-architecture/engineering-standards.md) | SHAAJ-ENG-001 | 1.0 | Approved |
-| 15 | [UI/UX Specification](doc/05-design/ui-ux-specification.md) | SHAAJ-UXD-001 | 1.0 | Approved |
-| 16 | [Design System](doc/05-design/design-system.md) | SHAAJ-DS-001 | 1.0 | Approved |
-| 17 | [Development Plan](doc/06-planning/development-plan.md) | SHAAJ-PMP-001 | 1.0 | Approved |
-| 18 | [Product Backlog](doc/06-planning/product-backlog.md) | SHAAJ-PBL-001 | 1.0 | Approved |
-| 19 | [Risk and Decision Register](doc/06-planning/risk-and-decisions.md) | SHAAJ-RDR-001 | 1.0 | Approved |
-| 20 | [Requirements Traceability Matrix (RTM)](doc/02-requirements/traceability-matrix.md) | SHAAJ-RTM-001 | 1.0 | Approved |
-| 21 | [Test Plan](doc/07-quality/test-plan.md) | SHAAJ-TST-001 | 1.0 | Approved |
-
-### Reading guide
-
-| Question | Start with |
+| To understand… | Start here |
 | --- | --- |
-| Why does this project exist? | Project Charter and Business Requirements |
-| What must the product do? | SRS and Business Rules |
-| Who may act, and when? | Authorization and Workflows |
-| How is the system designed? | Architecture documents and ADRs |
-| What should the interface do? | UI/UX Specification and Design System |
-| What work and verification remain? | Development Plan, Backlog, RTM and Test Plan |
+| Purpose and business context | [Project Charter](doc/01-product/project-charter.md) · [Business Requirements](doc/01-product/business-requirements.md) |
+| Product behavior and policy | [SRS](doc/02-requirements/srs.md) · [Business Rules](doc/01-product/business-rules.md) |
+| User journeys and access | [Use Cases](doc/03-system-analysis/use-cases.md) · [Authorization](doc/03-system-analysis/authorization.md) · [Workflows](doc/03-system-analysis/workflows.md) |
+| System decisions | [Software Design](doc/04-architecture/software-design.md) · [Security Design](doc/04-architecture/security-design.md) · [ADRs](doc/04-architecture/adr/README.md) |
+| Interface behavior and visual language | [UI/UX Specification](doc/05-design/ui-ux-specification.md) · [Design System](doc/05-design/design-system.md) |
+| Delivery and acceptance | [Development Plan](doc/06-planning/development-plan.md) · [Product Backlog](doc/06-planning/product-backlog.md) · [Test Plan](doc/07-quality/test-plan.md) |
 
-The SRS owns requirement wording and priority; Business Rules owns policies and invariants. Authorization owns grants,
-Workflows owns state transitions, and ADRs record architectural decisions. Use stable IDs and links when reviewing a
-change across these documents.
-
-### Planned deliverables
-
-| Document | Preparation stage |
-| --- | --- |
-| Test Specifications | Alongside feature implementation and test design |
-| Test Report | At test execution and release assessment |
-| Deployment Guide | During deployment preparation and verification |
-| Operations Guide | During operational preparation and recovery exercises |
-| Release Checklist | Before and during each release |
-| Developer Guide | Alongside verified setup and development procedures |
-| Admin User Guide | Alongside implemented staff tasks |
-| Case Study | Built from delivery evidence and finalized for portfolio presentation |
-| Retrospective | At milestone and project reviews |
-
-Open permission, integration, precision and readiness questions remain in the
-[Risk and Decision Register](doc/06-planning/risk-and-decisions.md). Documentation coverage and test-plan
-associations describe the approved baseline; release claims require evidence for the demonstrated build.
+Open permissions, provider contracts, financial residuals and measurement choices retain their status in the
+[Risk and Decision Register](doc/06-planning/risk-and-decisions.md). A document link or approved plan does not close
+an implementation gate.
 
 ## Ownership and Attribution
 
-SHAAJ is owned and developed by [mdnuruzzamannirob](https://github.com/mdnuruzzamannirob).
-The repository and its issue tracker provide the project contact and work history.
+Created and maintained by [mdnuruzzamannirob](https://github.com/mdnuruzzamannirob) as a solo engineering portfolio
+project. Initial specifications were prepared with AI assistance under the project owner's direction. Portfolio
+materials will distinguish the owner's implementation, AI-assisted work and third-party assets, with evidence and
+credit for the delivered release.
 
-The initial specifications were prepared with AI assistance and reviewed by the project owner. Future portfolio
-materials should identify the owner's contributions and credit third-party assets used in the delivered release.
-A repository-wide license has yet to be recorded.
+The repository and issue tracker provide project history and contact. A repository-wide license has yet to be
+recorded.
