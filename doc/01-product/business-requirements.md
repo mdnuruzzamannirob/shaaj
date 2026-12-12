@@ -287,14 +287,16 @@ procurement, warehousing, packaging, courier costs, payment processing, marketin
 At business level, customer payment comprises applicable merchandise selling value after discounts plus charged
 delivery. Merchandise gross profit is net merchandise sales less applicable merchandise cost. Contribution profit
 accounts for variable costs such as delivery, packaging, payment fees and marketing attributable to an order. It is
-not net business profit; fixed operating costs, taxes, return losses and other overhead are excluded from the original
+not net business profit; fixed operating costs, taxes, return losses and other overhead are excluded from this
 example. Detailed financial allocation, rounding, refund and reporting rules are owned by the rules and
 software requirements documents.
 
 The following fictional order-economics example illustrates variable costs and contribution:
 
-| Recorded illustrative item | BDT unless noted |
+| Illustrative item | BDT unless noted |
 | ----------------------------- | ---------------: |
+| Implied net merchandise sales (product cost + product gross profit) | 1,790 |
+| Unallocated difference between customer payment and net merchandise sales | 80 |
 | Customer pays | 1,870 |
 | Product gross profit | 840 |
 | Product cost | 950 |
@@ -304,9 +306,14 @@ The following fictional order-economics example illustrates variable costs and c
 | Contribution profit per order | 632.6 |
 | Contribution margin | 33.8% |
 
-The displayed contribution profit equals 1,870 − 950 − 130 − 37.4 − 120 = 632.6; the displayed contribution margin is
-rounded. The example is illustrative. Actual order calculations follow Business Rules and SRS. It does not establish a
-verified margin or a complete commercial cost model.
+Product cost of 950 plus product gross profit of 840 implies net merchandise sales of 1,790. The customer payment of
+1,870 exceeds that amount by 80. This example does not allocate the difference to delivery or another charge; it does
+not define a checkout tariff. Actual checkout uses the configured delivery policy, including its default
+Dhaka/outside-Dhaka rates of 70/130.
+
+Contribution profit equals 1,870 − 950 − 130 − 37.4 − 120 = 632.6. The 33.8% contribution margin uses total customer
+payment as its denominator and is rounded. Actual order calculations follow Business Rules and SRS. This illustration
+does not establish a verified margin or a complete commercial cost model.
 
 ## 3. Business Problems and Opportunities
 

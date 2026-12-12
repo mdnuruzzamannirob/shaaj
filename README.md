@@ -34,7 +34,7 @@ published with the demonstrated release. The current web application is the init
 ## Core Capabilities
 
 The following describe the intended product scope. Release priorities and acceptance obligations are defined in the
-[SRS](docs/02-requirements/srs.md) and [Business Rules](docs/01-product/business-rules.md).
+[SRS](doc/02-requirements/srs.md) and [Business Rules](doc/01-product/business-rules.md).
 
 ### Customer storefront
 
@@ -81,8 +81,8 @@ privileged MFA and provider adapters are design commitments awaiting their imple
 | Current checks | ESLint/oxlint, Vitest, GitHub Actions |
 | Planned release tooling | Docker Compose deployment, Nginx, Playwright, k6 and axe |
 
-See the [Software Design](docs/04-architecture/software-design.md) and
-[Architecture Decision Records](docs/04-architecture/adr/README.md) for design rationale.
+See the [Software Design](doc/04-architecture/software-design.md) and
+[Architecture Decision Records](doc/04-architecture/adr/README.md) for design rationale.
 
 ## Quick Start
 
@@ -139,7 +139,7 @@ shaaj/
 ├── apps/
 │   ├── web/                   # Next.js application scaffold
 │   └── api/                   # NestJS application, Prisma and API tests
-├── docs/
+├── doc/
 │   ├── 01-product/
 │   ├── 02-requirements/
 │   ├── 03-system-analysis/
@@ -161,33 +161,33 @@ shaaj/
 
 ### Approved documentation baseline
 
-The owner approved the original 21-document specification baseline. That approval records the agreed specifications;
-implementation progress and verification evidence are tracked separately. Individual sign-off dates and actual drafting
-hours were not recorded. The documents are being revised against the agreed documentation blueprints.
+The 21 foundational documents are approved first versions, prepared and approved on 12 December 2026. The
+[documentation register](doc/README.md) identifies each document's preparation phase and the later deliverables that
+require implementation or executed evidence. Document approval and implementation acceptance are tracked separately.
 
 | # | Document | Identifier | Version | Status |
 | --: | ------------------------------------------------------------------------------------- | ------------- | ------- | -------- |
-| 1 | [Project Charter](docs/01-product/project-charter.md) | SHAAJ-PC-001 | 1.0 | Approved |
-| 2 | [Business Requirements Document](docs/01-product/business-requirements.md) | SHAAJ-BRD-001 | 1.0 | Approved |
-| 3 | [Business Rules & Policies](docs/01-product/business-rules.md) | SHAAJ-BRP-001 | 1.0 | Approved |
-| 4 | [Software Requirements Specification](docs/02-requirements/srs.md) | SHAAJ-SRS-001 | 1.1 | Approved |
-| 5 | [System Analysis Specification](docs/03-system-analysis/system-analysis.md) | SHAAJ-SAD-001 | 1.0 | Approved |
-| 6 | [Use Case Specifications](docs/03-system-analysis/use-cases.md) | SHAAJ-UCS-001 | 1.0 | Approved |
-| 7 | [System Workflows & State Machines](docs/03-system-analysis/workflows.md) | SHAAJ-WFS-001 | 1.0 | Approved |
-| 8 | [Authorization & Permission Matrix](docs/03-system-analysis/authorization.md) | SHAAJ-AUT-001 | 1.0 | Approved |
-| 9 | [Software Design Document](docs/04-architecture/software-design.md) | SHAAJ-SDD-001 | 1.0 | Approved |
-| 10 | [Database Design Specification](docs/04-architecture/database-design.md) | SHAAJ-DBD-001 | 1.0 | Approved |
-| 11 | [API Design Specification](docs/04-architecture/api-design.md) | SHAAJ-API-001 | 1.0 | Approved |
-| 12 | [Security Design Specification](docs/04-architecture/security-design.md) | SHAAJ-SEC-001 | 1.0 | Approved |
-| 13 | [Architecture Decision Records](docs/04-architecture/adr/README.md) | SHAAJ-ADR-001 | 1.0 | Approved |
-| 14 | [Engineering Standards](docs/04-architecture/engineering-standards.md) | SHAAJ-ENG-001 | 1.0 | Approved |
-| 15 | [UI/UX Specification](docs/05-design/ui-ux-specification.md) | SHAAJ-UXD-001 | 1.0 | Approved |
-| 16 | [Design System](docs/05-design/design-system.md) | SHAAJ-DS-001 | 1.0 | Approved |
-| 17 | [Development Plan](docs/06-planning/development-plan.md) | SHAAJ-PMP-001 | 1.0 | Approved |
-| 18 | [Product Backlog](docs/06-planning/product-backlog.md) | SHAAJ-PBL-001 | 1.0 | Approved |
-| 19 | [Risk and Decision Register](docs/06-planning/risk-and-decisions.md) | SHAAJ-RDR-001 | 1.0 | Approved |
-| 20 | [Requirements Traceability Matrix (RTM)](docs/02-requirements/traceability-matrix.md) | SHAAJ-RTM-001 | 1.0 | Approved |
-| 21 | [Test Plan](docs/07-quality/test-plan.md) | SHAAJ-TST-001 | 1.0 | Approved |
+| 1 | [Project Charter](doc/01-product/project-charter.md) | SHAAJ-PC-001 | 1.0 | Approved |
+| 2 | [Business Requirements Document](doc/01-product/business-requirements.md) | SHAAJ-BRD-001 | 1.0 | Approved |
+| 3 | [Business Rules & Policies](doc/01-product/business-rules.md) | SHAAJ-BRP-001 | 1.0 | Approved |
+| 4 | [Software Requirements Specification](doc/02-requirements/srs.md) | SHAAJ-SRS-001 | 1.0 | Approved |
+| 5 | [System Analysis Specification](doc/03-system-analysis/system-analysis.md) | SHAAJ-SAD-001 | 1.0 | Approved |
+| 6 | [Use Case Specifications](doc/03-system-analysis/use-cases.md) | SHAAJ-UCS-001 | 1.0 | Approved |
+| 7 | [System Workflows & State Machines](doc/03-system-analysis/workflows.md) | SHAAJ-WFS-001 | 1.0 | Approved |
+| 8 | [Authorization & Permission Matrix](doc/03-system-analysis/authorization.md) | SHAAJ-AUT-001 | 1.0 | Approved |
+| 9 | [Software Design Document](doc/04-architecture/software-design.md) | SHAAJ-SDD-001 | 1.0 | Approved |
+| 10 | [Database Design Specification](doc/04-architecture/database-design.md) | SHAAJ-DBD-001 | 1.0 | Approved |
+| 11 | [API Design Specification](doc/04-architecture/api-design.md) | SHAAJ-API-001 | 1.0 | Approved |
+| 12 | [Security Design Specification](doc/04-architecture/security-design.md) | SHAAJ-SEC-001 | 1.0 | Approved |
+| 13 | [Architecture Decision Records](doc/04-architecture/adr/README.md) | SHAAJ-ADR-001 | 1.0 | Approved |
+| 14 | [Engineering Standards](doc/04-architecture/engineering-standards.md) | SHAAJ-ENG-001 | 1.0 | Approved |
+| 15 | [UI/UX Specification](doc/05-design/ui-ux-specification.md) | SHAAJ-UXD-001 | 1.0 | Approved |
+| 16 | [Design System](doc/05-design/design-system.md) | SHAAJ-DS-001 | 1.0 | Approved |
+| 17 | [Development Plan](doc/06-planning/development-plan.md) | SHAAJ-PMP-001 | 1.0 | Approved |
+| 18 | [Product Backlog](doc/06-planning/product-backlog.md) | SHAAJ-PBL-001 | 1.0 | Approved |
+| 19 | [Risk and Decision Register](doc/06-planning/risk-and-decisions.md) | SHAAJ-RDR-001 | 1.0 | Approved |
+| 20 | [Requirements Traceability Matrix (RTM)](doc/02-requirements/traceability-matrix.md) | SHAAJ-RTM-001 | 1.0 | Approved |
+| 21 | [Test Plan](doc/07-quality/test-plan.md) | SHAAJ-TST-001 | 1.0 | Approved |
 
 ### Reading guide
 
@@ -219,7 +219,7 @@ change across these documents.
 | Retrospective | At milestone and project reviews |
 
 Open permission, integration, precision and readiness questions remain in the
-[Risk and Decision Register](docs/06-planning/risk-and-decisions.md). Historical documentation coverage and test-plan
+[Risk and Decision Register](doc/06-planning/risk-and-decisions.md). Documentation coverage and test-plan
 associations describe the approved baseline; release claims require evidence for the demonstrated build.
 
 ## Ownership and Attribution
@@ -227,6 +227,6 @@ associations describe the approved baseline; release claims require evidence for
 SHAAJ is owned and developed by [mdnuruzzamannirob](https://github.com/mdnuruzzamannirob).
 The repository and its issue tracker provide the project contact and work history.
 
-The initial specifications were drafted with AI assistance and are undergoing owner-led review. Future portfolio
+The initial specifications were prepared with AI assistance and reviewed by the project owner. Future portfolio
 materials should identify the owner's contributions and credit third-party assets used in the delivered release.
 A repository-wide license has yet to be recorded.
