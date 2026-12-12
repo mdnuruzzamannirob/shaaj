@@ -512,7 +512,7 @@ Local TR/UXR references identify rows here; they do not create new requirements.
 | TR-08 | Privileged account compromise | High | MFA, restricted permissions and audit | PR-007 | SPIKE-006; AUT denial and independent approval |
 | TR-09 | Durable worker duplicates external effects | High | Idempotency, leases and reconciliation | PR-004/006 | SPIKE-005; lease/fencing and safe external recovery |
 | TR-10 | Public demo data corruption | Medium | Restricted access, synthetic resettable datasets | PR-007/012 | Synthetic reset controls and scoped reviewer access |
-| TR-11 | Infrastructure fails performance targets | Medium | Benchmark, optimize and resize | PR-009 | Test Plan (planned document) load profile and measurements |
+| TR-11 | Infrastructure fails performance targets | Medium | Benchmark, optimize and resize | PR-009 | [Test Plan](../07-quality/test-plan.md) load profile and measurements |
 | TR-12 | Framework version incompatibility | Medium | Compatibility spike and pinned dependencies | PR-003/013 | SPIKE-001; tested lockfile |
 
 ### 5.5 Design exposures — UXR
@@ -742,7 +742,7 @@ documenting the decision.
 | OI-006 | COD confirmation deadline and abandoned-order expiration | Resolved in baseline | Orders | COD slice; SPIKE-005 | CR-002 24h unconfirmed expiry; confirm-vs-expire atomic tests |
 | OI-007 | Detailed exchange, inspection rejection and fulfillment exception states | Resolved at business behavior level | Orders / After-sales | Fulfillment & after-sales slices | CR-003/004 packed cancellation and inspection/reservation guards; state/evidence tests |
 | OI-008 | Data retention periods and anonymization process | Partially resolved | Security / Operations | Before retention jobs and public demo; commercial gate separately | Retention defaults; anonymization, holds, backup/restore procedure and legal review outstanding |
-| OI-009 | Performance test infrastructure and exact load model | Partially specified | QA / Operations | Test Plan (planned document); MS-009 | Exact workload/host/device conditions, metrics and benchmark evidence |
+| OI-009 | Performance test infrastructure and exact load model | Partially specified | QA / Operations | [Test Plan](../07-quality/test-plan.md); MS-009 | Exact workload/host/device conditions, metrics and benchmark evidence |
 | OI-010 | Hosting budget and development timeline | Planning assumptions approved | Owner / Planning | Before bootstrap spend / commitments; iteration review | Confirm hardware, capacity, budget, target date, velocity; no assumed approval to buy |
 | OI-011 | Final visual brand identity | Design specification selected | UI/UX | Before affected UI DoR | Brand foundations approved; progressive high-fidelity, token mapping and user/a11y checks |
 | OI-012 | Live commercial taxation and regulatory compliance | Commercial launch prerequisite | Owner / Product | Before any commercial launch | Qualified legal/tax/privacy review and actual provider agreements; out of demo scope |
@@ -796,7 +796,7 @@ gate; they do not reopen these rules implicitly.
 | RDR-G18 | Secrets, logging, audit and privacy | SEC; OI-008; DBD; ENG-C08/13 | Security / Operations | Before sensitive logs/jobs and public demo | Least privilege DB roles, redaction sentinel checks, custody/rotation, retention holds, scoped audit; no real PII | Open / planned evidence |
 | RDR-G19 | OpenAPI and client contract drift | API; ENG-C06; EP-G01–20 | API / Engineering | Before affected client integration | Resolve DTO/status/errors and API gaps; validate generated client contract; no implicit grants | Open / planned evidence |
 | RDR-G20 | UI design and token implementation | OI-011; UXD; DS ; PR-008 | UI / UX | Before affected UI DoR | High-fidelity required journey, responsive tokens, focus/disabled contrast, font/asset checks, prototype evidence | Open / planned evidence |
-| RDR-G21 | Performance and accessibility evidence | OI-009; ENG-C11; UXD/DS; SRS NFR | QA / Operations | Test Plan (planned document) / affected slice / MS-009 | Define workload/environment; measure actual thresholds and WCAG workflow tests | Open / planned evidence |
+| RDR-G21 | Performance and accessibility evidence | OI-009; ENG-C11; UXD/DS; SRS NFR | QA / Operations | [Test Plan](../07-quality/test-plan.md) / affected slice / MS-009 | Define workload/environment; measure actual thresholds and WCAG workflow tests | Open / planned evidence |
 | RDR-G22 | Deployment, recovery and monitoring | SPIKE-008; ADR-022/026; PR-009/012; SEC | Operations / QA | Before public release | Compose health, migration safety, off-host restore, recovery reconciliation and alert/runbook evidence | Open / planned evidence |
 | RDR-G23 | Enhancement scope and optional endpoints | EP-G14–16/18/19; PD-010; PR-014 | Product | Before enhancement implementation | Keep Should/Could deferred; scoped permissions and acceptance criteria reviewed | Scope guard active; enhancement capability deferred to v1.1/v1.2 |
 | RDR-G24 | Commercial launch and public evidence | OI-012; EIR-006; PR-015; PD-020 | Owner / Product | Demo release and separate commercial gate | Demo label and synthetic data verified; no live transactions or legal/commercial claims; separate launch review | Demo evidence open; commercial branch deferred outside portfolio scope |
@@ -827,7 +827,7 @@ is a separate deferred branch. A gate closes only when its required decision and
 | Component and token contracts | [design-system.md](../05-design/design-system.md#92-open-design-and-verification-decisions) | Token mappings, restricted pairings and component verification |
 | Capacity and commitment | [development-plan.md](development-plan.md#11-readiness-and-open-planning-decisions) | DP-A01–036; forecast and slice prerequisites |
 | Work acceptance and mapping | [product-backlog.md](product-backlog.md#8-readiness-review-and-maintenance) | PBL-A01–047; refinement and reverse associations |
-| Verification planning | [traceability-matrix.md](../02-requirements/traceability-matrix.md) | Requirement chain and pending verification; Test Plan remains planned |
+| Verification planning | [traceability-matrix.md](../02-requirements/traceability-matrix.md) | Requirement chain and pending verification; [Test Plan](../07-quality/test-plan.md) owns verification strategy; execution evidence remains pending |
 
 Review the exact current domain finding before linking a live issue. Keep one concrete question/evidence record shared
 across its affected gates. The linked domain register owns its detailed decisions and evidence.
@@ -901,8 +901,9 @@ response. Reconcile any retained implementation evidence before assigning live s
 
 The repository already contains workspace/apps, selected pins, a database Compose service and declared CI checks. They
 require relevant reproduction and acceptance evidence. Domain Prisma models are not implemented in the inspected
-schema. The current approved documentation package includes the planning documents and RTM; Test Plan remains pending.
-I01-001 package/index acceptance and the initial compatibility/concurrency/rollback experiments remain distinct gates.
+schema. The current approved documentation package includes the planning documents and RTM;
+[Test Plan](../07-quality/test-plan.md) is approved; execution acceptance remains separate. I01-001 package/index
+acceptance and the initial compatibility/concurrency/rollback experiments remain distinct gates.
 
 No application tests, provider calls, infrastructure startup, browser conformance, live board setup or mitigation
 execution is established by this register. Verify each required slice and public release gate with actual evidence;
@@ -999,7 +1000,7 @@ authorized actor; project-level sign-off does not supply it.
 | RDR-A27 | High | Logical API contracts not executable | Resolve endpoint gaps and DTO/client generation; no assumed OpenAPI completeness | RDR-G19 |
 | RDR-A28 | Medium | Declared CI and local conventions require verified execution and ruleset decisions | Reconcile existing workflow/scripts and ENG-C01–013; record checks, failure propagation and actual supported rules. | RDR-G03 |
 | RDR-A29 | High | High fidelity and accessibility verification missing | Progressive mandatory screens, browser/AT validation and token decisions | RDR-G20/21 |
-| RDR-A30 | High | Performance model and hosting sizing unvalidated | Test Plan (planned document) exact workload and actual measurements before public release | RDR-G21 |
+| RDR-A30 | High | Performance model and hosting sizing unvalidated | [Test Plan](../07-quality/test-plan.md) exact workload and actual measurements before public release | RDR-G21 |
 | RDR-A31 | High | Recovery and infrastructure not tested | Rehearse restore, recovery and monitoring; no availability claim | RDR-G22 |
 | RDR-A32 | High | Optional scope can creep into MVP | Keep Should/Could deferred; owner CR for scope change | RDR-G23 |
 | RDR-A33 | Critical | Demo readiness may be overstated as commercial readiness | Synthetic demo and truthful limitations; separate qualified review for launch | RDR-G24 |
@@ -1047,6 +1048,7 @@ environment, build and time period that produced them.
 | [Development Plan](development-plan.md) | Capacity, effort, milestones and relative schedule |
 | [Product Backlog](product-backlog.md) | Epics, items, acceptance and dependency refinement |
 
-Test Plan is a planned Phase 07 deliverable. Test Specifications, Test Report, Deployment Guide, Operations Guide,
-Release Checklist, Developer Guide, Admin User Guide, Case Study and Retrospective require the relevant later design,
-implementation or observed evidence. Refer to the [documentation register](../README.md) for preparation status.
+[Test Plan](../07-quality/test-plan.md) is the approved Phase 07 verification strategy. Test Specifications, Test
+Report, Deployment Guide, Operations Guide, Release Checklist, Developer Guide, Admin User Guide, Case Study and
+Retrospective require the relevant later design, implementation or observed evidence. Refer to the
+[documentation register](../README.md) for preparation status.

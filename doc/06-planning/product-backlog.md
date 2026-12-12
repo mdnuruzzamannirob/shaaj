@@ -2663,7 +2663,7 @@ method and evidence. An item list in this index does not establish requirement s
 | PBL-A44 | M | Duplicate planning data would raise maintenance cost | PMP / future board / RTM | Stable baseline here, live execution in board, full trace in RTM, tests in Test Plan. |
 | PBL-A45 | H | Capacity and estimate assumptions not measured | PMP | Confirm actual availability/hardware/budget, reforecast after observed velocity; no deadline. |
 | PBL-A46 | H | Early COD demo mistaken for MVP | MS-002 / private COD slice | Thin private slice around week 13 before reserve; 86 M FR and applicable gates for v1.0. |
-| PBL-A47 | H | Traceability associations cannot establish passed implementation | Traceability Matrix and planned Test Plan | Retain pending evidence and unresolved decisions; use current RTM and the planned Test Plan. |
+| PBL-A47 | H | Traceability associations cannot establish passed implementation | Traceability Matrix and [Test Plan](../07-quality/test-plan.md) | Retain pending evidence and unresolved decisions; use current RTM and the [Test Plan](../07-quality/test-plan.md). |
 
 PBL-A01–PBL-A47 are planning review concerns, not confirmed software defects. H indicates material readiness/integrity
 risk; M indicates planning/maintenance risk. These labels are separate from numeric project risk scores. The Project
@@ -2703,6 +2703,7 @@ capability complete because its document is approved.
 | [Development Plan](development-plan.md) | Capacity, effort, milestones and relative schedule |
 | [Risk and Decision Register](risk-and-decisions.md) | Risks, decisions, open issues and evidence gates |
 
-Test Plan is a planned Phase 07 deliverable. Test Specifications, Test Report, Deployment Guide, Operations Guide,
-Release Checklist, Developer Guide, Admin User Guide, Case Study and Retrospective require the relevant later design,
-implementation or observed evidence. Refer to the [documentation register](../README.md) for preparation status.
+[Test Plan](../07-quality/test-plan.md) is the approved Phase 07 verification strategy. Test Specifications, Test
+Report, Deployment Guide, Operations Guide, Release Checklist, Developer Guide, Admin User Guide, Case Study and
+Retrospective require the relevant later design, implementation or observed evidence. Refer to the
+[documentation register](../README.md) for preparation status.

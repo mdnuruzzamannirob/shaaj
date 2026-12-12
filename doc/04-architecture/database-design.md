@@ -2829,8 +2829,9 @@ real customer or production data in the portfolio environment.
 
 SPIKE-001 runtime compatibility, SPIKE-002 concurrent reservation, SPIKE-003 shared rollback are early engineering
 gates. SPIKE-004 sandbox, SPIKE-005 durable jobs, SPIKE-006 sessions/MFA/RBAC, SPIKE-007 object storage and SPIKE-008
-deployment validate respective slices. See SRS AC and WFS SA-TC references, Test Plan (planned document) for full test
-plan; use real PostgreSQL, not SQLite or mocks for locking. Execution evidence must be recorded during implementation.
+deployment validate respective slices. See SRS AC and WFS SA-TC references, [Test Plan](../07-quality/test-plan.md)
+for full test plan; use real PostgreSQL, not SQLite or mocks for locking. Execution evidence must be recorded during
+implementation.
 
 ### 7.3 Data obligations and pending decisions
 
@@ -2980,7 +2981,7 @@ contracts before the affected migration; attach actual DDL/catalog and test evid
 | DB-A41 | High | Prisma SQL feature compatibility and drift | Pin versions, version-controlled SQL constraints, inspect actual DB catalog | SPIKE-001 |
 | DB-A42 | High | Migration/restore evidence absent | Clean/upgrade/restore tests, backup and staged deployment gate | SPIKE-008/QA |
 | DB-A43 | High | Delivery zone/calendar and tax unspecified | No invented geography, statutory tax or working-day rules | Owner / affected slice |
-| DB-A44 | High | No actual database/runtime tests | Plan verification matrix, evidence pending; no production readiness claim | Test Plan (planned document) |
+| DB-A44 | High | No actual database/runtime tests | Plan verification matrix, evidence pending; no production readiness claim | [Test Plan](../07-quality/test-plan.md) |
 
 ## References
 
@@ -3004,5 +3005,6 @@ contracts before the affected migration; attach actual DDL/catalog and test evid
 [UI/UX Specification](../05-design/ui-ux-specification.md) and [Design System](../05-design/design-system.md) define
 views and reusable design contracts. [Development Plan](../06-planning/development-plan.md),
 [Product Backlog](../06-planning/product-backlog.md) and
-[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning. Test Plan remains a
-planned document. Implementation evidence belongs to the relevant test and release records.
+[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning.
+[Test Plan](../07-quality/test-plan.md) defines verification strategy and acceptance gates. Implementation evidence
+belongs to the relevant test and release records.

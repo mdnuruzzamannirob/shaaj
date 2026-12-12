@@ -1136,4 +1136,6 @@ The SRS and Test Plan define acceptance obligations. Open decisions remain with 
 - [SRS](../02-requirements/srs.md) — requirements and acceptance scenarios.
 - [Use Cases](use-cases.md) — actor interactions.
 - [Authorization](authorization.md) — permitted trigger actors and scopes.
-- Software Design, Database Design, API Design and Test Plan — planned technical and verification documents.
+- [Software Design](../04-architecture/software-design.md), [Database Design](../04-architecture/database-design.md),
+  [API Design](../04-architecture/api-design.md) and [Test Plan](../07-quality/test-plan.md) — technical and
+  verification specifications; implementation remains separate.

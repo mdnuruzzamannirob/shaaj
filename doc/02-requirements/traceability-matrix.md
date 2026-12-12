@@ -833,7 +833,7 @@ necessarily repository initialization.
 | UC and module | FR-055 cross-cutting; FR-007/016/100 have no explicit SDD module association; P ownership navigation. | UCS ; SDD |
 | Public API | 96 FR linked to original operation records. FR-055 internal EP-G17, FR-016/087/100 deferred EP-G14/15/16; remaining 20-gap register governs completeness. | API ; RDR-G19/G23 |
 | UI and database | 55 logical views have recorded requirement ID associations; UI-X-008 is a proposed privacy/retention link to NFR-048 and DR-013 (UXD supporting view, no operative permission). View or table link is not wire route, schema or enforcement evidence. DR-014 fixture exception. | UXD; DBD |
-| Verification | All requirements have P intent; missing original scenario anchor is a test-design task, not N/A. | Doc21; RDR-G21 |
+| Verification | All requirements have P intent; missing original scenario anchor is a test-design task, not N/A. | [Test Plan](../07-quality/test-plan.md); RDR-G21 |
 | Unresolved decisions | The 24 residual groups retain their stated open/deferred scope and evidence disposition; 22 directly represented in row gates, RDR-G01 (kickoff capacity/budget) and RDR-G19 (OpenAPI and client drift) are global gates; other gates apply by affected work. 19 candidate action decisions remain pending; 18 action rows have P cells and the independent approver action has no named role grant. | RDR; AUT |
 
 Use the requirement ID to join the three Section 2 views. A proposed relation is reviewed against the applicable

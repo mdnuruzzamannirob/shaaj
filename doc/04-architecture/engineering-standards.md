@@ -523,9 +523,9 @@ and test environments remain kickoff decisions.
 
 For each evidence record capture test/requirement/UC/INV references, commit SHA, environment/version/config without
 secrets, command, dataset, expected/actual result, pass/fail/not run/not applicable with reason, artifact link, and
-residual defect. Keep full tests in test code and full test plan/specs in Test Plan (planned document) and later
-quality artifacts; SRS owns AC. ENG defines how evidence is collected, not fabricated test case results. No fixed
-testing-pyramid numerical ratio or arbitrary global coverage increase.
+residual defect. Keep full tests in test code and full test plan/specs in [Test Plan](../07-quality/test-plan.md) and
+later quality artifacts; SRS owns AC. ENG defines how evidence is collected, not fabricated test case results. No
+fixed testing-pyramid numerical ratio or arbitrary global coverage increase.
 
 #### Performance verification
 
@@ -883,5 +883,6 @@ duplicate full requirement, permission, schema, operation or ADR catalogs here.
 [UI/UX Specification](../05-design/ui-ux-specification.md) and [Design System](../05-design/design-system.md) define
 views and reusable design contracts. [Development Plan](../06-planning/development-plan.md),
 [Product Backlog](../06-planning/product-backlog.md) and
-[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning. Test Plan remains a
-planned document. Implementation evidence belongs to the relevant test and release records.
+[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning.
+[Test Plan](../07-quality/test-plan.md) defines verification strategy and acceptance gates. Implementation evidence
+belongs to the relevant test and release records.

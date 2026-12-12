@@ -1524,5 +1524,6 @@ authoritative record per ID.
 [UI/UX Specification](../../05-design/ui-ux-specification.md) and [Design System](../../05-design/design-system.md)
 define views and reusable design contracts. [Development Plan](../../06-planning/development-plan.md),
 [Product Backlog](../../06-planning/product-backlog.md) and
-[Risk and Decision Register](../../06-planning/risk-and-decisions.md) define delivery planning. Test Plan remains a
-planned document. Implementation evidence belongs to the relevant test and release records.
+[Risk and Decision Register](../../06-planning/risk-and-decisions.md) define delivery planning.
+[Test Plan](../../07-quality/test-plan.md) defines verification strategy and acceptance gates. Implementation evidence
+belongs to the relevant test and release records.

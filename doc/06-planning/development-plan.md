@@ -120,7 +120,7 @@ iteration lists their setup.
 | Persistence | PostgreSQL datasource/client generation configuration; domain schema is not implemented | Reviewed models/migrations, integrity, rollback and real database concurrency evidence |
 | Local services | Compose database service is declared | Verified service startup/data lifecycle; complete target API/worker/proxy topology when needed |
 | Checks and CI | Root build/lint/test scripts and a CI workflow declaring those checks | Actual run evidence, required type/integration/security/release gates and failure propagation |
-| Documentation/design | Approved first-version product, analysis, architecture and design specifications | Remaining foundational Test Plan, package/index review and later executable/visual evidence |
+| Documentation/design | Approved first-version product, analysis, architecture and design specifications | Package/index acceptance and later executable/visual evidence under [Test Plan](../07-quality/test-plan.md) |
 
 The execution start date, completed baseline hours and current board status are not assigned by this plan. The
 relative schedule must be reconciled with actual accepted work and sustainable capacity. Native high-fidelity assets,
@@ -689,7 +689,7 @@ verify the increment and review actuals/risks. Quality and documentation are par
 
 | Task | Entry dependency / scope | Required completion evidence |
 | --- | --- | --- |
-| I01-001 | SRS 1.0, current approved documentation package/index; Test Plan remains pending | Confirm SRS 1.0, current document index, incorporated CR-001–008 decisions and accessible specifications; record actual effort without automatic 6h credit |
+| I01-001 | SRS 1.0, current approved documentation package/index; [Test Plan](../07-quality/test-plan.md) is approved; execution acceptance remains separate | Confirm SRS 1.0, current document index, incorporated CR-001–008 decisions and accessible specifications; record actual effort without automatic 6h credit |
 | I01-002 | Verify local OS/tools/hardware first | Git initialized, workspace definition and tracked baseline; no secrets committed |
 | I01-003 | Workspace; preliminary compatible toolchain | Running minimal Next/Nest shells; no claim final dependency compatibility until SPIKE-001 |
 | I01-004 | Preliminary framework setup | SPIKE-001 working build and pinned versions; loop back/revise bootstrap if incompatible |
@@ -926,13 +926,13 @@ authorities and execution links; do not create another live risk or progress tra
 | Media and payment providers | Verify relevant mock/sandbox/storage capabilities; no live credentials | Before integration acceptance | SPIKE-004/007 |
 | High-fidelity screens and token mapping | Progressive design, responsive/a11y checks | Affected UI DoR | UXD / DS |
 | Board mechanics and task sizes | Configure fields, statuses, blocked WIP semantics and exact issue templates | Kickoff, near-term refinement | ENG / [Product Backlog](product-backlog.md) |
-| Performance test model, monitoring and release evidence | Define test conditions and thresholds, run system QA/restore | Test Plan (planned document) / MS-009 | SRS / ENG / Test Plan |
+| Performance test model, monitoring and release evidence | Define test conditions and thresholds, run system QA/restore | [Test Plan](../07-quality/test-plan.md) / MS-009 | SRS / ENG / Test Plan |
 | Commercial readiness | Separate legal and live integration decisions; excluded from portfolio release | Before any commercial launch | Owner / formal CR |
 
 Before selecting work, identify applicable specification, design, contract, grant, technical and machine
-prerequisites. Reconcile the current documentation index and pending Test Plan; verify retained implementation
-evidence separately. Initial framework/concurrency/rollback spikes are work to execute or reconcile, not already
-proven entry facts. Later provider, media and after-sales gates do not block unrelated safe preparation.
+prerequisites. Reconcile the current documentation index and [Test Plan](../07-quality/test-plan.md); verify retained
+implementation evidence separately. Initial framework/concurrency/rollback spikes are work to execute or reconcile,
+not already proven entry facts. Later provider, media and after-sales gates do not block unrelated safe preparation.
 
 ### 11.2 Planning review and follow-up
 
@@ -952,7 +952,7 @@ proven entry facts. Later provider, media and after-sales gates do not block unr
 | DP-A12 | High | Minimal staff auth is not public-ready MFA/RBAC. | Restrict to private development; complete SPIKE-006 and permission controls before exposure. | MS-002/003/SEC |
 | DP-A13 | High | Marketing/reporting epics mix mandatory and deferred capabilities. | Mandatory policies/operational records remain M; defer advanced CMS/reporting by SRS. | [Product Backlog](product-backlog.md) |
 | DP-A14 | High | 91 Must backlog items are not 86 Must FRs. | Map backlog to 171 requirements in Product Backlog and Traceability Matrix; never use count equality as coverage. | Product Backlog and Traceability Matrix |
-| DP-A15 | Medium | Initial SRS/document preparation does not close I01-001 | Verify SRS 1.0, the package/index and remaining Test Plan; reconcile actual effort and acceptance. | I01-001 |
+| DP-A15 | Medium | Initial SRS/document preparation does not close I01-001 | Verify SRS 1.0, the package/index and [Test Plan](../07-quality/test-plan.md); reconcile actual effort and acceptance. | I01-001 |
 | DP-A16 | High | Logical schema and API are approved but executable migrations/OpenAPI absent. | Resolve exact contracts and constraints at relevant DoR; no runtime claim. | I02 / feature |
 | DP-A17 | High | High-fidelity designs not created by specification approval. | Progressive visual design before affected views; accessibility validation pending. | I02 / MS-009 |
 | DP-A18 | High | Runtime compatibility, concurrency, rollback unproven. | SPIKE-001–003 early blockers; capture failures and ADR review. | I01 |
@@ -1003,6 +1003,7 @@ outcomes with evidence in the Risk and Decision Register and execution records.
 | [Product Backlog](product-backlog.md) | Epics, items, acceptance and dependency refinement |
 | [Risk and Decision Register](risk-and-decisions.md) | Risks, decisions, open issues and evidence gates |
 
-Test Plan is a planned Phase 07 deliverable. Test Specifications, Test Report, Deployment Guide, Operations Guide,
-Release Checklist, Developer Guide, Admin User Guide, Case Study and Retrospective require the relevant later design,
-implementation or observed evidence. Refer to the [documentation register](../README.md) for preparation status.
+[Test Plan](../07-quality/test-plan.md) is the approved Phase 07 verification strategy. Test Specifications, Test
+Report, Deployment Guide, Operations Guide, Release Checklist, Developer Guide, Admin User Guide, Case Study and
+Retrospective require the relevant later design, implementation or observed evidence. Refer to the
+[documentation register](../README.md) for preparation status.

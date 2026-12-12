@@ -531,4 +531,6 @@ executable tests own test evidence.
 - [Workflows](workflows.md) — state and operation guards.
 - [Business Rules](../01-product/business-rules.md) — policies and invariants.
 - [SRS](../02-requirements/srs.md) — effective access requirements.
-- API Design, Security Design and Test Plan — planned technical contracts and verification strategy.
+- [API Design](../04-architecture/api-design.md), [Security Design](../04-architecture/security-design.md) and
+  [Test Plan](../07-quality/test-plan.md) — technical contracts and verification strategy; execution evidence remains
+  separate.

@@ -425,7 +425,7 @@ require the change process in Section 8.1. Implementation and release decisions 
 | [Authorization](../03-system-analysis/authorization.md) | Actor and role grants |
 | [Development Plan](../06-planning/development-plan.md) | Estimates, milestones and dependencies |
 | [Risk and Decision Register](../06-planning/risk-and-decisions.md) | Active risks and unresolved decisions |
-| Test Plan (planned document) | Verification and acceptance strategy |
+| [Test Plan](../07-quality/test-plan.md) | Verification and acceptance strategy |
 
 ## Appendix — Glossary
 

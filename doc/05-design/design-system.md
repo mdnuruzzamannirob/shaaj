@@ -1601,7 +1601,7 @@ candidate treatments require a recorded decision before client code depends on t
 | Browser compatibility | Latest two stable major versions of supported Chrome, Firefox, Edge, Safari at release; exact environment recorded | NFR-033 |
 | Performance | Image sizing, loading and font strategy; key mobile LCP target ≤ 2.5 s in defined conditions | NFR-001 |
 | Workflow states | Guest cart merge, payment unknown vs failed, packed cancellation guard, return/refund, permission denial | CR-001–008, UXD, WFS, AUT |
-| Usability | Link UX-TC-001–014 and UXD targets; collect small formative study data only after implementation | Test Plan (planned document) |
+| Usability | Link UX-TC-001–014 and UXD targets; collect small formative study data only after implementation | [Test Plan](../07-quality/test-plan.md) |
 | Visual checks | Review real components against approved frames across hover, pressed, focus, disabled and forced-color states | UI/UX Specification; rendered evidence pending |
 
 | ID | Applicable SRS requirement | Evidence status |
@@ -1620,9 +1620,10 @@ candidate treatments require a recorded decision before client code depends on t
 | NFR-033 | Core workflows shall operate on the latest two stable major versions of supported Chrome, Firefox, Edge and Safari browsers available at release. | Planned; not executed |
 
 The 25 UXD decisions, 14 UX-TC tasks and 56 logical views are defined in UI/UX Specification. The component-to-view
-links here are representative; Traceability Matrix owns full requirement relationships. Test Plan and Test
-Specifications (planned documents) will define executable coverage. Record actual commit/artifact, environment,
-viewport/browser/assistive technology, expected and observed behavior, defect and remediation for each check.
+links here are representative; Traceability Matrix owns full requirement relationships.
+[Test Plan](../07-quality/test-plan.md) defines verification intent; Test Specifications will define concrete
+executable coverage during implementation. Record actual commit/artifact, environment, viewport/browser/assistive
+technology, expected and observed behavior, defect and remediation for each check.
 
 ### 9.2 Open design and verification decisions
 
@@ -1666,7 +1667,7 @@ Established restrictions such as decorative-only Stone/Bronze remain operative w
 | DS-G30 | Medium | Selected component organization is not implemented by the current App Router scaffold. | Align actual repo after foundation; no duplicated component frameworks. | Component foundation / planned BL-009 |
 | DS-G31 | High | Image-heavy storefront and font loading can hurt LCP. | Use responsive optimized assets and measure defined mobile conditions. | Performance QA |
 | DS-G32 | Medium | Selected design traceability not exhaustive component-level verification. | Map actual use of components to views/requirements and RTM, avoid duplicate 56-view table. | [Traceability Matrix](../02-requirements/traceability-matrix.md) / Test Plan |
-| DS-G33 | Medium | Usability targets not evidence, no participant validation. | Retain planned UX tests; report sample and limitations. | Test Plan (planned document) |
+| DS-G33 | Medium | Usability targets not evidence, no participant validation. | Retain planned UX tests; report sample and limitations. | [Test Plan](../07-quality/test-plan.md) |
 | DS-G34 | Medium | Documentation vs code/Figma authority could drift. | One token authority at implementation, docs record intent and links; no mirrored static specs. | Handoff |
 
 ### 9.3 Change control and ownership
@@ -1704,9 +1705,9 @@ asset delivery or verified accessibility-conformance claim.
 | [UI/UX Specification](ui-ux-specification.md) | 56 logical views, journeys and usability scenarios |
 
 [Development Plan](../06-planning/development-plan.md), [Product Backlog](../06-planning/product-backlog.md) and
-[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning. Test Plan remains a
-planned document. Test Specifications, Test Report and operational guides require the relevant later
-implementation/evidence.
+[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning.
+[Test Plan](../07-quality/test-plan.md) defines verification strategy and acceptance gates. Test Specifications, Test
+Report and operational guides require the relevant later implementation/evidence.
 
 | External reference | Use |
 | --- | --- |

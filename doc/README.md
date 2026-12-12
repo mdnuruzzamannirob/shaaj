@@ -34,7 +34,7 @@ engineering portfolio project modeling a fictional Bangladeshi apparel retailer.
 | 07 — Project Planning | [Development Plan](06-planning/development-plan.md) | Version 1.0 — Approved |
 | 07 — Project Planning | [Product Backlog](06-planning/product-backlog.md) | Version 1.0 — Approved |
 | 07 — Project Planning | [Risk and Decision Register](06-planning/risk-and-decisions.md) | Version 1.0 — Approved |
-| 07 — Project Planning | Test Plan | Pending; governs Phase 08–09 verification |
+| 07 — Project Planning | [Test Plan](07-quality/test-plan.md) | Version 1.0 — Approved; governs Phase 08–09 verification |
 
 The phase assignments identify each document's initial preparation point. Traceability, decisions and design
 refinement continue as the relevant work progresses. This register tracks document preparation
@@ -44,8 +44,8 @@ independently of implementation.
 
 | Deliverable | Required preparation basis |
 | --- | --- |
-| Test Specifications | Reviewed feature contracts, fixtures and test design |
-| Test Report | Executed tests and build-specific evidence |
+| Test Specifications | Pending — Phase 08–09: reviewed feature contracts, fixtures and concrete case design |
+| Test Report | Pending — Phase 09/increment review: executed tests and build-specific evidence |
 | Deployment Guide | Verified target configuration and deployment procedure |
 | Operations Guide | Verified monitoring, maintenance and recovery procedures |
 | Release Checklist | Release-specific checks and evidence |

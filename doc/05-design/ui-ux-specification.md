@@ -1964,7 +1964,7 @@ slice. Documented constraints remain required; executable, visual and participan
 | UX-G30 | Medium | Design requirement | Reduced motion and no decorative auto-play; test actual focus and transitions. | [Design System](design-system.md) / UI QA |
 | UX-G31 | Medium | Design requirement | Moodboard images are not licensed assets; no final logo or product photography. | Design assets |
 | UX-G32 | Medium | NFR localization | Bengali glyphs and BDT formatting need browser tests; no promise of translated UI. | UI QA |
-| UX-G33 | High | Design requirement | Usability tasks and targets planned only; record small sample limitations, no fabricated success rates. | Test Plan (planned document) / prototype |
+| UX-G33 | High | Design requirement | Usability tasks and targets planned only; record small sample limitations, no fabricated success rates. | [Test Plan](../07-quality/test-plan.md) / prototype |
 | UX-G34 | Medium | Design requirement | Native Figma and full high-fidelity missing; create slice by slice; no claim of existing designs. | Phase 08 design tasks |
 | UX-G35 | Medium | SRS | Selected UI mapping requires implementation/test evidence; FR-055 cross-cutting, FR-007/030/031/049/094 explicit in relevant screens. | [Traceability Matrix](../02-requirements/traceability-matrix.md) |
 | UX-G36 | High | UI-A-005/006/016; AUT | Category/collection and after-sales write grants remain incomplete; deny unapproved writes and independently scope authorized read projections. | Feature gate |
@@ -2015,9 +2015,9 @@ own evidence; the demo must not imply live commercial guarantees.
 | [Design System](design-system.md) | Tokens and reusable component contracts |
 
 [Development Plan](../06-planning/development-plan.md), [Product Backlog](../06-planning/product-backlog.md) and
-[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning. Test Plan remains a
-planned document. Test Specifications, Test Report and operational guides require the relevant later
-implementation/evidence.
+[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning.
+[Test Plan](../07-quality/test-plan.md) defines verification strategy and acceptance gates. Test Specifications, Test
+Report and operational guides require the relevant later implementation/evidence.
 
 | External reference | Use |
 | --- | --- |

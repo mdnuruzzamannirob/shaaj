@@ -1069,9 +1069,9 @@ linked execution evidence.
 | F-26 | Medium | Optional wishlist and review ownership not explicit | Identify explicit module owner during optional-feature design; do not create mandatory modules or move these features into MVP. | Software Design/Database Design/API Design; enhancement |
 | F-27 | Medium | Frontend route tree not complete screen inventory | One web app with route groups; use approved logical views and states (56 not 56 routes) in UI spec. Typed API client generated from OpenAPI; avoid duplicated domain logic. | API Design/[UI/UX Specification](../05-design/ui-ux-specification.md)/[Design System](../05-design/design-system.md); UI slices |
 | F-28 | High | Single-host availability and sizing unvalidated | Preserve 2–4 vCPU, 8 GB, 60–80 GB starting proposal, off-host assets/backups, private network. Benchmark/resize; no HA or achieved availability assertion. | [Development Plan](../06-planning/development-plan.md)/operations; SPIKE-008 |
-| F-29 | High | Backup restore and external reconciliation need rehearsal | Daily encrypted off-host copies, target RPO/RTO, writes restricted during restore, compatible app, reconcile payment/refund/inventory facts. Demonstrate restore before release. | Security Design/Test Plan (planned)/operations |
+| F-29 | High | Backup restore and external reconciliation need rehearsal | Daily encrypted off-host copies, target RPO/RTO, writes restricted during restore, compatible app, reconcile payment/refund/inventory facts. Demonstrate restore before release. | Security Design/[Test Plan](../07-quality/test-plan.md)/operations |
 | F-30 | High | CI migration/rollback not yet implemented | Dedicated migration step, immutable images, staging checks, approval, backup and schema-specific recovery; no startup migrations per replica or automatic schema rollback assumption. | Engineering Standards/[Development Plan](../06-planning/development-plan.md)/operations |
-| F-31 | Medium | Performance and quality targets lack evidence | Preserve dataset/workload, device and latency targets; use real PostgreSQL for locking tests; define measured conditions in 21. Do not count design or test spec as passing tests. | Test Plan (planned); performance/security/recovery testing |
+| F-31 | Medium | Performance and quality targets lack evidence | Preserve dataset/workload, device and latency targets; use real PostgreSQL for locking tests; define measured conditions in Test Plan. Do not count design or test spec as passing tests. | [Test Plan](../07-quality/test-plan.md); performance/security/recovery testing |
 | F-32 | Medium | Decision and verification traceability | All 26 ADR narratives and the full requirement index are documented. Component-to-executable-test evidence remains pending; maintain the Traceability Matrix as implementation progresses. | ADRs/Traceability Matrix |
 | F-33 | Medium | Repository-to-design layout alignment | Use the responsibility-based doc/ tree and preserve apps/packages/infra/tests boundaries. Verify actual module placement and imports against the intended structure before affected slices. | Software Design/Engineering Standards; repo kickoff |
 | F-34 | High | Retention and commercial obligations not fully resolved | Demo retention and no-live-transaction restrictions remain. Separate provider secrets, commercial tax/consumer/privacy review and actual merchant readiness; no legal compliance claim. | Security Design/[Risk and Decision Register](../06-planning/risk-and-decisions.md)/operations; before commercial launch |
@@ -1113,8 +1113,9 @@ linked execution evidence.
 [UI/UX Specification](../05-design/ui-ux-specification.md) and [Design System](../05-design/design-system.md) define
 views and reusable design contracts. [Development Plan](../06-planning/development-plan.md),
 [Product Backlog](../06-planning/product-backlog.md) and
-[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning. Test Plan remains a
-planned document. Implementation evidence belongs to the relevant test and release records.
+[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning.
+[Test Plan](../07-quality/test-plan.md) defines verification strategy and acceptance gates. Implementation evidence
+belongs to the relevant test and release records.
 
 ## Architecture Glossary
 
