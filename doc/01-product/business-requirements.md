@@ -1041,8 +1041,8 @@ preserve business behavior can be handled in the relevant design and implementat
 | [Project Charter](project-charter.md) | Mandate, objectives and scope |
 | [Business Rules](business-rules.md) | Effective operating policies |
 | [SRS](../02-requirements/srs.md) | Requirements and release priorities |
-| Workflows (planned document) | State and event behavior |
-| Authorization (planned document) | Effective grants |
+| [Workflows](../03-system-analysis/workflows.md) | State and event behavior |
+| [Authorization](../03-system-analysis/authorization.md) | Effective grants |
 | [RTM](../02-requirements/traceability-matrix.md) | Requirement associations |
 | Risk and Decision Register (planned document) | Business decisions and risks |
 

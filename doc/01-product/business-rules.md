@@ -1305,8 +1305,8 @@ impact-review process in Section 1.3.
 | [Project Charter](project-charter.md) | Project mandate and scope |
 | [Business Requirements](business-requirements.md) | Business needs and process inventory |
 | [SRS](../02-requirements/srs.md) | Required behavior and release priorities |
-| Workflows (planned document) | Detailed state transitions |
-| Authorization (planned document) | Roles, grants and conditions |
+| [Workflows](../03-system-analysis/workflows.md) | Detailed state transitions |
+| [Authorization](../03-system-analysis/authorization.md) | Roles, grants and conditions |
 | Database Design (planned document) | Transaction and monetary implementation |
 | Security Design (planned document) | Data protection and control design |
 | Risk and Decision Register (planned document) | Pending decisions and active risks |

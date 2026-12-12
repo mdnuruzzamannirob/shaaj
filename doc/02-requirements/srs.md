@@ -3079,8 +3079,8 @@ execution evidence belongs in test reports.
 
 ## References
 
-- Workflows (planned document) — state and event guards.
-- Authorization (planned document) — scoped access and pending grants.
+- [Workflows](../03-system-analysis/workflows.md) — state and event guards.
+- [Authorization](../03-system-analysis/authorization.md) — scoped access and pending grants.
 - Risk and Decision Register (planned document) — current decision responsibility.
 - Test Plan (planned document) — verification strategy and acceptance evidence.
 

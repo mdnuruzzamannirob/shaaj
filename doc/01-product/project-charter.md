@@ -422,7 +422,7 @@ require the change process in Section 8.1. Implementation and release decisions 
 | [Business Requirements](business-requirements.md) | Business needs and objectives |
 | [Business Rules](business-rules.md) | Policies and invariants |
 | [SRS](../02-requirements/srs.md) | Effective requirements and release priorities |
-| Authorization (planned document) | Actor and role grants |
+| [Authorization](../03-system-analysis/authorization.md) | Actor and role grants |
 | Development Plan (planned document) | Estimates, milestones and dependencies |
 | Risk and Decision Register (planned document) | Active risks and unresolved decisions |
 | Test Plan (planned document) | Verification and acceptance strategy |

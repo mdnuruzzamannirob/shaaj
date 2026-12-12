@@ -19,10 +19,10 @@ engineering portfolio project modeling a fictional Bangladeshi apparel retailer.
 | 02 — Business Analysis | [Business Rules and Policies](01-product/business-rules.md) | Version 1.0 — Approved |
 | 03 — Requirement Engineering | [SRS](02-requirements/srs.md) | Version 1.0 — Approved |
 | 03 — Requirement Engineering | [Traceability Matrix](02-requirements/traceability-matrix.md) | Version 1.0 — Approved; reconciled with SRS |
-| 04 — System Analysis | System Analysis | Pending |
-| 04 — System Analysis | Use Case Specifications | Pending |
-| 04 — System Analysis | Workflows and State Machines | Pending |
-| 04 — System Analysis | Authorization and Permission Matrix | Pending |
+| 04 — System Analysis | [System Analysis](03-system-analysis/system-analysis.md) | Version 1.0 — Approved |
+| 04 — System Analysis | [Use Case Specifications](03-system-analysis/use-cases.md) | Version 1.0 — Approved |
+| 04 — System Analysis | [Workflows and State Machines](03-system-analysis/workflows.md) | Version 1.0 — Approved |
+| 04 — System Analysis | [Authorization and Permission Matrix](03-system-analysis/authorization.md) | Version 1.0 — Approved |
 | 05 — System Design | Software Design | Pending |
 | 05 — System Design | Database Design | Pending |
 | 05 — System Design | API Design | Pending |
