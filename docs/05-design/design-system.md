@@ -1,95 +1,97 @@
 # SHAAJ — Design System
 
-Software Engineering Case Study | SHAAJ — সাজ
-
-## Contents
-
-- [SHAAJ — Design System](#shaaj--design-system)
-  - [Contents](#contents)
-  - [00. Document Control](#00-document-control)
-  - [01. Brand Foundations](#01-brand-foundations)
-  - [02. Token Architecture](#02-token-architecture)
-    - [Foundation tokens (8)](#foundation-tokens-8)
-    - [Action values (7)](#action-values-7)
-    - [Status pairs (5)](#status-pairs-5)
-  - [03. Typography \& Localization](#03-typography--localization)
-  - [04. Spacing, Radius \& Elevation](#04-spacing-radius--elevation)
-  - [05. Responsive Layout](#05-responsive-layout)
-  - [06. Component Library](#06-component-library)
-    - [Actions](#actions)
-    - [Form controls](#form-controls)
-    - [Selection](#selection)
-    - [Navigation](#navigation)
-    - [Product commerce](#product-commerce)
-    - [Checkout](#checkout)
-    - [Data display](#data-display)
-    - [Feedback](#feedback)
-    - [Overlays](#overlays)
-    - [Media](#media)
-    - [Operations](#operations)
-    - [Shared component contract](#shared-component-contract)
-    - [Individual token, view and verification associations](#individual-token-view-and-verification-associations)
-    - [Data-table and chart specialization](#data-table-and-chart-specialization)
-    - [Supporting compositions](#supporting-compositions)
-  - [07. Interaction States \& Feedback](#07-interaction-states--feedback)
-    - [Original domain status labels (§6.40)](#original-domain-status-labels-640)
-    - [Original feedback roles (§6.41)](#original-feedback-roles-641)
-    - [Interaction state contract (derived usage)](#interaction-state-contract-derived-usage)
-  - [08. Motion \& Transitions](#08-motion--transitions)
-  - [09. Accessibility \& Inclusive Design](#09-accessibility--inclusive-design)
-    - [Original accessibility requirements (§6.43)](#original-accessibility-requirements-643)
-    - [Original component accessibility requirements (§6.44)](#original-component-accessibility-requirements-644)
-    - [Static contrast calculation](#static-contrast-calculation)
-  - [10. Design-to-Code \& Handoff](#10-design-to-code--handoff)
-    - [Planned Figma structure (§6.50)](#planned-figma-structure-650)
-    - [Handoff checklist (12 source criteria)](#handoff-checklist-12-source-criteria)
-  - [11. Verification \& Traceability](#11-verification--traceability)
-    - [SRS quality references](#srs-quality-references)
-  - [12. Audit \& Open Decisions](#12-audit--open-decisions)
-    - [Candidate decisions to carry forward](#candidate-decisions-to-carry-forward)
-  - [13. Governance \& Approval](#13-governance--approval)
-    - [Approval and change control](#approval-and-change-control)
-  - [Appendix A — Original Source Traceability](#appendix-a--original-source-traceability)
-
-<a id="section-00-document-control"></a>
-
-## 00. Document Control
-
-| Attribute | Value |
+| Document information | Value |
 | --- | --- |
 | Document ID | SHAAJ-DS-001 |
 | Version | 1.0 |
-| Status | Approved · [approval register](../../README.md#section-approved-documentation-baseline) |
-| Owner | Project Owner / Designer |
-| Repository path | `docs/05-design/design-system.md` |
-| Scope | Shared light-theme storefront and administration design foundations and component contracts |
-| Primary source | SHAAJ.md, Phase 06 (especially §§6.5–14, 6.29–30, 6.39–44, 6.47–57) |
-| Revision history | v1.0 — initial consolidated specification from approved Document 16 blueprint |
+| Status | Approved |
+| Owner and author | Project Owner / Designer / Solo Developer |
+| Phase | 06 — UI/UX Design |
+| Scope | Shared light-theme foundations, semantic tokens and reusable component contracts |
+| Prepared | 12 December 2026 |
 
-Use the typography, spacing, layout and component specifications when designing storefront and administration screens.
-Values marked **source baseline** come from the approved design direction. **Derived** contracts describe proposed
-component behavior. Token aliases and technical choices still require validation during implementation.
+## Document Control
 
-**Precedence and references.** [SRS v1.1](../02-requirements/srs.md) owns software obligations and release priorities;
-[BRP](../01-product/business-rules.md) owns business rules and policy values; [WFS](../03-system-analysis/workflows.md)
-owns independent states; [AUT](../03-system-analysis/authorization.md) owns permission grants;
-[API](../04-architecture/api-design.md) and [SEC](../04-architecture/security-design.md) own contracts and access
-safeguards; [UXD](ui-ux-specification.md) owns screen behavior and logical view identifiers;
-[SDD](../04-architecture/software-design.md), [ADR](../04-architecture/adr/README.md) and
-[ENG](../04-architecture/engineering-standards.md) own engineering choices. Phase 07 owns sequencing. The approved
-[Charter](../01-product/project-charter.md) and [BRD](../01-product/business-requirements.md) establish product scope
-and personas. All cross-document conflicts require change control, not visual overrides. No screen, button or
-client-side state establishes permission to execute an operation.
+### Revision history
 
-**Reading guide.** Sections 01–05 define foundations; 06–08 define component and interaction contracts; 09–11 define
-verification and handoff; 12–13 govern unresolved decisions and maintenance. Appendix A maps source evidence. This file
-is intentionally consolidated; no parallel design-system documentation site or per-component documents are required.
+| Version | Date | Description | Status |
+| --- | --- | --- | --- |
+| 1.0 | 12 December 2026 | Initial issue | Approved |
 
-<a id="section-01-brand-foundations"></a>
+### Review and approval
 
-## 01. Brand Foundations
+| Version | Approver | Decision | Approval date |
+| --- | --- | --- | --- |
+| 1.0 | Project Owner | Approved | 12 December 2026 |
 
-Source §6.5 (retain original wording):
+Approval establishes the design specification. Pending implementation choices, permissions, assets and verification
+retain their stated status. A documented interface or component does not establish an implemented capability.
+
+## Table of Contents
+
+- [1. Purpose and Design Foundations](#1-purpose-and-design-foundations)
+  - [1.1 Scope, ownership and design status](#11-scope-ownership-and-design-status)
+  - [1.2 Brand, palette and creative direction](#12-brand-palette-and-creative-direction)
+  - [1.3 Typography and localization](#13-typography-and-localization)
+  - [1.4 Spacing, radius and elevation](#14-spacing-radius-and-elevation)
+- [2. Token Architecture](#2-token-architecture)
+  - [2.1 Token layers and naming contract](#21-token-layers-and-naming-contract)
+  - [2.2 Surface, text and boundary roles](#22-surface-text-and-boundary-roles)
+  - [2.3 Actions, focus and disabled surface](#23-actions-focus-and-disabled-surface)
+  - [2.4 Semantic status pairs](#24-semantic-status-pairs)
+  - [2.5 Framework adapter and incomplete roles](#25-framework-adapter-and-incomplete-roles)
+- [3. Layout and Responsive Composition](#3-layout-and-responsive-composition)
+  - [3.1 Grid, containers and gutters](#31-grid-containers-and-gutters)
+  - [3.2 Responsive adaptation and verification](#32-responsive-adaptation-and-verification)
+- [4. Component Library](#4-component-library)
+  - [4.1 Actions](#41-actions)
+  - [4.2 Form controls](#42-form-controls)
+  - [4.3 Selection](#43-selection)
+  - [4.4 Navigation](#44-navigation)
+  - [4.5 Product commerce](#45-product-commerce)
+  - [4.6 Checkout](#46-checkout)
+  - [4.7 Data display](#47-data-display)
+  - [4.8 Feedback](#48-feedback)
+  - [4.9 Overlays](#49-overlays)
+  - [4.10 Media](#410-media)
+  - [4.11 Operations](#411-operations)
+  - [4.12 Shared compositions and operational data patterns](#412-shared-compositions-and-operational-data-patterns)
+- [5. Interaction States and Feedback](#5-interaction-states-and-feedback)
+  - [5.1 Component-state behavior](#51-component-state-behavior)
+  - [5.2 Domain labels and persistent exceptions](#52-domain-labels-and-persistent-exceptions)
+  - [5.3 Feedback and consequential confirmation](#53-feedback-and-consequential-confirmation)
+- [6. Motion and Inclusive Interaction](#6-motion-and-inclusive-interaction)
+  - [6.1 Accessibility behavior](#61-accessibility-behavior)
+  - [6.2 Motion and reduced motion](#62-motion-and-reduced-motion)
+- [7. Color and Contrast Verification](#7-color-and-contrast-verification)
+  - [7.1 Calculation method and limitations](#71-calculation-method-and-limitations)
+  - [7.2 Selected pair checks](#72-selected-pair-checks)
+  - [7.3 Required rendered checks](#73-required-rendered-checks)
+- [8. Design-to-Code and Handoff](#8-design-to-code-and-handoff)
+  - [8.1 Component layering and repository integration](#81-component-layering-and-repository-integration)
+  - [8.2 Design workspace and asset readiness](#82-design-workspace-and-asset-readiness)
+  - [8.3 Component and slice handoff](#83-component-and-slice-handoff)
+- [9. Assurance and Governance](#9-assurance-and-governance)
+  - [9.1 Verification matrix and evidence status](#91-verification-matrix-and-evidence-status)
+  - [9.2 Open design and verification decisions](#92-open-design-and-verification-decisions)
+  - [9.3 Change control and ownership](#93-change-control-and-ownership)
+- [References](#references)
+
+## 1. Purpose and Design Foundations
+
+### 1.1 Scope, ownership and design status
+
+Use this reference to construct consistent storefront, account and staff interfaces. It defines selected visual
+values, reusable component responsibilities, interaction/accessibility behavior and design-to-code acceptance. UI/UX
+Specification owns journeys and logical views; SRS, Business Rules and Authorization own required behavior, release
+priority and grants. A component is reusable presentation and interaction, not a new business capability.
+
+Selected values are approved design intent. Candidate aliases, exact component props, unresolved visual parameters and
+implementation mechanisms remain subject to their stated gates. This document is not a component implementation,
+native Figma library, licensed asset bundle or rendered accessibility result. The initial release uses a light theme;
+no dark-theme system is added by implication.
+
+### 1.2 Brand, palette and creative direction
 
 | Attribute | Direction |
 | ------------------ | -------------------------------- |
@@ -106,10 +108,10 @@ Modern Editorial: product-first photography, natural light, textile texture, neu
 fit. Deep burgundy, warm ivory and ink typography; refined but approachable rather than luxury positioning. Avoid
 generic gradients, glassmorphism, overly rounded cards, oversized pill buttons and ornamental motion. Same design
 foundations for admin, with neutral operational surfaces and Inter rather than editorial serif headings. Moodboard and
-wordmark direction are references only, not final logo assets or licensed catalog imagery. Source §6.6–7. Keep English
-interface and Bengali Unicode support; do not assume full Bengali localization. Product/copy content belongs to UXD/BRD.
+wordmark direction are references only, not final logo assets or licensed catalog imagery. Keep English interface and
+Bengali Unicode support; do not assume full Bengali localization. Product/copy content belongs to UXD/BRD.
 
-| Original palette | Hex | Original purpose |
+| Brand palette | Hex | Purpose |
 | --- | --- | --- |
 | Signature Burgundy | `#782F3D` | Primary brand and action color |
 | Ink | `#262421` | Primary typography |
@@ -117,78 +119,13 @@ interface and Bengali Unicode support; do not assume full Bengali localization. 
 | Stone | `#DAD4CB` | Subtle surfaces and dividers |
 | Muted Bronze | `#A68A64` | Decorative accent, not primary text |
 
-**Application:** Use brand color selectively for primary calls to action, selected controls, active navigation and brand
-moments. Keep merchandising photography dominant and legible. Admin pages prioritize tasks and density, not editorial
-decoration. No final logo, imagery, icon asset or typeface file is supplied by this specification.
+**Application:** Use brand color selectively for primary calls to action, selected controls, active navigation and
+brand moments. Keep merchandising photography dominant and legible. Admin pages prioritize tasks and density, not
+editorial decoration. No final logo, imagery, icon asset or typeface file is supplied by this specification.
 
-<a id="section-02-token-architecture"></a>
+### 1.3 Typography and localization
 
-## 02. Token Architecture
-
-Source §6.9: Primitive → Semantic → Component. Original examples `burgundy-700 = #782F3D`,
-`action-primary = burgundy-700`, `button-primary-bg = action-primary`. Use aliases rather than duplicated hex values;
-component tokens only when a real reusable variant requires them. Light theme initial release; no dark mode scope
-expansion. The following names/values are source-defined unless flagged. A candidate name is not a finalized API for
-tokens.
-
-### Foundation tokens (8)
-
-| Token | Value | Purpose |
-| --- | --- | --- |
-| surface-canvas | #F8F6F2 | Storefront background |
-| surface-default | #FFFFFF | Default surface |
-| surface-subtle | #F0EDE8 | Secondary surfaces |
-| surface-hover | #EAE6E0 | Neutral hover state |
-| text-primary | #262421 | Primary text |
-| text-secondary | #625C57 | Supporting text |
-| border-subtle | #DAD4CB | Decorative dividers |
-| border-control | #756D65 | Essential control boundaries |
-
-### Action values (7)
-
-| Token / proposed alias | Value | Source label |
-| --- | --- | --- |
-| action-primary | #782F3D | Primary / Default |
-| action-primary-hover | #662633 | Primary / Hover |
-| action-primary-pressed | #521F29 | Primary / Pressed |
-| action-primary-subtle | #F3E5E8 | Primary / Subtle |
-| action-primary-foreground | #FFFFFF | Primary / Foreground |
-| focus-ring | #782F3D | Focus Ring |
-| surface-disabled | #E7E3DE | Disabled Surface; name proposed |
-
-### Status pairs (5)
-
-| Semantic family | Text | Surface | Examples, not state machine |
-| --- | --- | --- | --- |
-| success | #24633F | #E8F4EA | Payment verified · Delivered |
-| warning | #8A520C | #FFF2D9 | Low stock · Review required |
-| danger | #A52B35 | #FDEBED | Payment failed · Cancelled |
-| info | #295B86 | #EAF2FA | Processing · In transit |
-| neutral | #625C57 | #F0EDE8 | Draft · Pending |
-
-The original 27-declaration CSS specimen is located in `SHAAJ.md` §6.48 (source mapping in Appendix A); it is an
-example, not the authoritative future stylesheet. It does not contain neutral status aliases, disabled-surface or bronze
-declarations. Its `--brand-primary` feeds `--action-primary` and `--focus-ring`; `--radius-sm/md/lg/xl` express
-0.25/0.375/0.5/0.75 rem. Preserve the source values above; do not copy a competing full stylesheet here.
-
-Candidate shadcn adapter: `--background` → surface-canvas (storefront) or an explicitly selected neutral admin surface;
-`--foreground` → text-primary; `--primary` → action-primary; `--primary-foreground` → action-primary-foreground;
-`--ring` → focus-ring. `--border`/`--input` need distinct decorative and essential control treatment. Muted, accent,
-destructive, popover, sidebar, chart, overlay and disabled aliases need paired foreground/background values and
-verification. Actual installed Tailwind/shadcn version and CSS mapping syntax are SPIKE-001/engineering decisions; no
-parallel palette, no independent hardcoded component colors. Keep token source under existing frontend structure; Figma
-variables must mirror values when created, not diverge.
-
-**Candidate adapter discipline:** Use the semantic names in this document as design references; the actual CSS names and
-version-dependent framework aliases are not finalized. Avoid full speculative color ramps and per-feature hardcoded hex
-values. Derive component-specific tokens only when reuse demands them. The source palette is the design reference until
-`tokens.css` exists; code must then become the machine-readable value authority (see §13).
-
-<a id="section-03-typography-localization"></a>
-
-## 03. Typography & Localization
-
-| Role | Proposed typeface |
+| Role | Selected typeface |
 | --------------------------- | --------------------------- |
 | Editorial display headings | Source Serif 4 |
 | Interface and body text | Inter |
@@ -207,27 +144,26 @@ values. Derive component-specific tokens only when reuse demands them. The sourc
 | Caption | 12 px | 12 px | 400–500 |
 
 Use Source Serif 4 for editorial display, Inter for interface and admin, Noto Sans Bengali for Bengali text and Inter
-tabular numerals for money/tables. Font weights, mobile/desktop size ranges and symbols remain exact baseline.
-Unresolved implementation candidates: fallback stack and script-aware fallback, line-height values (body 1.5, headings
-1.2 as starting points only), letter spacing, font-loading strategy, rem-based scaling and responsive size mapping.
-Verify mixed Bengali/Latin glyphs and ৳, no clipping of conjuncts, long labels, zoom/reflow and font substitution. Font
-files, license checks and exact weight subsets are pending; no downloaded fonts.
+tabular numerals for money/tables. The selected type roles and scale remain design intent; font assets and
+implementation details still need validation. Unresolved implementation candidates: fallback stack and script-aware
+fallback, line-height values (body 1.5, headings 1.2 as starting points only), letter spacing, font-loading strategy,
+rem-based scaling and responsive size mapping. Verify mixed Bengali/Latin glyphs and ৳, no clipping of conjuncts, long
+labels, zoom/reflow and font substitution. Font files, license checks and exact weight subsets are pending; no
+selected font assets are supplied by this reference.
 
 **Usage contract:** Preserve heading hierarchy semantically, independent of visual size. Use consistent tabular money
-alignment and show currency units; source server monetary values remain authoritative. English UI does not prevent
-Bengali product, customer or address content. Retain Bangladesh-specific contact/address formatting and Asia/Dhaka
-business times unless explicitly stated otherwise. Test long strings, Bengali conjuncts, ৳, input caret behavior, and
-browser fallback at both regular and enlarged text sizes. Do not rely on an unverified font or glyph. Line-height and
-fallback recommendations above remain candidates (DS-G09/10).
+alignment and show currency units; server monetary values remain authoritative. English UI does not prevent Bengali
+product, customer or address content. Retain Bangladesh-specific contact/address formatting and Asia/Dhaka business
+times unless explicitly stated otherwise. Test long strings, Bengali conjuncts, ৳, input caret behavior, and browser
+fallback at both regular and enlarged text sizes. Do not rely on an unverified font or glyph. Line-height and fallback
+recommendations above remain candidates (DS-G09/10).
 
-<a id="section-04-spacing-radius-elevation"></a>
+### 1.4 Spacing, radius and elevation
 
-## 04. Spacing, Radius & Elevation
-
-Scale: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96 px (12 entries). Base 4 px. Use source ranges, not arbitrary
+Scale: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96 px (12 entries). Base 4 px. Use the selected ranges, not arbitrary
 per-screen values.
 
-| Token category | Proposed specification |
+| Token category | Selected design direction |
 | ----------------------- | --------------------------------------------- |
 | Base spacing unit | 4 px |
 | Default component gap | 8–12 px |
@@ -242,17 +178,84 @@ per-screen values.
 | Elevation | Subtle shadow for menus, dialogs and overlays |
 
 Storefront imagery radius 0–4 px. Elevation is subtle for menus, dialogs and overlays; exact shadow, overlay alpha and
-z-index tiers are not supplied. Candidate tiers should be limited and tested. Source CSS radius aliases sm/md/lg/xl map
-to 4/6/8/12 px at 16 px root; preserve the source example and avoid assuming a fixed user font size.
+z-index tiers are not supplied. Candidate tiers should be limited and tested. Radius aliases sm/md/lg/xl map to
+4/6/8/12 px at 16 px root; preserve the selected mapping and avoid assuming a fixed user font size.
 
 **Composition:** Apply consistent spacing through token-based gaps/padding; do not treat the spacing scale as a fixed
 height for text containers. Allow content to expand with zoom and longer labels. Prefer subtle borders for decorative
-separation and verified control borders for essential interaction. Keep overlay layering minimal; exact shadow, stacking
-and opacity values remain open (DS-G11).
+separation and verified control borders for essential interaction. Keep overlay layering minimal; exact shadow,
+stacking and opacity values remain open (DS-G11).
 
-<a id="section-05-responsive-layout"></a>
+## 2. Token Architecture
 
-## 05. Responsive Layout
+### 2.1 Token layers and naming contract
+
+Use primitive values → semantic roles → component aliases. For example, the selected burgundy value `#782F3D` can
+supply `action-primary`, which supplies a primary-button background. Components consume a semantic role rather than
+introducing another hex value. Component aliases are justified by an actual reusable variant; do not create
+speculative color ramps or one palette per feature.
+
+The tables below define eight foundation roles, seven action/state roles and five status text/surface pairs. Token
+names are design references; final CSS/Figma alias syntax and unresolved roles are governed by DS-G01/02/08. Keep one
+approved value per semantic intent. `surface-disabled` is a candidate name for the selected disabled surface value.
+The descriptive family names `success`, `warning`, `danger`, `info` and `neutral` identify paired colors, not a
+business-state enum or a finalized CSS API.
+
+### 2.2 Surface, text and boundary roles
+
+| Token | Value | Purpose |
+| --- | --- | --- |
+| surface-canvas | #F8F6F2 | Storefront background |
+| surface-default | #FFFFFF | Default surface |
+| surface-subtle | #F0EDE8 | Secondary surfaces |
+| surface-hover | #EAE6E0 | Neutral hover state |
+| text-primary | #262421 | Primary text |
+| text-secondary | #625C57 | Supporting text |
+| border-subtle | #DAD4CB | Decorative dividers |
+| border-control | #756D65 | Essential control boundaries |
+
+### 2.3 Actions, focus and disabled surface
+
+| Token / proposed alias | Value | Usage |
+| --- | --- | --- |
+| action-primary | #782F3D | Primary / Default |
+| action-primary-hover | #662633 | Primary / Hover |
+| action-primary-pressed | #521F29 | Primary / Pressed |
+| action-primary-subtle | #F3E5E8 | Primary / Subtle |
+| action-primary-foreground | #FFFFFF | Primary / Foreground |
+| focus-ring | #782F3D | Focus Ring |
+| surface-disabled | #E7E3DE | Disabled Surface; name proposed |
+
+### 2.4 Semantic status pairs
+
+| Semantic family | Text | Surface | Examples, not state machine |
+| --- | --- | --- | --- |
+| success | #24633F | #E8F4EA | Payment verified · Delivered |
+| warning | #8A520C | #FFF2D9 | Low stock · Review required |
+| danger | #A52B35 | #FDEBED | Payment failed · Cancelled |
+| info | #295B86 | #EAF2FA | Processing · In transit |
+| neutral | #625C57 | #F0EDE8 | Draft · Pending |
+
+Use the pair appropriate to the domain label and current result. The same word across order, payment, refund and
+settlement is not one universal status. Selected examples in Section 5 do not replace Workflows.
+
+### 2.5 Framework adapter and incomplete roles
+
+The selected frontend foundation is Next.js, Tailwind CSS and local shadcn/ui components. Bind framework aliases to
+the selected semantic palette. Candidate mappings: background → storefront canvas or the explicitly chosen admin
+canvas; foreground → primary text; primary/primary-foreground → primary action pair; ring → focus treatment. Keep
+decorative dividers separate from essential control boundaries: one generic border alias must not silently use Stone
+for an interactive boundary that needs contrast.
+
+Muted/accent/destructive, popover/sidebar/chart, overlay and disabled-foreground aliases still need complete paired
+roles and verification. Exact Tailwind/shadcn syntax must match the installed configuration. Existing scaffold CSS is
+not the selected design system. Do not introduce another component framework or a parallel hardcoded palette.
+Typography line-height/fallback/loading, focus offset/contrast, shadow/overlay/layering and final grid math retain
+explicit decisions in Section 9.2.
+
+## 3. Layout and Responsive Composition
+
+### 3.1 Grid, containers and gutters
 
 | Breakpoint | Screen width | Grid | Page gutter |
 | --------------------------- | ------------ | ---------- | ----------- |
@@ -262,45 +265,34 @@ and opacity values remain open (DS-G11).
 | Desktop | 1024–1439 px | 12 columns | 32 px |
 | Wide desktop | 1440 px+ | 12 columns | 40–64 px |
 
-Storefront max content width 1440 px; full-bleed campaign exception. Admin fluid layout, approximately 248 px expanded
-sidebar, 64 px collapsed, mobile drawer. Clarify whether 1440 includes gutters before implementation. Column gaps and
-wide gutter interpolation are unspecified. Use content-driven breakpoints and verify at 320, 360, 390, 640, 768, 1024,
-1280, 1440, 1920 px.
+The storefront maximum content-width target is 1440 px, with a full-bleed campaign exception. Admin content is fluid;
+sidebar direction is approximately 248 px expanded and 64 px collapsed, becoming a modal drawer on mobile. Whether
+1440 px includes page gutters, column gaps and wide-gutter interpolation must be resolved in DS-G12 before final CSS.
+Use the listed breakpoints as design bands, with content-driven adjustments that preserve their intended behavior.
 
-| Component | Mobile | Tablet | Desktop |
-| ---------------- | ----------------------------- | ------------------- | ---------------------------- |
-| Header | Compact, drawer navigation | Compact navigation | Full navigation |
-| Hero | Stacked image and copy | Stacked or split | Editorial split layout |
-| Product grid | 2 columns\* | 3 columns | 4 columns |
-| Filters | Full-height drawer | Drawer or sidebar | Sidebar |
-| PDP | Gallery above product details | Stacked or split | Two-column layout |
-| Cart | Single column | Flexible columns | Items and summary columns |
-| Checkout | Single column | Flexible summary | Two-column form and summary |
-| Account | Compact navigation | Adaptive navigation | Sidebar |
-| Admin navigation | Drawer | Collapsed sidebar | Expanded sidebar |
-| Admin forms | Single column | Mixed layout | Two-column where appropriate |
-| Admin tables | Prioritized data and scroll | Adaptive columns | Full task-oriented table |
+### 3.2 Responsive adaptation and verification
 
-At 320 px one-column product fallback if two columns become unreadable. Contain horizontal scroll in labeled data
-regions, not the whole page; sticky UI must not obscure focus or totals. No route-count inference from 56 views.
+Verify representative components and workflow compositions at 320, 360, 390, 640, 768, 1024, 1280, 1440 and 1920 px.
+The workflow-specific [responsive matrix](ui-ux-specification.md#71-responsive-task-continuity) owns adaptation of
+header, hero, filters, PDP, cart, checkout, account and admin tasks. Product grids target two/three/four columns
+across mobile/tablet/desktop; allow one column at 320 px when real content becomes unreadable.
 
-**Layout acceptance:** Use the nine listed widths in both storefront and staff scenarios; verify keyboard focus, sticky
-summaries, drawer dismissal, error recovery, and readable controls with long Bengali/English content. On mobile checkout
-keep payable amount and errors discoverable; summary collapse must not conceal changed totals. Admin table scroll is
-confined to a labeled region. Exact container/gutter math is gated by DS-G12; no additional routes or layouts are
-implied.
+Contain table overflow in labelled data regions. Sticky headers and summaries must not obscure keyboard focus, field
+errors or payable totals. Modal drawers require explicit focus containment, dismissal and focus return; a nonmodal
+panel does not inherit a focus trap. Layout must expand for zoom, Bengali conjuncts and long labels. Do not fix
+text-container heights to a spacing token. Verify rather than infer layout acceptance from a breakpoint table.
 
-<a id="section-06-component-library"></a>
+## 4. Component Library
 
-## 06. Component Library
+The library describes 58 named entries across 11 families. Entries include primitives, variants and domain
+compositions; they are not 58 independent React implementations. Shared primitives receive data and callbacks, without
+business API calls. Feature compositions own fetching, application state and domain orchestration.
 
-Original §6.13 lists 11 families and 58 named entries (the seven Action variants count separately; navigation drawer and
-overlay drawer are separate usages of a shared primitive). This is not a count of production React components. Preserve
-the original family rows verbatim. Use shared primitives rather than one implementation per entry. The contracts below
-are source-supported elaborations of approved UXD, SRS and interaction requirements. They specify component intent and
-applicable behavior; exact styling and APIs remain implementation candidates. The companion mapping table specifies
-semantic token roles, representative views, requirement references and planned acceptance checks for each entry. Release
-classification is capability-specific: component availability never enables a deferred feature or unapproved action.
+Each record defines purpose/anatomy, states/adaptation, accessibility and business constraints, semantic token roles,
+representative view/requirement relationships and component acceptance. Shared requirements include responsive layout,
+keyboard interaction, field validation, meaningful feedback and supported browser behavior. Confirmation, financial
+formatting, locale and media rules apply where relevant. Exact props and unresolved visual treatments require slice
+review. A representative relationship is not exhaustive coverage or permission authority.
 
 | Component family | Components |
 | ---------------- | ----------------------------------------------------------------------------- |
@@ -316,204 +308,996 @@ classification is capability-specific: component availability never enables a de
 | Media | Image viewer, file uploader, image reorder controls |
 | Operations | Audit event, stock movement row, payment attempt row, exception panel |
 
-### Actions
+### 4.1 Actions
 
-| Component ref (derived) | Entry | Anatomy / purpose | States & responsive behavior | Accessibility / domain guard |
-| --- | --- | --- | --- | --- |
-| DS-C01 | Primary | Main task CTA; one clear dominant action | Default/hover/pressed/focus/disabled/loading; use primary tokens | Native button; prevent duplicate submission, preserve status |
-| DS-C02 | secondary | Lower-priority operation, paired with primary | Neutral surface, border/foreground candidate | Native button; no implied permission |
-| DS-C03 | outline | Secondary outlined choice | Essential border-control; focus distinct | Keyboard and contrast |
-| DS-C04 | ghost | Low-emphasis control | Neutral hover; pressed and focus candidates | Visible focus on all surfaces |
-| DS-C05 | link | Navigation or low emphasis text action | Use recognizable link affordance; hover/focus | Anchor for navigation; button for action |
-| DS-C06 | destructive | High-impact operation | Danger treatment candidate; explicit confirmation | NFR-028; server guards and no blind bulk |
-| DS-C07 | icon buttons | Compact labeled action | 44px preferred mobile target; focus and disabled states | Accessible name; tooltip not sole information |
+| Component | Entry |
+| --- | --- |
+| [DS-C01](#ds-c01) | Primary |
+| [DS-C02](#ds-c02) | secondary |
+| [DS-C03](#ds-c03) | outline |
+| [DS-C04](#ds-c04) | ghost |
+| [DS-C05](#ds-c05) | link |
+| [DS-C06](#ds-c06) | destructive |
+| [DS-C07](#ds-c07) | icon buttons |
 
-### Form controls
+#### DS-C01
 
-| Component ref (derived) | Entry | Anatomy / purpose | States & responsive behavior | Accessibility / domain guard |
-| --- | --- | --- | --- | --- |
-| DS-C08 | Input | Persistent label, hint, value, error | Editable/read-only/disabled/invalid/focus; text and control border | Field error linked; no placeholder-only label |
-| DS-C09 | textarea | Multiline note or description | Preserve input on recoverable failure; resize/reflow | Label, error, keyboard; limits per API |
-| DS-C10 | select | Bounded single choice | Selected, disabled, invalid, open | Native or accessible equivalent; keyboard labels |
-| DS-C11 | combobox | Searchable option list | Loading/no match/error; selected option | Active option announcement and keyboard selection |
-| DS-C12 | number input | Quantity or numeric input | Bounds based on domain, invalid/changed values | Do not use floating-point for authoritative money; label units |
-| DS-C13 | password input | Credential entry | Reveal toggle candidate, invalid, recovery | Paste and manager support; do not log values |
+| Component contract | Specification |
+| --- | --- |
+| Entry | Primary |
+| Family | Actions |
+| Purpose and anatomy | Main task CTA; one clear dominant action |
+| States and responsive behavior | Default/hover/pressed/focus/disabled/loading; use primary tokens |
+| Accessibility and domain constraints | Native button; prevent duplicate submission, preserve status |
+| Semantic token roles | action-primary, action-primary-foreground, action-primary-hover and action-primary-pressed; focus-ring |
+| Representative views | [UI-C-007](ui-ux-specification.md#ui-c-007), [UI-A-004](ui-ux-specification.md#ui-a-004) |
+| Related requirements | FR-028, FR-072 |
+| Acceptance checks | Single primary action; pending cannot submit twice; success only on confirmed response |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
 
-### Selection
+#### DS-C02
 
-| Component ref (derived) | Entry | Anatomy / purpose | States & responsive behavior | Accessibility / domain guard |
-| --- | --- | --- | --- | --- |
-| DS-C14 | Checkbox | Independent binary selection | Checked/unchecked/mixed where applicable | Semantic checked state and label |
-| DS-C15 | radio | Mutually exclusive choice | Selected/unavailable/invalid | Group label, arrow-key semantics |
-| DS-C16 | switch | Immediate reversible boolean setting | On/off/pending/error | Announce state; server authorization; clarify save timing |
-| DS-C17 | size selector | Choose one apparel size | Selected/unavailable and size guide | Single-select semantics; distinguish valid zero stock |
-| DS-C18 | color swatch | Color choice with text | Selected/unavailable outline and label | Never color alone; keyboard selection |
+| Component contract | Specification |
+| --- | --- |
+| Entry | secondary |
+| Family | Actions |
+| Purpose and anatomy | Lower-priority operation, paired with primary |
+| States and responsive behavior | Neutral surface, border/foreground candidate |
+| Accessibility and domain constraints | Native button; no implied permission |
+| Semantic token roles | surface-default, surface-subtle and surface-hover; text-primary and text-secondary; border-subtle |
+| Representative views | [UI-C-006](ui-ux-specification.md#ui-c-006), [UI-A-011](ui-ux-specification.md#ui-a-011) |
+| Related requirements | FR-020, FR-045 |
+| Acceptance checks | Secondary action remains distinguishable from primary and keyboard operable |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
 
-### Navigation
+#### DS-C03
 
-| Component ref (derived) | Entry | Anatomy / purpose | States & responsive behavior | Accessibility / domain guard |
-| --- | --- | --- | --- | --- |
-| DS-C19 | Header | Brand/search/account/cart/navigation | Compact drawer on mobile; full desktop | Keyboard access; counts and names |
-| DS-C20 | sidebar | Account/admin navigation | Expanded/collapsed/drawer, active route | Do not imply access from visible navigation |
-| DS-C21 | breadcrumb | Current location hierarchy | Adapt to narrow width | Semantic navigation/current item |
-| DS-C22 | tabs | In-view sections | Selected/focus/disabled; lazy load if needed | Keyboard interaction and selected state |
-| DS-C23 | pagination | Bounded results navigation | Pending/no more/previous/next | Restore filters; wire pagination decision pending |
-| DS-C24 | mobile drawer | Responsive navigation overlay | Open/closed; focus return | Escape and focus trap when modal |
+| Component contract | Specification |
+| --- | --- |
+| Entry | outline |
+| Family | Actions |
+| Purpose and anatomy | Secondary outlined choice |
+| States and responsive behavior | Essential border-control; focus distinct |
+| Accessibility and domain constraints | Keyboard and contrast |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-C-002](ui-ux-specification.md#ui-c-002), [UI-C-005](ui-ux-specification.md#ui-c-005) |
+| Related requirements | FR-013, FR-015 |
+| Acceptance checks | Essential outline contrast and visible keyboard focus |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
 
-### Product commerce
+#### DS-C04
 
-| Component ref (derived) | Entry | Anatomy / purpose | States & responsive behavior | Accessibility / domain guard |
-| --- | --- | --- | --- | --- |
-| DS-C25 | Product card | Photo, title, price and availability | Responsive card; image fallback; out of stock | Accessible link/image; wishlist only when enabled |
-| DS-C26 | gallery | Image collection and zoom | Active image, fallback, keyboard zoom/close | No automatic playback; alt text and focus |
-| DS-C27 | price display | BDT current price and applicable discount | Tabular numerals in operational contexts | Original vs sale price not color-only; exact formatting |
-| DS-C28 | variant selector | Size/color and available variant | Changed price/availability; no valid variant | No reservation in selection; reconfirm cart |
-| DS-C29 | stock indicator | Availability for selected SKU | Available/unavailable; low-stock S if enabled | Use text; no fabricated counts |
+| Component contract | Specification |
+| --- | --- |
+| Entry | ghost |
+| Family | Actions |
+| Purpose and anatomy | Low-emphasis control |
+| States and responsive behavior | Neutral hover; pressed and focus candidates |
+| Accessibility and domain constraints | Visible focus on all surfaces |
+| Semantic token roles | surface-default, surface-subtle and surface-hover; text-primary and text-secondary; border-subtle |
+| Representative views | [UI-C-006](ui-ux-specification.md#ui-c-006), [UI-A-003](ui-ux-specification.md#ui-a-003) |
+| Related requirements | FR-020, FR-065 |
+| Acceptance checks | Low-emphasis button remains visible on hover/focus and supports keyboard |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
 
-### Checkout
+#### DS-C05
 
-| Component ref (derived) | Entry | Anatomy / purpose | States & responsive behavior | Accessibility / domain guard |
-| --- | --- | --- | --- | --- |
-| DS-C30 | Cart item | Variant, qty, price, remove | Revalidate price/availability and merge notices | Keyboard quantity/remove; no stock reservation |
-| DS-C31 | order summary | Itemized merchandise, discount, delivery, total | Changed total requires reconfirmation; show payable amount | NFR-029 / FR-027 exact server-authoritative money |
-| DS-C32 | delivery selector | Serviceable zone/address choices | Unavailable/error/loading; show charges and estimates | No invented zones; explicit label |
-| DS-C33 | payment selector | COD or online eligible methods | Unavailable, selected; provider pending distinct | No inferred payment success; preserve safe retry |
-| DS-C34 | step indicator | Progress through checkout sections | Current/completed/error; single-page sections | Not new multi-page checkout; announced current step |
+| Component contract | Specification |
+| --- | --- |
+| Entry | link |
+| Family | Actions |
+| Purpose and anatomy | Navigation or low emphasis text action |
+| States and responsive behavior | Use recognizable link affordance; hover/focus |
+| Accessibility and domain constraints | Anchor for navigation; button for action |
+| Semantic token roles | text-primary or action-primary (candidate usage); focus-ring |
+| Representative views | [UI-C-020](ui-ux-specification.md#ui-c-020), [UI-C-022](ui-ux-specification.md#ui-c-022) |
+| Related requirements | FR-009, FR-094 |
+| Acceptance checks | Navigation link follows destination; action uses button; focus remains visible |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
 
-### Data display
+#### DS-C06
 
-| Component ref (derived) | Entry | Anatomy / purpose | States & responsive behavior | Accessibility / domain guard |
-| --- | --- | --- | --- | --- |
-| DS-C35 | Table | Reusable server-backed operational list | Search/filter/sort, no records vs no matches, retry | Semantic headers; contained scroll; safe row actions |
-| DS-C36 | stat card | Authorized concise metric | Loading/empty/error and unit/period | Do not make deferred analytics M; no fabricated KPI |
-| DS-C37 | key-value list | Structured detail facts | Wrap long values; unavailable/redacted states | Semantic labels, financial snapshot preservation |
-| DS-C38 | timeline | Domain-specific events | Pending/current/completed/exception | Text dates/state; order vs shipment vs refund distinct |
-| DS-C39 | chart | Deferred reporting visualization | Empty/error/filtered; accessible data alternative | Source period and metric definitions; no inferred financial state |
-| DS-C40 | status label | Independent domain status | Text plus semantic color, icon as useful | Unknown distinct from failure; no permission implied |
+| Component contract | Specification |
+| --- | --- |
+| Entry | destructive |
+| Family | Actions |
+| Purpose and anatomy | High-impact operation |
+| States and responsive behavior | Danger treatment candidate; explicit confirmation |
+| Accessibility and domain constraints | NFR-028; server guards and no blind bulk |
+| Semantic token roles | danger text/surface pair; destructive action styling unresolved; focus-ring |
+| Representative views | [UI-A-014](ui-ux-specification.md#ui-a-014), [UI-A-011](ui-ux-specification.md#ui-a-011) |
+| Related requirements | FR-039, FR-046 |
+| Acceptance checks | Confirmation states consequence and amount where applicable; deny ineligible mutation |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
 
-### Feedback
+#### DS-C07
 
-| Component ref (derived) | Entry | Anatomy / purpose | States & responsive behavior | Accessibility / domain guard |
-| --- | --- | --- | --- | --- |
-| DS-C41 | Alert | Persistent critical warning or contextual problem | Semantic pair; action if allowed | Unresolved payment/refund stays visible |
-| DS-C42 | toast | Short non-critical result | Success/error informational announcement | No focus stealing; not only critical feedback |
-| DS-C43 | inline validation | Field-specific errors | Invalid/help/recovery | Link field and error; preserve entered values |
-| DS-C44 | progress | Multi-stage/long operation | Known progress or indeterminate | No fake progress or success; accessible name/value |
-| DS-C45 | skeleton | Predictable loading placeholder | Preserve geometry and reduced motion | No fake interactive targets; announce loading appropriately |
-| DS-C46 | empty state | No items/records or no matching results | Contextual next step or reset filters | Meaningful copy; distinguish load error |
+| Component contract | Specification |
+| --- | --- |
+| Entry | icon buttons |
+| Family | Actions |
+| Purpose and anatomy | Compact labeled action |
+| States and responsive behavior | 44px preferred mobile target; focus and disabled states |
+| Accessibility and domain constraints | Accessible name; tooltip not sole information |
+| Semantic token roles | surface-default, surface-subtle and surface-hover; text-primary and text-secondary; border-subtle |
+| Representative views | [UI-C-006](ui-ux-specification.md#ui-c-006), [UI-A-004](ui-ux-specification.md#ui-a-004) |
+| Related requirements | FR-019, FR-071 |
+| Acceptance checks | Icon-only name, target size and focus; removal/reorder only when eligible |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
 
-### Overlays
+### 4.2 Form controls
 
-| Component ref (derived) | Entry | Anatomy / purpose | States & responsive behavior | Accessibility / domain guard |
-| --- | --- | --- | --- | --- |
-| DS-C47 | Dialog | Confirmation or focused task | Open/closed/pending/error; explicit consequences | Focus entry/return, Escape as safe, no bypass |
-| DS-C48 | drawer | Filters/mobile navigation/details | Modal or nonmodal must be explicit | Focus trap only modal, no lost draft on dismissal |
-| DS-C49 | dropdown | Context actions | Open/selected/disabled; permission scoped | Keyboard semantics, no hidden authorization |
-| DS-C50 | popover | Contextual supporting controls | Dismiss/focus/position, narrow viewport | No essential content inaccessible by keyboard |
-| DS-C51 | tooltip | Supplementary description | Focus/hover/dismiss; no essential-only content | Accessible name independent of tooltip |
+| Component | Entry |
+| --- | --- |
+| [DS-C08](#ds-c08) | Input |
+| [DS-C09](#ds-c09) | textarea |
+| [DS-C10](#ds-c10) | select |
+| [DS-C11](#ds-c11) | combobox |
+| [DS-C12](#ds-c12) | number input |
+| [DS-C13](#ds-c13) | password input |
 
-### Media
+#### DS-C08
 
-| Component ref (derived) | Entry | Anatomy / purpose | States & responsive behavior | Accessibility / domain guard |
-| --- | --- | --- | --- | --- |
-| DS-C52 | Image viewer | Product/evidence image presentation | Fallback/zoom/close; private evidence scoped | Alt text, keyboard; no public private URL |
-| DS-C53 | file uploader | Approved media/evidence attachment | Progress, rejection, retry; limits from SEC/API | Accessible file chooser; avoid arbitrary types or grants |
-| DS-C54 | image reorder controls | Catalog image ordering | Move/drag with keyboard alternative, save conflict | Explicit ordering confirmation; no drag-only interaction |
+| Component contract | Specification |
+| --- | --- |
+| Entry | Input |
+| Family | Form controls |
+| Purpose and anatomy | Persistent label, hint, value, error |
+| States and responsive behavior | Editable/read-only/disabled/invalid/focus; text and control border |
+| Accessibility and domain constraints | Field error linked; no placeholder-only label |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-C-007](ui-ux-specification.md#ui-c-007), [UI-C-011](ui-ux-specification.md#ui-c-011) |
+| Related requirements | FR-001, FR-023 |
+| Acceptance checks | Persistent label and associated field error; restore recoverable input |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
 
-### Operations
+#### DS-C09
 
-| Component ref (derived) | Entry | Anatomy / purpose | States & responsive behavior | Accessibility / domain guard |
-| --- | --- | --- | --- | --- |
-| DS-C55 | Audit event | Accountable event detail | Actor/time/action/resource, redacted fields | Authorized read; preserve history |
-| DS-C56 | stock movement row | SKU movement and reason | Quantity delta, movement type and timestamp | Never edit balance directly; INV guards |
-| DS-C57 | payment attempt row | Individual provider attempt evidence | Pending/failed/unresolved/verified distinct | Safe retry only; no redirect-based success |
-| DS-C58 | exception panel | Operational exception and resolution | Persistent evidence, pending/conflict/escalation | Only approved actions; candidate grants denied |
+| Component contract | Specification |
+| --- | --- |
+| Entry | textarea |
+| Family | Form controls |
+| Purpose and anatomy | Multiline note or description |
+| States and responsive behavior | Preserve input on recoverable failure; resize/reflow |
+| Accessibility and domain constraints | Label, error, keyboard; limits per API |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-A-004](ui-ux-specification.md#ui-a-004), [UI-C-018](ui-ux-specification.md#ui-c-018) |
+| Related requirements | FR-065, FR-058 |
+| Acceptance checks | Multiline text reflows; validation preserves input and does not leak private data |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
 
-Additional shared implementations named in source §6.49 (e.g. error-state, page-header, money-display, confirm-dialog,
-storefront-footer, account-layout, product-filters, size-guide) are supporting compositions, not additions to the
-58-entry count. Map them to existing families and UXD; do not duplicate primitive code. Spinner appears in §6.41
-feedback table rather than §6.13 inventory; include as supporting primitive. Component IDs DS-C01–58 are local
-specification labels, not new requirement IDs. Shared compositions reuse primitives; the source inventory count remains
-58.
+#### DS-C10
 
-### Shared component contract
+| Component contract | Specification |
+| --- | --- |
+| Entry | select |
+| Family | Form controls |
+| Purpose and anatomy | Bounded single choice |
+| States and responsive behavior | Selected, disabled, invalid, open |
+| Accessibility and domain constraints | Native or accessible equivalent; keyboard labels |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-C-007](ui-ux-specification.md#ui-c-007), [UI-A-025](ui-ux-specification.md#ui-a-025) |
+| Related requirements | FR-024, FR-049 |
+| Acceptance checks | Accessible option labels; unavailable option not selectable |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
 
-All interactive entries inherit applicable NFR-023–027, NFR-033, and the interaction/accessibility requirements in
-§§07–09. Financial views inherit NFR-029/030, destructive or financially significant actions NFR-028, locale inputs
-NFR-031/032, and media-rich content NFR-001. An entry may be a variant or composition rather than a separate React
-component. Baseline colors and geometry are in §§02–04; usage roles below are derived mappings, not finalized component
-props or new color values. Implement only applicable states. Where the source does not settle an alias, visual detail or
-grant, use the relevant decision gate in §12.
+#### DS-C11
 
-### Individual token, view and verification associations
+| Component contract | Specification |
+| --- | --- |
+| Entry | combobox |
+| Family | Form controls |
+| Purpose and anatomy | Searchable option list |
+| States and responsive behavior | Loading/no match/error; selected option |
+| Accessibility and domain constraints | Active option announcement and keyboard selection |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-C-004](ui-ux-specification.md#ui-c-004), [UI-A-003](ui-ux-specification.md#ui-a-003) |
+| Related requirements | FR-012, FR-065 |
+| Acceptance checks | Keyboard selects active option; loading/no match/error distinguished |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
 
-| Ref | Representative logical views (UXD) | Related FR | Token roles (derived usage) | Planned component verification |
-| --- | --- | --- | --- | --- |
-| DS-C01 | UI-C-007, UI-A-004 | FR-028, FR-072 | action-primary / foreground; hover / pressed; focus-ring | Single primary action; pending cannot submit twice; success only on confirmed response |
-| DS-C02 | UI-C-006, UI-A-011 | FR-020, FR-045 | surface-default / subtle / hover; text-primary / secondary; border-subtle | Secondary action remains distinguishable from primary and keyboard operable |
-| DS-C03 | UI-C-002, UI-C-005 | FR-013, FR-015 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Essential outline contrast and visible keyboard focus |
-| DS-C04 | UI-C-006, UI-A-003 | FR-020, FR-065 | surface-default / subtle / hover; text-primary / secondary; border-subtle | Low-emphasis button remains visible on hover/focus and supports keyboard |
-| DS-C05 | UI-C-020, UI-C-022 | FR-009, FR-094 | text-primary or action-primary (candidate usage); focus-ring | Navigation link follows destination; action uses button; focus remains visible |
-| DS-C06 | UI-A-014, UI-A-011 | FR-039, FR-046 | danger pair; destructive action styling unresolved; focus-ring | Confirmation states consequence and amount where applicable; deny ineligible mutation |
-| DS-C07 | UI-C-006, UI-A-004 | FR-019, FR-071 | surface-default / subtle / hover; text-primary / secondary; border-subtle | Icon-only name, target size and focus; removal/reorder only when eligible |
-| DS-C08 | UI-C-007, UI-C-011 | FR-001, FR-023 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Persistent label and associated field error; restore recoverable input |
-| DS-C09 | UI-A-004, UI-C-018 | FR-065, FR-058 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Multiline text reflows; validation preserves input and does not leak private data |
-| DS-C10 | UI-C-007, UI-A-025 | FR-024, FR-049 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Accessible option labels; unavailable option not selectable |
-| DS-C11 | UI-C-004, UI-A-003 | FR-012, FR-065 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Keyboard selects active option; loading/no match/error distinguished |
-| DS-C12 | UI-C-006, UI-A-008 | FR-018, FR-076 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Out-of-range quantity rejected; exact server values and units retained |
-| DS-C13 | UI-C-010, UI-A-001 | FR-002, FR-082 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Paste/password manager accepted; secret not exposed in messages |
-| DS-C14 | UI-C-018, UI-A-016 | FR-057, FR-059 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Checked/mixed state announced; only eligible items selectable |
-| DS-C15 | UI-C-007 | FR-031, FR-032 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Group name and single choice; unavailable method cannot be submitted |
-| DS-C16 | UI-A-004, UI-A-025 | FR-072, FR-089 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Pending toggle cannot claim save; rejected state recovered without implied grant |
-| DS-C17 | UI-C-005 | FR-015 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Available and unavailable sizes announced; no reservation created |
-| DS-C18 | UI-C-005 | FR-015 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Color labels and selected state accessible without color alone |
-| DS-C19 | UI-C-001, UI-C-002 | FR-009, FR-010 | surface-default / subtle / hover; text-primary / secondary; border-subtle | Compact navigation reachable at 320px; accessible account/cart labels |
-| DS-C20 | UI-C-013, UI-A-010 | FR-005, FR-042 | surface-default / subtle / hover; text-primary / secondary; border-subtle | Expanded/collapsed drawer route navigation; denial does not leak records |
-| DS-C21 | UI-C-002, UI-C-005 | FR-010, FR-015 | text-primary or action-primary (candidate usage); focus-ring | Current hierarchy announced; long labels do not overflow |
-| DS-C22 | UI-C-013, UI-A-011 | FR-005, FR-048 | surface-default / subtle / hover; text-primary / secondary; border-subtle | Selected state and keyboard tab interaction; panels preserve focus |
-| DS-C23 | UI-C-004, UI-A-003 | FR-012, FR-065 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Filter state survives bounded result navigation and retry |
-| DS-C24 | UI-C-001, UI-A-010 | FR-009, FR-042 | surface-default; text-primary; border-control as needed; focus-ring; shadow candidate | Open/close/Escape and focus return; permission guard retained |
-| DS-C25 | UI-C-002, UI-C-003, UI-C-004 | FR-010, FR-011, FR-012, FR-015 | surface-default / subtle / hover; text-primary / secondary; border-subtle | Image fallback, title/price/availability remain legible; no deferred wishlist required |
-| DS-C26 | UI-C-005 | FR-015 | surface-default; text-primary; border-control as needed; focus-ring; shadow candidate | Keyboard image navigation and close; meaningful alt text, no autoplay |
-| DS-C27 | UI-C-005, UI-C-007, UI-A-014 | FR-015, FR-027, FR-039 | text-primary / secondary; Inter tabular numerals; status pair only for status | Exact BDT amount; sale/original price distinguishable without color |
-| DS-C28 | UI-C-005 | FR-015, FR-017 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Change variant updates price and availability; out-of-stock cannot be added |
-| DS-C29 | UI-C-005, UI-A-008 | FR-015, FR-074, FR-081 | applicable semantic text/surface pair; text label; focus-ring for actions | Text differentiates unavailable and eligible stock; low-stock optional |
-| DS-C30 | UI-C-006 | FR-017, FR-018, FR-019, FR-020, FR-021, FR-022 | surface-default / subtle / hover; text-primary / secondary; border-subtle | Quantity/remove and revalidation notices; merge not repeated; no reserve |
-| DS-C31 | UI-C-007, UI-C-009 | FR-026, FR-027, FR-029 | text-primary / secondary; Inter tabular numerals; status pair only for status | Itemized server total; changed amount reconfirmed; no hidden payable value |
-| DS-C32 | UI-C-007 | FR-024, FR-025, FR-049 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Unserviceable address rejected; charge and estimate visible |
-| DS-C33 | UI-C-007, UI-C-008 | FR-031, FR-032, FR-037 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | COD vs online selectable; unknown outcome never labeled failed/success |
-| DS-C34 | UI-C-007 | FR-023, FR-030 | surface-default / subtle / hover; text-primary / secondary; border-subtle | Current section announced; no extra step/page required; errors reachable |
-| DS-C35 | UI-A-010, UI-A-008 | FR-042, FR-074 | surface-default / subtle / hover; text-primary / secondary; border-subtle | Headers and scroll preserved; no records vs no matches; authorized row actions only |
-| DS-C36 | UI-A-002, UI-A-022 | FR-095, FR-096, FR-097 | text-primary / secondary; Inter tabular numerals; status pair only for status | Authorized metric, unit and period; no placeholder claimed as actual data; deferred analytics |
-| DS-C37 | UI-C-016, UI-A-011 | FR-040, FR-048 | text-primary / secondary; Inter tabular numerals; status pair only for status | Historical values and redacted states clearly distinguished; long values wrap |
-| DS-C38 | UI-C-016, UI-A-012 | FR-040, FR-053 | applicable semantic text/surface pair; text label; focus-ring for actions | Event timestamp and domain label; order not inferred from shipment alone |
-| DS-C39 | UI-A-022 | FR-095, FR-096, FR-097, FR-098 | applicable semantic text/surface pair; text label; focus-ring for actions | Date and definition visible; accessible table; no misleading axis; deferred |
-| DS-C40 | UI-C-008, UI-A-013, UI-A-014 | FR-037, FR-039, FR-044 | applicable semantic text/surface pair; text label; focus-ring for actions | Unknown vs failed/verified text; no cross-domain conflation |
-| DS-C41 | UI-C-008, UI-X-005 | FR-037, FR-039 | applicable semantic text/surface pair; text label; focus-ring for actions | Persistent warning remains through refresh; no unsafe retry |
-| DS-C42 | UI-A-004, UI-C-014 | FR-072, FR-006 | applicable semantic text/surface pair; text label; focus-ring for actions | Confirmed short result announced without moving focus; critical warning persistent |
-| DS-C43 | UI-C-007, UI-A-004 | FR-023, FR-065 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Associated invalid field with recovery; data retained |
-| DS-C44 | UI-A-004, UI-A-014 | FR-071, FR-039 | applicable semantic text/surface pair; text label; focus-ring for actions | Indeterminate when unknown; no fabricated percent or financial success |
-| DS-C45 | UI-C-002, UI-A-010 | FR-010, FR-042 | surface-default / subtle / hover; text-primary / secondary; border-subtle | Skeleton geometry stable; not focusable; reduced motion supported |
-| DS-C46 | UI-C-006, UI-A-010 | FR-017, FR-042 | surface-default / subtle / hover; text-primary / secondary; border-subtle | Empty vs filtered zero vs failure; correct next action |
-| DS-C47 | UI-A-014, UI-A-011 | FR-039, FR-046 | surface-default; text-primary; border-control as needed; focus-ring; shadow candidate | Explicit financial/irreversible consequence; focus return and no bypass |
-| DS-C48 | UI-C-002, UI-C-001 | FR-013, FR-009 | surface-default; text-primary; border-control as needed; focus-ring; shadow candidate | Filters retained or explicit discard; modal focus boundaries |
-| DS-C49 | UI-A-010, UI-A-026 | FR-042, FR-099 | surface-default; text-primary; border-control as needed; focus-ring; shadow candidate | Arrow/Escape semantics; denied actions not operative |
-| DS-C50 | UI-C-005, UI-A-003 | FR-015, FR-065 | surface-default; text-primary; border-control as needed; focus-ring; shadow candidate | Keyboard accessible support content; no clipping on narrow viewport |
-| DS-C51 | UI-A-009, UI-C-005 | FR-080, FR-015 | surface-default; text-primary; border-control as needed; focus-ring; shadow candidate | Hover/focus and dismissal; essential label exists separately |
-| DS-C52 | UI-C-005, UI-A-016 | FR-015, FR-060 | surface-default; text-primary; border-control as needed; focus-ring; shadow candidate | Alt/zoom/close; no public URL for private evidence |
-| DS-C53 | UI-A-004, UI-C-018 | FR-071, FR-058 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Reject unsupported file; retry safely; private evidence access guarded |
-| DS-C54 | UI-A-004 | FR-071 | surface-default; text-primary; border-control; action-primary; focus-ring; danger pair | Keyboard reorder alternative; ordering conflict surfaced |
-| DS-C55 | UI-A-026 | FR-088, FR-099 | surface-default / subtle / hover; text-primary / secondary; border-subtle | Authorized audit fields; no silent overwrite or unnecessary secrets |
-| DS-C56 | UI-A-009 | FR-080 | text-primary / secondary; Inter tabular numerals; status pair only for status | Movement type, quantity, timestamp and reason; no direct balance edit |
-| DS-C57 | UI-A-013, UI-X-005 | FR-033, FR-034, FR-035, FR-036, FR-037 | applicable semantic text/surface pair; text label; focus-ring for actions | Attempt-specific evidence; unresolved vs failed; verified result only |
-| DS-C58 | UI-A-012, UI-A-014, UI-A-016, UI-X-005 | FR-054, FR-039, FR-064 | applicable semantic text/surface pair; text label; focus-ring for actions | Persistent evidence and permitted recovery; candidate grants denied |
+#### DS-C12
 
-The view/FR links are representative analysis-derived associations, not exhaustive requirement coverage or a permission
-matrix. Read the applicable SRS priority and UXD view before implementation; FR-081 (low-stock identification),
-FR-016/100 (wishlist/review) and FR-090–093/095–098 (promotion, dynamic CMS/reporting) are enhancements; FR-094
-mandatory policy content remains in MVP. Shared primitive availability never enables deferred features.
+| Component contract | Specification |
+| --- | --- |
+| Entry | number input |
+| Family | Form controls |
+| Purpose and anatomy | Quantity or numeric input |
+| States and responsive behavior | Bounds based on domain, invalid/changed values |
+| Accessibility and domain constraints | Do not use floating-point for authoritative money; label units |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-C-006](ui-ux-specification.md#ui-c-006), [UI-A-008](ui-ux-specification.md#ui-a-008) |
+| Related requirements | FR-018, FR-076 |
+| Acceptance checks | Out-of-range quantity rejected; exact server values and units retained |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
 
-### Data-table and chart specialization
+#### DS-C13
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | password input |
+| Family | Form controls |
+| Purpose and anatomy | Credential entry |
+| States and responsive behavior | Reveal toggle candidate, invalid, recovery |
+| Accessibility and domain constraints | Paste and manager support; do not log values |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-C-010](ui-ux-specification.md#ui-c-010), [UI-A-001](ui-ux-specification.md#ui-a-001) |
+| Related requirements | FR-002, FR-082 |
+| Acceptance checks | Paste/password manager accepted; secret not exposed in messages |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+### 4.3 Selection
+
+| Component | Entry |
+| --- | --- |
+| [DS-C14](#ds-c14) | Checkbox |
+| [DS-C15](#ds-c15) | radio |
+| [DS-C16](#ds-c16) | switch |
+| [DS-C17](#ds-c17) | size selector |
+| [DS-C18](#ds-c18) | color swatch |
+
+#### DS-C14
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | Checkbox |
+| Family | Selection |
+| Purpose and anatomy | Independent binary selection |
+| States and responsive behavior | Checked/unchecked/mixed where applicable |
+| Accessibility and domain constraints | Semantic checked state and label |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-C-018](ui-ux-specification.md#ui-c-018), [UI-A-016](ui-ux-specification.md#ui-a-016) |
+| Related requirements | FR-057, FR-059 |
+| Acceptance checks | Checked/mixed state announced; only eligible items selectable |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C15
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | radio |
+| Family | Selection |
+| Purpose and anatomy | Mutually exclusive choice |
+| States and responsive behavior | Selected/unavailable/invalid |
+| Accessibility and domain constraints | Group label, arrow-key semantics |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-C-007](ui-ux-specification.md#ui-c-007) |
+| Related requirements | FR-031, FR-032 |
+| Acceptance checks | Group name and single choice; unavailable method cannot be submitted |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C16
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | switch |
+| Family | Selection |
+| Purpose and anatomy | Immediate reversible boolean setting |
+| States and responsive behavior | On/off/pending/error |
+| Accessibility and domain constraints | Announce state; server authorization; clarify save timing |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-A-004](ui-ux-specification.md#ui-a-004), [UI-A-025](ui-ux-specification.md#ui-a-025) |
+| Related requirements | FR-072, FR-089 |
+| Acceptance checks | Pending toggle cannot claim save; rejected state recovered without implied grant |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C17
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | size selector |
+| Family | Selection |
+| Purpose and anatomy | Choose one apparel size |
+| States and responsive behavior | Selected/unavailable and size guide |
+| Accessibility and domain constraints | Single-select semantics; distinguish valid zero stock |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-C-005](ui-ux-specification.md#ui-c-005) |
+| Related requirements | FR-015 |
+| Acceptance checks | Available and unavailable sizes announced; no reservation created |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C18
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | color swatch |
+| Family | Selection |
+| Purpose and anatomy | Color choice with text |
+| States and responsive behavior | Selected/unavailable outline and label |
+| Accessibility and domain constraints | Never color alone; keyboard selection |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-C-005](ui-ux-specification.md#ui-c-005) |
+| Related requirements | FR-015 |
+| Acceptance checks | Color labels and selected state accessible without color alone |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+### 4.4 Navigation
+
+| Component | Entry |
+| --- | --- |
+| [DS-C19](#ds-c19) | Header |
+| [DS-C20](#ds-c20) | sidebar |
+| [DS-C21](#ds-c21) | breadcrumb |
+| [DS-C22](#ds-c22) | tabs |
+| [DS-C23](#ds-c23) | pagination |
+| [DS-C24](#ds-c24) | mobile drawer |
+
+#### DS-C19
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | Header |
+| Family | Navigation |
+| Purpose and anatomy | Brand/search/account/cart/navigation |
+| States and responsive behavior | Compact drawer on mobile; full desktop |
+| Accessibility and domain constraints | Keyboard access; counts and names |
+| Semantic token roles | surface-default, surface-subtle and surface-hover; text-primary and text-secondary; border-subtle |
+| Representative views | [UI-C-001](ui-ux-specification.md#ui-c-001), [UI-C-002](ui-ux-specification.md#ui-c-002) |
+| Related requirements | FR-009, FR-010 |
+| Acceptance checks | Compact navigation reachable at 320px; accessible account/cart labels |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C20
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | sidebar |
+| Family | Navigation |
+| Purpose and anatomy | Account/admin navigation |
+| States and responsive behavior | Expanded/collapsed/drawer, active route |
+| Accessibility and domain constraints | Do not imply access from visible navigation |
+| Semantic token roles | surface-default, surface-subtle and surface-hover; text-primary and text-secondary; border-subtle |
+| Representative views | [UI-C-013](ui-ux-specification.md#ui-c-013), [UI-A-010](ui-ux-specification.md#ui-a-010) |
+| Related requirements | FR-005, FR-042 |
+| Acceptance checks | Expanded/collapsed drawer route navigation; denial does not leak records |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C21
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | breadcrumb |
+| Family | Navigation |
+| Purpose and anatomy | Current location hierarchy |
+| States and responsive behavior | Adapt to narrow width |
+| Accessibility and domain constraints | Semantic navigation/current item |
+| Semantic token roles | text-primary or action-primary (candidate usage); focus-ring |
+| Representative views | [UI-C-002](ui-ux-specification.md#ui-c-002), [UI-C-005](ui-ux-specification.md#ui-c-005) |
+| Related requirements | FR-010, FR-015 |
+| Acceptance checks | Current hierarchy announced; long labels do not overflow |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C22
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | tabs |
+| Family | Navigation |
+| Purpose and anatomy | In-view sections |
+| States and responsive behavior | Selected/focus/disabled; lazy load if needed |
+| Accessibility and domain constraints | Keyboard interaction and selected state |
+| Semantic token roles | surface-default, surface-subtle and surface-hover; text-primary and text-secondary; border-subtle |
+| Representative views | [UI-C-013](ui-ux-specification.md#ui-c-013), [UI-A-011](ui-ux-specification.md#ui-a-011) |
+| Related requirements | FR-005, FR-048 |
+| Acceptance checks | Selected state and keyboard tab interaction; panels preserve focus |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C23
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | pagination |
+| Family | Navigation |
+| Purpose and anatomy | Bounded results navigation |
+| States and responsive behavior | Pending/no more/previous/next |
+| Accessibility and domain constraints | Restore filters; wire pagination decision pending |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-C-004](ui-ux-specification.md#ui-c-004), [UI-A-003](ui-ux-specification.md#ui-a-003) |
+| Related requirements | FR-012, FR-065 |
+| Acceptance checks | Filter state survives bounded result navigation and retry |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C24
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | mobile drawer |
+| Family | Navigation |
+| Purpose and anatomy | Responsive navigation overlay |
+| States and responsive behavior | Open/closed; focus return |
+| Accessibility and domain constraints | Escape and focus trap when modal |
+| Semantic token roles | surface-default; text-primary; border-control as needed; focus-ring; elevation treatment (pending) |
+| Representative views | [UI-C-001](ui-ux-specification.md#ui-c-001), [UI-A-010](ui-ux-specification.md#ui-a-010) |
+| Related requirements | FR-009, FR-042 |
+| Acceptance checks | Open/close/Escape and focus return; permission guard retained |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+### 4.5 Product commerce
+
+| Component | Entry |
+| --- | --- |
+| [DS-C25](#ds-c25) | Product card |
+| [DS-C26](#ds-c26) | gallery |
+| [DS-C27](#ds-c27) | price display |
+| [DS-C28](#ds-c28) | variant selector |
+| [DS-C29](#ds-c29) | stock indicator |
+
+#### DS-C25
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | Product card |
+| Family | Product commerce |
+| Purpose and anatomy | Photo, title, price and availability |
+| States and responsive behavior | Responsive card; image fallback; out of stock |
+| Accessibility and domain constraints | Accessible link/image; wishlist only when enabled |
+| Semantic token roles | surface-default, surface-subtle and surface-hover; text-primary and text-secondary; border-subtle |
+| Representative views | [UI-C-002](ui-ux-specification.md#ui-c-002), [UI-C-003](ui-ux-specification.md#ui-c-003), [UI-C-004](ui-ux-specification.md#ui-c-004) |
+| Related requirements | FR-010, FR-011, FR-012, FR-015 |
+| Acceptance checks | Image fallback, title/price/availability remain legible; no deferred wishlist required |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C26
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | gallery |
+| Family | Product commerce |
+| Purpose and anatomy | Image collection and zoom |
+| States and responsive behavior | Active image, fallback, keyboard zoom/close |
+| Accessibility and domain constraints | No automatic playback; alt text and focus |
+| Semantic token roles | surface-default; text-primary; border-control as needed; focus-ring; elevation treatment (pending) |
+| Representative views | [UI-C-005](ui-ux-specification.md#ui-c-005) |
+| Related requirements | FR-015 |
+| Acceptance checks | Keyboard image navigation and close; meaningful alt text, no autoplay |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C27
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | price display |
+| Family | Product commerce |
+| Purpose and anatomy | BDT current price and applicable discount |
+| States and responsive behavior | Tabular numerals in operational contexts |
+| Accessibility and domain constraints | Purchase/list vs sale price not color-only; exact formatting |
+| Semantic token roles | text-primary and text-secondary; Inter tabular numerals; status pair only for status |
+| Representative views | [UI-C-005](ui-ux-specification.md#ui-c-005), [UI-C-007](ui-ux-specification.md#ui-c-007), [UI-A-014](ui-ux-specification.md#ui-a-014) |
+| Related requirements | FR-015, FR-027, FR-039 |
+| Acceptance checks | Exact BDT amount; sale/original price distinguishable without color |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C28
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | variant selector |
+| Family | Product commerce |
+| Purpose and anatomy | Size/color and available variant |
+| States and responsive behavior | Changed price/availability; no valid variant |
+| Accessibility and domain constraints | No reservation in selection; reconfirm cart |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-C-005](ui-ux-specification.md#ui-c-005) |
+| Related requirements | FR-015, FR-017 |
+| Acceptance checks | Change variant updates price and availability; out-of-stock cannot be added |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C29
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | stock indicator |
+| Family | Product commerce |
+| Purpose and anatomy | Availability for selected SKU |
+| States and responsive behavior | Available/unavailable; low-stock S if enabled |
+| Accessibility and domain constraints | Use text; no fabricated counts |
+| Semantic token roles | applicable semantic text/surface pair; text label; focus-ring for actions |
+| Representative views | [UI-C-005](ui-ux-specification.md#ui-c-005), [UI-A-008](ui-ux-specification.md#ui-a-008) |
+| Related requirements | FR-015, FR-074, FR-081 |
+| Acceptance checks | Text differentiates unavailable and eligible stock; low-stock optional |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+### 4.6 Checkout
+
+| Component | Entry |
+| --- | --- |
+| [DS-C30](#ds-c30) | Cart item |
+| [DS-C31](#ds-c31) | order summary |
+| [DS-C32](#ds-c32) | delivery selector |
+| [DS-C33](#ds-c33) | payment selector |
+| [DS-C34](#ds-c34) | step indicator |
+
+#### DS-C30
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | Cart item |
+| Family | Checkout |
+| Purpose and anatomy | Variant, qty, price, remove |
+| States and responsive behavior | Revalidate price/availability and merge notices |
+| Accessibility and domain constraints | Keyboard quantity/remove; no stock reservation |
+| Semantic token roles | surface-default, surface-subtle and surface-hover; text-primary and text-secondary; border-subtle |
+| Representative views | [UI-C-006](ui-ux-specification.md#ui-c-006) |
+| Related requirements | FR-017, FR-018, FR-019, FR-020, FR-021, FR-022 |
+| Acceptance checks | Quantity/remove and revalidation notices; merge not repeated; no reserve |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C31
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | order summary |
+| Family | Checkout |
+| Purpose and anatomy | Itemized merchandise, discount, delivery, total |
+| States and responsive behavior | Changed total requires reconfirmation; show payable amount |
+| Accessibility and domain constraints | NFR-029 / FR-027 exact server-authoritative money |
+| Semantic token roles | text-primary and text-secondary; Inter tabular numerals; status pair only for status |
+| Representative views | [UI-C-007](ui-ux-specification.md#ui-c-007), [UI-C-009](ui-ux-specification.md#ui-c-009) |
+| Related requirements | FR-026, FR-027, FR-029 |
+| Acceptance checks | Itemized server total; changed amount reconfirmed; no hidden payable value |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C32
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | delivery selector |
+| Family | Checkout |
+| Purpose and anatomy | Serviceable zone/address choices |
+| States and responsive behavior | Unavailable/error/loading; show charges and estimates |
+| Accessibility and domain constraints | No invented zones; explicit label |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-C-007](ui-ux-specification.md#ui-c-007) |
+| Related requirements | FR-024, FR-025, FR-049 |
+| Acceptance checks | Unserviceable address rejected; charge and estimate visible |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C33
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | payment selector |
+| Family | Checkout |
+| Purpose and anatomy | COD or online eligible methods |
+| States and responsive behavior | Unavailable, selected; provider pending distinct |
+| Accessibility and domain constraints | No inferred payment success; preserve safe retry |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-C-007](ui-ux-specification.md#ui-c-007), [UI-C-008](ui-ux-specification.md#ui-c-008) |
+| Related requirements | FR-031, FR-032, FR-037 |
+| Acceptance checks | COD vs online selectable; unknown outcome never labeled failed/success |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C34
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | step indicator |
+| Family | Checkout |
+| Purpose and anatomy | Progress through checkout sections |
+| States and responsive behavior | Current/completed/error; single-page sections |
+| Accessibility and domain constraints | Not new multi-page checkout; announced current step |
+| Semantic token roles | surface-default, surface-subtle and surface-hover; text-primary and text-secondary; border-subtle |
+| Representative views | [UI-C-007](ui-ux-specification.md#ui-c-007) |
+| Related requirements | FR-023, FR-030 |
+| Acceptance checks | Current section announced; no extra step/page required; errors reachable |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+### 4.7 Data display
+
+| Component | Entry |
+| --- | --- |
+| [DS-C35](#ds-c35) | Table |
+| [DS-C36](#ds-c36) | stat card |
+| [DS-C37](#ds-c37) | key-value list |
+| [DS-C38](#ds-c38) | timeline |
+| [DS-C39](#ds-c39) | chart |
+| [DS-C40](#ds-c40) | status label |
+
+#### DS-C35
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | Table |
+| Family | Data display |
+| Purpose and anatomy | Reusable server-backed operational list |
+| States and responsive behavior | Search/filter/sort, no records vs no matches, retry |
+| Accessibility and domain constraints | Semantic headers; contained scroll; safe row actions |
+| Semantic token roles | surface-default, surface-subtle and surface-hover; text-primary and text-secondary; border-subtle |
+| Representative views | [UI-A-010](ui-ux-specification.md#ui-a-010), [UI-A-008](ui-ux-specification.md#ui-a-008) |
+| Related requirements | FR-042, FR-074 |
+| Acceptance checks | Headers and scroll preserved; no records vs no matches; authorized row actions only |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C36
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | stat card |
+| Family | Data display |
+| Purpose and anatomy | Authorized concise metric |
+| States and responsive behavior | Loading/empty/error and unit/period |
+| Accessibility and domain constraints | Do not make deferred analytics M; no fabricated KPI |
+| Semantic token roles | text-primary and text-secondary; Inter tabular numerals; status pair only for status |
+| Representative views | [UI-A-002](ui-ux-specification.md#ui-a-002), [UI-A-022](ui-ux-specification.md#ui-a-022) |
+| Related requirements | FR-095, FR-096, FR-097 |
+| Acceptance checks | Authorized metric, unit and period; no placeholder claimed as actual data; deferred analytics |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C37
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | key-value list |
+| Family | Data display |
+| Purpose and anatomy | Structured detail facts |
+| States and responsive behavior | Wrap long values; unavailable/redacted states |
+| Accessibility and domain constraints | Semantic labels, financial snapshot preservation |
+| Semantic token roles | text-primary and text-secondary; Inter tabular numerals; status pair only for status |
+| Representative views | [UI-C-016](ui-ux-specification.md#ui-c-016), [UI-A-011](ui-ux-specification.md#ui-a-011) |
+| Related requirements | FR-040, FR-048 |
+| Acceptance checks | Historical values and redacted states clearly distinguished; long values wrap |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C38
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | timeline |
+| Family | Data display |
+| Purpose and anatomy | Domain-specific events |
+| States and responsive behavior | Pending/current/completed/exception |
+| Accessibility and domain constraints | Text dates/state; order vs shipment vs refund distinct |
+| Semantic token roles | applicable semantic text/surface pair; text label; focus-ring for actions |
+| Representative views | [UI-C-016](ui-ux-specification.md#ui-c-016), [UI-A-012](ui-ux-specification.md#ui-a-012) |
+| Related requirements | FR-040, FR-053 |
+| Acceptance checks | Event timestamp and domain label; order not inferred from shipment alone |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C39
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | chart |
+| Family | Data display |
+| Purpose and anatomy | Deferred reporting visualization |
+| States and responsive behavior | Empty/error/filtered; accessible data alternative |
+| Accessibility and domain constraints | Business period and metric definitions; no inferred financial state |
+| Semantic token roles | applicable semantic text/surface pair; text label; focus-ring for actions |
+| Representative views | [UI-A-022](ui-ux-specification.md#ui-a-022) |
+| Related requirements | FR-095, FR-096, FR-097, FR-098 |
+| Acceptance checks | Date and definition visible; accessible table; no misleading axis; deferred |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C40
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | status label |
+| Family | Data display |
+| Purpose and anatomy | Independent domain status |
+| States and responsive behavior | Text plus semantic color, icon as useful |
+| Accessibility and domain constraints | Unknown distinct from failure; no permission implied |
+| Semantic token roles | applicable semantic text/surface pair; text label; focus-ring for actions |
+| Representative views | [UI-C-008](ui-ux-specification.md#ui-c-008), [UI-A-013](ui-ux-specification.md#ui-a-013), [UI-A-014](ui-ux-specification.md#ui-a-014) |
+| Related requirements | FR-037, FR-039, FR-044 |
+| Acceptance checks | Unknown vs failed/verified text; no cross-domain conflation |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+### 4.8 Feedback
+
+| Component | Entry |
+| --- | --- |
+| [DS-C41](#ds-c41) | Alert |
+| [DS-C42](#ds-c42) | toast |
+| [DS-C43](#ds-c43) | inline validation |
+| [DS-C44](#ds-c44) | progress |
+| [DS-C45](#ds-c45) | skeleton |
+| [DS-C46](#ds-c46) | empty state |
+
+#### DS-C41
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | Alert |
+| Family | Feedback |
+| Purpose and anatomy | Persistent critical warning or contextual problem |
+| States and responsive behavior | Semantic pair; action if allowed |
+| Accessibility and domain constraints | Unresolved payment/refund stays visible |
+| Semantic token roles | applicable semantic text/surface pair; text label; focus-ring for actions |
+| Representative views | [UI-C-008](ui-ux-specification.md#ui-c-008), [UI-X-005](ui-ux-specification.md#ui-x-005) |
+| Related requirements | FR-037, FR-039 |
+| Acceptance checks | Persistent warning remains through refresh; no unsafe retry |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C42
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | toast |
+| Family | Feedback |
+| Purpose and anatomy | Short non-critical result |
+| States and responsive behavior | Success/error informational announcement |
+| Accessibility and domain constraints | No focus stealing; not only critical feedback |
+| Semantic token roles | applicable semantic text/surface pair; text label; focus-ring for actions |
+| Representative views | [UI-A-004](ui-ux-specification.md#ui-a-004), [UI-C-014](ui-ux-specification.md#ui-c-014) |
+| Related requirements | FR-072, FR-006 |
+| Acceptance checks | Confirmed short result announced without moving focus; critical warning persistent |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C43
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | inline validation |
+| Family | Feedback |
+| Purpose and anatomy | Field-specific errors |
+| States and responsive behavior | Invalid/help/recovery |
+| Accessibility and domain constraints | Link field and error; preserve entered values |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-C-007](ui-ux-specification.md#ui-c-007), [UI-A-004](ui-ux-specification.md#ui-a-004) |
+| Related requirements | FR-023, FR-065 |
+| Acceptance checks | Associated invalid field with recovery; data retained |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C44
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | progress |
+| Family | Feedback |
+| Purpose and anatomy | Multi-stage/long operation |
+| States and responsive behavior | Known progress or indeterminate |
+| Accessibility and domain constraints | No fabricated progress or success; accessible name/value |
+| Semantic token roles | applicable semantic text/surface pair; text label; focus-ring for actions |
+| Representative views | [UI-A-004](ui-ux-specification.md#ui-a-004), [UI-A-014](ui-ux-specification.md#ui-a-014) |
+| Related requirements | FR-071, FR-039 |
+| Acceptance checks | Indeterminate when unknown; no fabricated percent or financial success |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C45
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | skeleton |
+| Family | Feedback |
+| Purpose and anatomy | Predictable loading placeholder |
+| States and responsive behavior | Preserve geometry and reduced motion |
+| Accessibility and domain constraints | No interactive loading placeholders; announce loading appropriately |
+| Semantic token roles | surface-default, surface-subtle and surface-hover; text-primary and text-secondary; border-subtle |
+| Representative views | [UI-C-002](ui-ux-specification.md#ui-c-002), [UI-A-010](ui-ux-specification.md#ui-a-010) |
+| Related requirements | FR-010, FR-042 |
+| Acceptance checks | Skeleton geometry stable; not focusable; reduced motion supported |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C46
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | empty state |
+| Family | Feedback |
+| Purpose and anatomy | No items/records or no matching results |
+| States and responsive behavior | Contextual next step or reset filters |
+| Accessibility and domain constraints | Meaningful copy; distinguish load error |
+| Semantic token roles | surface-default, surface-subtle and surface-hover; text-primary and text-secondary; border-subtle |
+| Representative views | [UI-C-006](ui-ux-specification.md#ui-c-006), [UI-A-010](ui-ux-specification.md#ui-a-010) |
+| Related requirements | FR-017, FR-042 |
+| Acceptance checks | Empty vs filtered zero vs failure; correct next action |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+### 4.9 Overlays
+
+| Component | Entry |
+| --- | --- |
+| [DS-C47](#ds-c47) | Dialog |
+| [DS-C48](#ds-c48) | drawer |
+| [DS-C49](#ds-c49) | dropdown |
+| [DS-C50](#ds-c50) | popover |
+| [DS-C51](#ds-c51) | tooltip |
+
+#### DS-C47
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | Dialog |
+| Family | Overlays |
+| Purpose and anatomy | Confirmation or focused task |
+| States and responsive behavior | Open/closed/pending/error; explicit consequences |
+| Accessibility and domain constraints | Focus entry/return, Escape as safe, no bypass |
+| Semantic token roles | surface-default; text-primary; border-control as needed; focus-ring; elevation treatment (pending) |
+| Representative views | [UI-A-014](ui-ux-specification.md#ui-a-014), [UI-A-011](ui-ux-specification.md#ui-a-011) |
+| Related requirements | FR-039, FR-046 |
+| Acceptance checks | Explicit financial/irreversible consequence; focus return and no bypass |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C48
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | drawer |
+| Family | Overlays |
+| Purpose and anatomy | Filters/mobile navigation/details |
+| States and responsive behavior | Modal or nonmodal must be explicit |
+| Accessibility and domain constraints | Focus trap only modal, no lost draft on dismissal |
+| Semantic token roles | surface-default; text-primary; border-control as needed; focus-ring; elevation treatment (pending) |
+| Representative views | [UI-C-002](ui-ux-specification.md#ui-c-002), [UI-C-001](ui-ux-specification.md#ui-c-001) |
+| Related requirements | FR-013, FR-009 |
+| Acceptance checks | Filters retained or explicit discard; modal focus boundaries |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C49
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | dropdown |
+| Family | Overlays |
+| Purpose and anatomy | Context actions |
+| States and responsive behavior | Open/selected/disabled; permission scoped |
+| Accessibility and domain constraints | Keyboard semantics, no hidden authorization |
+| Semantic token roles | surface-default; text-primary; border-control as needed; focus-ring; elevation treatment (pending) |
+| Representative views | [UI-A-010](ui-ux-specification.md#ui-a-010), [UI-A-026](ui-ux-specification.md#ui-a-026) |
+| Related requirements | FR-042, FR-099 |
+| Acceptance checks | Arrow/Escape semantics; denied actions not operative |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C50
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | popover |
+| Family | Overlays |
+| Purpose and anatomy | Contextual supporting controls |
+| States and responsive behavior | Dismiss/focus/position, narrow viewport |
+| Accessibility and domain constraints | No essential content inaccessible by keyboard |
+| Semantic token roles | surface-default; text-primary; border-control as needed; focus-ring; elevation treatment (pending) |
+| Representative views | [UI-C-005](ui-ux-specification.md#ui-c-005), [UI-A-003](ui-ux-specification.md#ui-a-003) |
+| Related requirements | FR-015, FR-065 |
+| Acceptance checks | Keyboard accessible support content; no clipping on narrow viewport |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C51
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | tooltip |
+| Family | Overlays |
+| Purpose and anatomy | Supplementary description |
+| States and responsive behavior | Focus/hover/dismiss; no essential-only content |
+| Accessibility and domain constraints | Accessible name independent of tooltip |
+| Semantic token roles | surface-default; text-primary; border-control as needed; focus-ring; elevation treatment (pending) |
+| Representative views | [UI-A-009](ui-ux-specification.md#ui-a-009), [UI-C-005](ui-ux-specification.md#ui-c-005) |
+| Related requirements | FR-080, FR-015 |
+| Acceptance checks | Hover/focus and dismissal; essential label exists separately |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+### 4.10 Media
+
+| Component | Entry |
+| --- | --- |
+| [DS-C52](#ds-c52) | Image viewer |
+| [DS-C53](#ds-c53) | file uploader |
+| [DS-C54](#ds-c54) | image reorder controls |
+
+#### DS-C52
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | Image viewer |
+| Family | Media |
+| Purpose and anatomy | Product/evidence image presentation |
+| States and responsive behavior | Fallback/zoom/close; private evidence scoped |
+| Accessibility and domain constraints | Alt text, keyboard; no public private URL |
+| Semantic token roles | surface-default; text-primary; border-control as needed; focus-ring; elevation treatment (pending) |
+| Representative views | [UI-C-005](ui-ux-specification.md#ui-c-005), [UI-A-016](ui-ux-specification.md#ui-a-016) |
+| Related requirements | FR-015, FR-060 |
+| Acceptance checks | Alt/zoom/close; no public URL for private evidence |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C53
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | file uploader |
+| Family | Media |
+| Purpose and anatomy | Approved media/evidence attachment |
+| States and responsive behavior | Progress, rejection, retry; limits from SEC/API |
+| Accessibility and domain constraints | Accessible file chooser; avoid arbitrary types or grants |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-A-004](ui-ux-specification.md#ui-a-004), [UI-C-018](ui-ux-specification.md#ui-c-018) |
+| Related requirements | FR-071, FR-058 |
+| Acceptance checks | Reject unsupported file; retry safely; private evidence access guarded |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C54
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | image reorder controls |
+| Family | Media |
+| Purpose and anatomy | Catalog image ordering |
+| States and responsive behavior | Move/drag with keyboard alternative, save conflict |
+| Accessibility and domain constraints | Explicit ordering confirmation; no drag-only interaction |
+| Semantic token roles | surface-default; text-primary; border-control; action-primary; focus-ring; danger text/surface pair |
+| Representative views | [UI-A-004](ui-ux-specification.md#ui-a-004) |
+| Related requirements | FR-071 |
+| Acceptance checks | Keyboard reorder alternative; ordering conflict surfaced |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+### 4.11 Operations
+
+| Component | Entry |
+| --- | --- |
+| [DS-C55](#ds-c55) | Audit event |
+| [DS-C56](#ds-c56) | stock movement row |
+| [DS-C57](#ds-c57) | payment attempt row |
+| [DS-C58](#ds-c58) | exception panel |
+
+#### DS-C55
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | Audit event |
+| Family | Operations |
+| Purpose and anatomy | Accountable event detail |
+| States and responsive behavior | Actor/time/action/resource, redacted fields |
+| Accessibility and domain constraints | Authorized read; preserve history |
+| Semantic token roles | surface-default, surface-subtle and surface-hover; text-primary and text-secondary; border-subtle |
+| Representative views | [UI-A-026](ui-ux-specification.md#ui-a-026) |
+| Related requirements | FR-088, FR-099 |
+| Acceptance checks | Authorized audit fields; no silent overwrite or unnecessary secrets |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C56
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | stock movement row |
+| Family | Operations |
+| Purpose and anatomy | SKU movement and reason |
+| States and responsive behavior | Quantity delta, movement type and timestamp |
+| Accessibility and domain constraints | Never edit balance directly; INV guards |
+| Semantic token roles | text-primary and text-secondary; Inter tabular numerals; status pair only for status |
+| Representative views | [UI-A-009](ui-ux-specification.md#ui-a-009) |
+| Related requirements | FR-080 |
+| Acceptance checks | Movement type, quantity, timestamp and reason; no direct balance edit |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C57
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | payment attempt row |
+| Family | Operations |
+| Purpose and anatomy | Individual provider attempt evidence |
+| States and responsive behavior | Pending/failed/unresolved/verified distinct |
+| Accessibility and domain constraints | Safe retry only; no redirect-based success |
+| Semantic token roles | applicable semantic text/surface pair; text label; focus-ring for actions |
+| Representative views | [UI-A-013](ui-ux-specification.md#ui-a-013), [UI-X-005](ui-ux-specification.md#ui-x-005) |
+| Related requirements | FR-033, FR-034, FR-035, FR-036, FR-037 |
+| Acceptance checks | Attempt-specific evidence; unresolved vs failed; verified result only |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+#### DS-C58
+
+| Component contract | Specification |
+| --- | --- |
+| Entry | exception panel |
+| Family | Operations |
+| Purpose and anatomy | Operational exception and resolution |
+| States and responsive behavior | Persistent evidence, pending/conflict/escalation |
+| Accessibility and domain constraints | Only approved actions; candidate grants denied |
+| Semantic token roles | applicable semantic text/surface pair; text label; focus-ring for actions |
+| Representative views | [UI-A-012](ui-ux-specification.md#ui-a-012), [UI-A-014](ui-ux-specification.md#ui-a-014), [UI-A-016](ui-ux-specification.md#ui-a-016), [UI-X-005](ui-ux-specification.md#ui-x-005) |
+| Related requirements | FR-054, FR-039, FR-064 |
+| Acceptance checks | Persistent evidence and permitted recovery; candidate grants denied |
+| Implementation boundary | Use enabled SRS capabilities and approved current access only. Candidate aliases/props need implementation review; the record is not evidence of a rendered component. |
+
+### 4.12 Shared compositions and operational data patterns
+
+Reuse DS-C08–18 for filter controls and size guide inputs where relevant; DS-C19–24 for shell/footer/account
+navigation; DS-C27 for money-display; DS-C35 for data-table; DS-C41/46 for error and empty states; DS-C47 for
+confirm-dialog. A spinner is a short-operation feedback primitive; use a meaningful status and reduced motion.
+Page-header and layouts compose existing typography, spacing and navigation rather than introducing additional tokens.
+These supporting compositions reuse the defined 58-entry inventory.
 
 | Element | Specification |
 | --------------- | ------------------------------------------------------ |
@@ -529,32 +1313,43 @@ mandatory policy content remains in MVP. Shared primitive availability never ena
 | Error state | Retry without losing relevant filters |
 | Mobile behavior | Prioritized columns, horizontal scroll where necessary |
 
-Maintain separate order/payment/shipment/refund/settlement labels and columns as relevant. No blind bulk refund, payment
-verification or unsafe state changes. Charts display recognized business measures per CR-008, date range, metric
-definition and accessible tabular alternative; sales, collections and settlements must not be conflated. The source
-chart and KPI examples are illustrative, not actual performance. Reporting remains enhancement scope, while mandatory
+Maintain separate order/payment/shipment/refund/settlement labels and columns as relevant. No blind bulk refund,
+payment verification or unsafe state changes. Charts display recognized business measures per CR-008, date range,
+metric definition and accessible tabular alternative; sales, collections and settlements must not be conflated.
+Chart/KPI examples are illustrative, not actual performance. Reporting remains enhancement scope, while mandatory
 operational queues and records remain available subject to grants.
 
-### Supporting compositions
+Supporting compositions include page headers, storefront footer, account/admin layouts, filters, size guide, money
+display, loading spinner, empty/error state and confirmation dialog. Reuse the relevant existing primitives and domain
+compositions. Do not add a separate component implementation for each name or turn optional wishlist, low-stock
+identification, promotions, reports or review modules into MVP requirements.
 
-Reuse DS-C08–18 for filter controls and size guide inputs where relevant; DS-C19–24 for shell/footer/account navigation;
-DS-C27 for money-display; DS-C35 for data-table; DS-C41/46 for error and empty states; DS-C47 for confirm-dialog. A
-spinner is a short-operation feedback primitive; use a meaningful status and reduced motion. Page-header and layouts
-compose existing typography, spacing and navigation rather than introducing additional tokens. These supporting names
-are not extra original entries.
+## 5. Interaction States and Feedback
 
-<a id="section-07-interaction-states-feedback"></a>
+### 5.1 Component-state behavior
 
-## 07. Interaction States & Feedback
+| State | Display and behavior | Acceptance check |
+| --- | --- | --- |
+| Default | Clear label, role and baseline affordance | Readable and operable without hover |
+| Hover | Primary hover or neutral surface-hover where applicable | No hover-only essential information |
+| Pressed | Primary pressed or appropriate feedback | Distinct from selected and confirmed result |
+| Focus-visible | Clearly visible, not obscured; contrasting offset/alternate treatment pending | Keyboard focus on every surface, including burgundy fill |
+| Selected | Text/semantic selection and appropriate visual indicator | Selection perceivable without color alone |
+| Disabled | Disabled surface where applicable; explain reason nearby | Cannot initiate forbidden action; not confused with loading |
+| Loading | Meaningful progress/status; retain input and safe operation identity | No duplicate mutation or false success |
+| Error | Contextual text, field association or persistent alert; eligible recovery | No loss of recoverable input; no unsafe retry |
 
-Eight relevant interaction states from §6.14: default, hover, pressed, focus-visible, selected, disabled, loading,
-error. Not all states apply to static content. Candidate additions such as read-only, open, indeterminate or no match
-are derived where applicable, not a requirement to implement variants everywhere. Differentiate disabled vs loading vs
-invalid, explain disabled reasons nearby, keep focus visible, avoid duplicate mutation requests, keep server responses
-authoritative. Preserve input and filters after recoverable failures. For state-dependent actions, resolve approved
-authorization and business state independently, never treat hiding an action as security enforcement.
+Additional state mapping candidates: delivery failure/RTO and unresolved refund need persistent exception text and
+warning/danger review; settlement pending/reconciled must retain explicit domain labels; late/excess payment must be
+presented as a reconciliation exception, not automatic order success. Exact visual choices remain DS-G18/19. The eight
+WFS domains, rather than a single generic UI status, determine the underlying facts.
 
-### Original domain status labels (§6.40)
+Confirmation dialogs must identify the resource and consequence; show amount for significant financial actions, and
+display safe progress/failure without granting new authority. Do not hide unknown payments or unresolved refund
+obligations behind a transient toast. Preserve filters/drafts after recoverable errors; retry only when permitted by
+the API/WFS contract.
+
+### 5.2 Domain labels and persistent exceptions
 
 | Status | Domain | Visual treatment |
 | ----------------- | -------------- | --------------------------------- |
@@ -579,7 +1374,21 @@ unresolved/failed, settlement reconciliation, payment attempt late/excess need e
 with WFS/UXD, never merge with order status. The danger/neutral choice for terminal cancellations/rejections is open
 visual mapping, not a change in state semantics.
 
-### Original feedback roles (§6.41)
+| Independent domain | Presentation constraint |
+| --- | --- |
+| Order | Show the permitted order lifecycle; a delivery/payment event does not automatically imply every order state |
+| Overall payment position | Summarize verified collections/refunds independently of individual attempts |
+| Payment attempt | Identify its individual provider result; unknown needs reconciliation and safe retry rules |
+| Reservation | Distinguish held, consumed and released allocation; an initiation timer does not prove release |
+| Shipment | Differentiate booking, actual handover, delivery and exception/RTO evidence |
+| Return/exchange | Show request, receipt, inspection and resolution; a preferred replacement is conditional until allocated |
+| Refund | Separate obligation, approval, committed pending execution and verified completion |
+| Settlement | Show verified receipt/allocation and reconciliation; delivery or collection does not establish settlement |
+
+These are presentation constraints, not replacement physical enums. Complete missing visual mappings in DS-G18/19 with
+Workflows and UI/UX Specification before exposing the affected states.
+
+### 5.3 Feedback and consequential confirmation
 
 | Feedback type | Usage |
 | ------------------ | ---------------------------------------- |
@@ -595,59 +1404,18 @@ visual mapping, not a change in state semantics.
 Critical payment failure/reconciliation warning must remain persistent; not toast only. Skeleton maintains layout; no
 records vs no matches vs error distinct; success only after confirmed result.
 
-### Interaction state contract (derived usage)
+Default, hover, pressed, focus-visible, selected, disabled, loading and error are the eight shared interaction states.
+Apply them only where meaningful. Read-only/open/indeterminate/no-match states are context-specific extensions.
+Loading is not disabled authority, pressed is not committed success and selected is not stock allocation.
 
-| State | Display and behavior | Acceptance check |
-| --- | --- | --- |
-| Default | Clear label, role and baseline affordance | Readable and operable without hover |
-| Hover | Primary hover or neutral surface-hover where applicable | No hover-only essential information |
-| Pressed | Primary pressed or appropriate feedback | Distinct from selected and confirmed result |
-| Focus-visible | Clearly visible, not obscured; contrasting offset/alternate treatment pending | Keyboard focus on every surface, including burgundy fill |
-| Selected | Text/semantic selection and appropriate visual indicator | Selection perceivable without color alone |
-| Disabled | Disabled surface where applicable; explain reason nearby | Cannot initiate forbidden action; not confused with loading |
-| Loading | Meaningful progress/status; retain input and safe operation identity | No duplicate mutation or false success |
-| Error | Contextual text, field association or persistent alert; eligible recovery | No loss of recoverable input; no unsafe retry |
+A consequential confirmation presents target, action, relevant amount/quantity, effect, reason/evidence where needed
+and explicit confirm/cancel. Keep important warnings visible after submission and refresh. The backend rechecks
+permission, current state, refundable cap, safe retry and operation identity. FIN may approve and execute a refund;
+independent approver requirements apply to privileged role assignment, not universally to financial actions.
 
-Additional state mapping candidates: delivery failure/RTO and unresolved refund need persistent exception text and
-warning/danger review; settlement pending/reconciled must retain explicit domain labels; late/excess payment must be
-presented as a reconciliation exception, not automatic order success. Exact visual choices remain DS-G18/19. The eight
-WFS domains, rather than a single generic UI status, determine the underlying facts.
+## 6. Motion and Inclusive Interaction
 
-Confirmation dialogs must identify the resource and consequence; show amount for significant financial actions, and
-display safe progress/failure without granting new authority. Do not hide unknown payments or unresolved refund
-obligations behind a transient toast. Preserve filters/drafts after recoverable errors; retry only when permitted by the
-API/WFS contract.
-
-<a id="section-08-motion-transitions"></a>
-
-## 08. Motion & Transitions
-
-| Interaction | Proposed duration |
-| ---------------------- | ----------------- |
-| Hover / press feedback | 100–150 ms |
-| Dropdown / popover | 150–200 ms |
-| Dialog / drawer | 200–250 ms |
-| Layout transition | 200–300 ms |
-
-Respect prefers-reduced-motion; no scroll hijack, decorative endless animation, auto-play carousel or long entrance
-hiding content. Exact easing, reduced-motion implementation and CSS transition tokens remain candidates.
-
-Candidate reduced-motion treatment: suppress nonessential movement and transition effects while keeping status changes
-immediate and readable; preserve necessary interaction feedback without relying on animation. Test dialogs, drawers,
-skeletons and progress under reduced motion. No new easing curve or animation library is prescribed; DS-G26 remains
-open.
-
-<a id="section-09-accessibility-inclusive-design"></a>
-
-## 09. Accessibility & Inclusive Design
-
-Storefront target WCAG 2.2 AA (NFR-024); core customer and admin workflows keyboard-operable (NFR-025), apply inclusive
-principles to admin without overstating formal conformance. Project preferred mobile touch target 44×44 px, not a claim
-that WCAG AA universally requires 44 px. Original source §6.43 records 24×24 CSS px or applicable spacing/exceptions for
-its AA target-size criterion. Preserve project requirements; test actual implementation. No independent standards
-revalidation or compliance certification in this source-based audit.
-
-### Original accessibility requirements (§6.43)
+### 6.1 Accessibility behavior
 
 | Area | Design specification |
 | -------------------------- | ---------------------------------------------------- |
@@ -668,8 +1436,6 @@ revalidation or compliance certification in this source-based audit.
 | Authentication | Password managers and paste supported |
 | Zoom and reflow | Core functionality preserved without content loss |
 
-### Original component accessibility requirements (§6.44)
-
 | Component | Expected behavior |
 | --------------- | ------------------------------------------------------------ |
 | Button | Native semantics, meaningful accessible name |
@@ -687,116 +1453,103 @@ revalidation or compliance certification in this source-based audit.
 Staff MFA and authentication must allow password managers and paste; no mandatory cognitive puzzle. Preserve generic
 denial and guest verification restrictions. Security and authorization specifications remain authoritative.
 
-### Static contrast calculation
+Target WCAG 2.2 AA for the storefront and keyboard-operable core customer/admin workflows as specified in SRS. Project
+mobile controls prefer 44 × 44 CSS px.
+[WCAG target-size guidance](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) specifies a 24 × 24
+CSS px AA target minimum with explicit exceptions; the complete criterion still applies. Use persistent labels,
+semantic names/roles/states, keyboard alternatives to dragging, visible/unobscured focus and appropriate status
+announcements.
 
-Calculated locally using sRGB relative luminance: normalize RGB channels to 0–1, linearize with c/12.92 if c ≤ 0.04045
-else ((c+0.055)/1.055)^2.4; luminance = 0.2126R + 0.7152G + 0.0722B; ratio = (lighter+0.05)/(darker+0.05). Compare
-unrounded ratios, display two decimals. This is static opaque color analysis, not rendered WCAG verification. Source
-§6.10 supplies seven ratios.
+Do not make a whole operational table an interactive ARIA grid unless its interaction actually requires that pattern.
+Use native elements where appropriate and the corresponding WAI-ARIA pattern when a custom widget is necessary. Chosen
+component libraries do not prove accessible behavior. Allow password managers and paste; keep MFA challenge/recovery
+within Security Design scope. Do not use a cognitive task as the only authentication path.
 
-| Pair | Foreground | Background | Source ratio | Recomputed | 4.5:1 |
-| --- | --- | --- | --- | --- | --- |
-| White on Burgundy | #FFFFFF | #782F3D | 9.24:1 | 9.24:1 | Pass |
-| Ink on Ivory | #262421 | #F8F6F2 | 14.34:1 | 14.34:1 | Pass |
-| Secondary on Ivory | #625C57 | #F8F6F2 | 6.10:1 | 6.10:1 | Pass |
-| Success | #24633F | #E8F4EA | 6.33:1 | 6.33:1 | Pass |
-| Warning | #8A520C | #FFF2D9 | 5.76:1 | 5.76:1 | Pass |
-| Danger | #A52B35 | #FDEBED | 6.10:1 | 6.10:1 | Pass |
-| Information | #295B86 | #EAF2FA | 6.33:1 | 6.33:1 | Pass |
+### 6.2 Motion and reduced motion
 
-| Additional check (audit-derived) | FG | BG | Ratio | Threshold used | Result | Interpretation |
+| Interaction | Proposed duration |
+| ---------------------- | ----------------- |
+| Hover / press feedback | 100–150 ms |
+| Dropdown / popover | 150–200 ms |
+| Dialog / drawer | 200–250 ms |
+| Layout transition | 200–300 ms |
+
+Respect prefers-reduced-motion; no scroll hijack, decorative endless animation, auto-play carousel or long entrance
+hiding content. Exact easing, reduced-motion implementation and CSS transition tokens remain candidates.
+
+Candidate reduced-motion treatment: suppress nonessential movement and transition effects while keeping status changes
+immediate and readable; preserve necessary interaction feedback without relying on animation. Test dialogs, drawers,
+skeletons and progress under reduced motion. No new easing curve or animation library is prescribed; DS-G26 remains
+open.
+
+## 7. Color and Contrast Verification
+
+### 7.1 Calculation method and limitations
+
+The following opaque sRGB pairs were recalculated on 12 December 2026. Normalize channels to 0–1; linearize a channel
+with c/12.92 when c ≤ 0.04045, otherwise ((c+0.055)/1.055)^2.4. Relative luminance uses 0.2126R + 0.7152G + 0.0722B;
+contrast is (lighter+0.05)/(darker+0.05). Compare the unrounded ratio and display two decimal places.
+
+[WCAG contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) specifies 4.5:1 for normal
+text and the applicable 3:1 large-text criterion. Control/focus checks below use a 3:1 design threshold where
+appropriate to the visible boundary/context; they are not a complete focus conformance test. These calculations do not
+include opacity, compositing, imagery, shadows, browser rendering or actual focus geometry. A passing pair does not
+establish WCAG conformance; a failing candidate use is a design restriction, not a finding of an implemented
+vulnerability.
+
+### 7.2 Selected pair checks
+
+| Pair | Foreground | Background | Calculated ratio | Threshold used | Result | Use restriction / interpretation |
 | --- | --- | --- | --- | --- | --- | --- |
-| Neutral text/surface | #625C57 | #F0EDE8 | 5.64:1 | 4.5 | Pass | Normal text |
-| Bronze/Ivory | #A68A64 | #F8F6F2 | 3.02:1 | 4.5 | Fail | Decorative only; not normal text |
-| Subtle border/white | #DAD4CB | #FFFFFF | 1.47:1 | 3 | Fail | Decorative only; not essential control boundary |
-| Control border/white | #756D65 | #FFFFFF | 5.08:1 | 3 | Pass | Essential boundary candidate |
-| Control border/ivory | #756D65 | #F8F6F2 | 4.71:1 | 3 | Pass | Essential boundary candidate |
-| Burgundy focus/ivory | #782F3D | #F8F6F2 | 8.56:1 | 3 | Pass | Check surrounding context |
-| White/hover | #FFFFFF | #662633 | 11.11:1 | 4.5 | Pass | Primary hover |
-| White/pressed | #FFFFFF | #521F29 | 13.23:1 | 4.5 | Pass | Primary pressed |
-| Burgundy focus/Burgundy fill | #782F3D | #782F3D | 1.00:1 | 3 | Fail | Same-color edge invisible; need offset or contrasting indicator |
-| Secondary text/disabled surface | #625C57 | #E7E3DE | 5.16:1 | 4.5 | Pass | Candidate only, not approved disabled foreground |
+| White on Burgundy | #FFFFFF | #782F3D | 9.24:1 | 4.5:1 | Pass | Primary normal text |
+| Ink on Ivory | #262421 | #F8F6F2 | 14.34:1 | 4.5:1 | Pass | Primary normal text |
+| Secondary on Ivory | #625C57 | #F8F6F2 | 6.10:1 | 4.5:1 | Pass | Supporting normal text |
+| Success | #24633F | #E8F4EA | 6.33:1 | 4.5:1 | Pass | Status normal text |
+| Warning | #8A520C | #FFF2D9 | 5.76:1 | 4.5:1 | Pass | Status normal text |
+| Danger | #A52B35 | #FDEBED | 6.10:1 | 4.5:1 | Pass | Status normal text |
+| Information | #295B86 | #EAF2FA | 6.33:1 | 4.5:1 | Pass | Status normal text |
+| Neutral text/surface | #625C57 | #F0EDE8 | 5.64:1 | 4.5:1 | Pass | Status normal text |
+| Bronze/Ivory | #A68A64 | #F8F6F2 | 3.02:1 | 4.5:1 | Fail | Decorative accent only; do not use as normal text |
+| Subtle border/white | #DAD4CB | #FFFFFF | 1.47:1 | 3:1 | Fail | Decorative divider only; do not use as the sole essential boundary |
+| Control border/white | #756D65 | #FFFFFF | 5.08:1 | 3:1 | Pass | Essential boundary candidate; verify adjacent states |
+| Control border/ivory | #756D65 | #F8F6F2 | 4.71:1 | 3:1 | Pass | Essential boundary candidate; verify adjacent states |
+| Burgundy focus/ivory | #782F3D | #F8F6F2 | 8.56:1 | 3:1 | Pass | Check actual indicator geometry and surrounding colors |
+| White/hover | #FFFFFF | #662633 | 11.11:1 | 4.5:1 | Pass | Primary hover text |
+| White/pressed | #FFFFFF | #521F29 | 13.23:1 | 4.5:1 | Pass | Primary pressed text |
+| Burgundy focus/Burgundy fill | #782F3D | #782F3D | 1.00:1 | 3:1 | Fail | Same-color edge is invisible; contrasting offset or alternate treatment required |
+| Secondary text/disabled surface | #625C57 | #E7E3DE | 5.16:1 | 4.5:1 | Pass | Candidate use; disabled foreground alias still unresolved |
 
-Do not use decorative Stone for essential boundaries; Bronze is decorative, not body text. Same-color ring needs a
-contrasting adjacent surface or offset; verify actual focus indicator on all backgrounds, including primary buttons. Do
-not treat disabled UI exemptions as permission to hide an actionable explanation. Image overlay contrast, forced colors,
-opacity and actual state combinations require visual/browser testing. The seven original pair ratios round exactly to
-the reported values.
+### 7.3 Required rendered checks
 
-All seven source pairs match at two decimal places. Additional contrast checks are a static design audit, not claims of
-rendered conformance. Pair failures are limits on specific uses, not proof of an implemented defect. Essential controls,
-focus, disabled explanations, image overlays and browser/AT behavior remain verification gates. Use automated checks
-plus manual keyboard and assistive-technology review.
+Keep Stone decorative and Bronze out of normal text. A burgundy ring against burgundy fill needs a contrasting
+adjacent surface/offset or another verified indicator. Inactive-control exemptions do not justify making a useful
+explanation unreadable. Check real text, focus, hover, selected, invalid and disabled/loading combinations on every
+used surface, including product imagery and overlays.
 
-<a id="section-10-design-to-code-handoff"></a>
+Review forced-colors/high-contrast behavior, zoom/reflow, sticky occlusion, font substitution and actual keyboard
+focus. Pair calculations are the only completed color evidence recorded here. Component rendering, browser/assistive
+technology checks, accessibility scans and workflow evaluations remain pending implementation.
 
-## 10. Design-to-Code & Handoff
+## 8. Design-to-Code and Handoff
 
-Preserve §6.47 architecture: design foundations → semantic tokens → primitive components → domain components → feature
-composition → pages. Primitives must not perform business API calls; feature layer manages application state and API
-interaction. Source §6.49 is proposed frontend refinement, not an existing repository. Original tree follows as
-evidence, not a new scaffold.
+### 8.1 Component layering and repository integration
 
-```text
-apps/web/src/
-│
-├── styles/
-│   ├── tokens.css
-│   ├── globals.css
-│   └── typography.css
-│
-├── components/
-│   ├── ui/
-│   │   ├── button.tsx
-│   │   ├── input.tsx
-│   │   ├── select.tsx
-│   │   ├── dialog.tsx
-│   │   ├── drawer.tsx
-│   │   ├── table.tsx
-│   │   └── ...
-│   │
-│   ├── shared/
-│   │   ├── empty-state.tsx
-│   │   ├── error-state.tsx
-│   │   ├── status-label.tsx
-│   │   ├── page-header.tsx
-│   │   ├── data-table.tsx
-│   │   ├── money-display.tsx
-│   │   └── confirm-dialog.tsx
-│   │
-│   └── layouts/
-│       ├── storefront-header.tsx
-│       ├── storefront-footer.tsx
-│       ├── account-layout.tsx
-│       └── admin-sidebar.tsx
-│
-├── features/
-│   ├── catalog/
-│   │   └── components/
-│   │       ├── product-card.tsx
-│   │       ├── product-gallery.tsx
-│   │       ├── variant-selector.tsx
-│   │       ├── product-filters.tsx
-│   │       └── size-guide.tsx
-│   │
-│   ├── cart/
-│   ├── checkout/
-│   ├── account/
-│   ├── orders/
-│   ├── inventory/
-│   ├── payments/
-│   ├── after-sales/
-│   └── admin/
-│
-└── app/
-```
+Use foundations → semantic tokens → UI primitives → domain components → feature compositions → pages. Primitives
+receive explicit view data and callbacks. Features own typed API interaction and application state; no price,
+permission or financial authority is duplicated in a primitive. Review shared token changes with affected components.
 
-The approved Next.js / Tailwind CSS / shadcn/ui foundation remains unchanged. Semantic CSS properties and the adapter in
-§02 bind primitives to brand intent. Feature compositions own state and API calls; primitives receive view data and
-interaction callbacks, not domain services. Apply the source structure progressively; exact paths follow the actual
-repository after kickoff.
+Repository inspection on 12 December 2026 identifies an App Router scaffold under `apps/web/app/`, starter theme
+values in `apps/web/app/globals.css` and starter fonts in `apps/web/app/layout.tsx`. Those values do not implement
+this selected palette/type system. Keep current framework boundaries; choose the smallest coherent token/style
+placement with Engineering Standards. A token stylesheet and component library location are implementation decisions,
+not an instruction to create an additional `src/` tree solely to match a diagram.
 
-### Planned Figma structure (§6.50)
+Once implemented, the reviewed machine-readable token source owns actual values and component source owns actual
+variants. This document owns intent, selected values and usage constraints; Figma variables mirror the approved
+values. Resolve a discrepancy through review before shipping it. Do not maintain competing full CSS copies, another
+component framework or a mandatory documentation platform without a concrete need.
+
+### 8.2 Design workspace and asset readiness
 
 | Page | Purpose |
 | --- | --- |
@@ -816,47 +1569,42 @@ repository after kickoff.
 This is an organization plan, not a created Figma file. Link approved frame and component IDs after creation; no
 duplicated token authority.
 
-### Handoff checklist (12 source criteria)
+The listed Figma pages are an organization plan, not evidence of a created file. Record stable frame/component IDs and
+release-relevant variants when available. Asset records identify author/provider, permitted use, license/source,
+approval, derivatives and dimensions/weight as relevant. Do not use a moodboard image or proposed wordmark as a
+licensed product asset. Verify the selected font licenses, available weights, Bengali glyphs and loading strategy; no
+font files, icons, final logo or product photography are supplied by this specification.
 
-| Handoff item | Expected specification |
-| ------------------ | ------------------------------------------------ |
-| Design tokens | Named primitives and semantic values |
-| Component library | Variants, states and accessibility behavior |
-| Screen inventory | Requirements-linked identifiers |
-| Layouts | Desktop, tablet and mobile rules |
-| Typography | Font family, sizes, weight and line height |
-| Assets | Approved images, icons and licensing information |
-| Data specification | Fields, formatting and display conditions |
-| Business states | Valid states and associated actions |
-| Permissions | Role-specific interface visibility |
-| Form behavior | Validation, errors and submission recovery |
-| Prototypes | Primary and critical exception journeys |
-| QA references | Usability and accessibility acceptance criteria |
+### 8.3 Component and slice handoff
 
-Handoff is complete for a slice only when applicable criteria have evidence, including linked requirements, actual
-component states, approved asset rights, responsive layouts, keyboard behavior and recovery paths. Do not block initial
-repository setup on designs for deferred modules. Review token changes in the same PR as the affected components.
+Follow the [slice handoff checklist](ui-ux-specification.md#82-progressive-design-and-handoff). A component handoff
+identifies its DS-C ID, actual variant/state frames, semantic token roles, responsive adaptation, keyboard/focus,
+validation/announcement behavior, content bounds, asset rights and acceptance references. A workflow handoff also
+identifies UI view, requirement, permission/state guards and failure/recovery.
 
-<a id="section-11-verification-traceability"></a>
+Use component code and the relevant test harness for executable verification. Storybook, a new visual testing service
+or a separate documentation site is not mandatory. Define an appropriate reusable demonstration/test surface with the
+existing engineering tools. Review material visual/accessibility changes with the affected slice; exact props and
+candidate treatments require a recorded decision before client code depends on them.
 
-## 11. Verification & Traceability
+## 9. Assurance and Governance
 
-| Check | Evidence to collect | Source reference |
+### 9.1 Verification matrix and evidence status
+
+| Check | Evidence to collect | Related obligation |
 | --- | --- | --- |
-| Token static audit | Automated pair contrast report; source alias check; no arbitrary hex in components | §6.9–10, NFR-024 |
+| Token static audit | Automated pair contrast report; alias check; no arbitrary hex in components | NFR-024 |
 | Keyboard and focus | Manual Tab/Shift+Tab, Escape, arrows where relevant, restore focus, sticky content not obscuring focus | NFR-025; UX-TC-014 |
-| Component accessibility | axe-core checks plus manual screen-reader names/roles/states, errors, announcements and dialog boundaries | §6.44; ENG/Test Plan |
-| Responsive | Nine source widths, long labels, narrow product grid fallback, tables contained, zoom/reflow | NFR-023 |
+| Component accessibility | axe-core checks plus manual screen-reader names/roles/states, errors, announcements and dialog boundaries | ENG/Test Plan |
+| Responsive | Nine specified widths, long labels, narrow product grid fallback, tables contained, zoom/reflow | NFR-023 |
 | Locale | Bengali/Latin mixed strings, BDT ৳, tabular numerals, Asia/Dhaka time, no font clipping | NFR-029–032 |
 | Browser compatibility | Latest two stable major versions of supported Chrome, Firefox, Edge, Safari at release; exact environment recorded | NFR-033 |
 | Performance | Image sizing, loading and font strategy; key mobile LCP target ≤ 2.5 s in defined conditions | NFR-001 |
 | Workflow states | Guest cart merge, payment unknown vs failed, packed cancellation guard, return/refund, permission denial | CR-001–008, UXD, WFS, AUT |
-| Usability | Link UX-TC-001–014 and UXD targets; collect small formative study data only after implementation | §6.45–46; Doc 21 |
-| Visual checks | Figma-to-browser review of real components, hover/pressed/focus/disabled and forced colors; no claims of executed tests | §6.10/57 |
+| Usability | Link UX-TC-001–014 and UXD targets; collect small formative study data only after implementation | [Test Plan](../07-quality/test-plan.md) |
+| Visual checks | Review real components against approved frames across hover, pressed, focus, disabled and forced-color states | UI/UX Specification; rendered evidence pending |
 
-### SRS quality references
-
-| ID | Original approved effective requirement | Evidence status |
+| ID | Applicable SRS requirement | Evidence status |
 | --- | --- | --- |
 | NFR-001 | Storefront loading performance — LCP ≤ 2.5 seconds on key pages under defined mobile test conditions | Planned; not executed |
 | NFR-023 | The system shall support responsive layouts at viewport widths from 320 px through 1920 px. | Planned; not executed |
@@ -871,129 +1619,102 @@ repository setup on designs for deferred modules. Review token changes in the sa
 | NFR-032 | The system shall support Bangladesh-specific contact and address formats. | Planned; not executed |
 | NFR-033 | Core workflows shall operate on the latest two stable major versions of supported Chrome, Firefox, Edge and Safari browsers available at release. | Planned; not executed |
 
-The 25 original UXD decisions (see [UXD §15](ui-ux-specification.md)) and 14 original usability scenarios (UXD §13)
-remain authoritative there. The 56 logical views are not 56 routes; §06 references representative component use rather
-than copying the full screen inventory. Full requirement-to-test mapping belongs in Document 20 (RTM), detailed
-verification plan in Document 21 and executable test evidence in code/CI. Phase 07 release gates still apply. No visual
-comparison, browser test, user study or runtime QA has been conducted for this document. Static contrast calculations
-and source/inventory checks are document-level evidence only.
+The 25 UXD decisions, 14 UX-TC tasks and 56 logical views are defined in UI/UX Specification. The component-to-view
+links here are representative; Traceability Matrix owns full requirement relationships.
+[Test Plan](../07-quality/test-plan.md) defines verification intent; Test Specifications will define concrete
+executable coverage during implementation. Record actual commit/artifact, environment, viewport/browser/assistive
+technology, expected and observed behavior, defect and remediation for each check.
 
-<a id="section-12-audit-open-decisions"></a>
+### 9.2 Open design and verification decisions
 
-## 12. Audit & Open Decisions
+DS-G01–034 track design refinements, established restrictions and implementation/verification gates. Project Owner
+owns resolution with the relevant designer/developer before the affected component or slice. Findings are not counts
+of observed UI defects. Selected color values remain fixed unless explicitly changed; candidate alias APIs, focus and
+disabled treatments, font metrics, elevation/layering, container math and remaining status mappings need review.
+Established restrictions such as decorative-only Stone/Bronze remain operative while rendered evidence is pending.
 
-Audit findings below are document-level, not observed runtime defects. Severity describes potential impact. Candidate
-resolutions need validation/approval before the affected slice; none silently changes a requirement or grants access.
+| ID | Impact | Gap | Proposed treatment | Resolution gate |
+| --- | --- | --- | --- | --- |
+| DS-G01 | High | Complete CSS/Figma alias coverage remains to be defined for selected disabled, bronze and neutral roles. | Preserve palette; propose alias names without inventing values. | Token implementation |
+| DS-G02 | Medium | Final primitive alias naming is not frozen; a full numeric color ramp is unnecessary. | Use minimal actual color primitives, avoid speculative 50–950 ramps. | Token implementation |
+| DS-G03 | High | Stone border 1.47:1 on white. | Decorative only; essential boundary uses border-control and actual contrast checks. | UI QA |
+| DS-G04 | Medium | Bronze 3.02:1 on ivory, not 4.5:1. | Decorative accent only, do not use as normal text. | Design review |
+| DS-G05 | High | Burgundy ring on burgundy is 1:1. | Candidate contrasting offset or alternate ring; test focused controls on every surface. | UI primitives |
+| DS-G06 | High | Seven samples pass but overlay/image and state contrast unspecified. | Test real pairs, image text and focus; no WCAG claim. | UI QA |
+| DS-G07 | Medium | Disabled foreground absent. | Specify explanatory text and candidate pair, test; no invented baseline. | UI primitives |
+| DS-G08 | Medium | Exact Tailwind/shadcn token adapter depends on installed version. | Resolve after SPIKE-001; one semantic palette. | Kickoff |
+| DS-G09 | Medium | Font stacks, line heights and tracking not defined. | Propose minimal role-specific values; test English/Bengali/zoom. | Typography |
+| DS-G10 | Medium | Font licensing, weights and loading strategy not verified. | Verify licenses and assets; subset without missing Bengali glyphs. | Asset review |
+| DS-G11 | Medium | Elevation values/overlay opacity/z-index absent. | Minimal candidate tiers, test overlap and contrast. | Overlays |
+| DS-G12 | Medium | Grid gap, max-width/gutter interpretation and fluid interpolation open. | Resolve actual CSS container geometry; retain breakpoints. | Layout |
+| DS-G13 | Medium | 320px two-column exception needs real content validation. | Allow one column if readability fails; test nine widths. | Responsive QA |
+| DS-G14 | High | Sticky headers/summary may obscure focus or errors. | Test zoom, keyboard and viewport; no page-level overflow. | Responsive QA |
+| DS-G15 | Medium | Component families mix primitives, variants and domain composites. | 58 named entries, not 58 independent implementations; map shared primitives. | Design system |
+| DS-G16 | Medium | Supporting spinner, footer and error-state need explicit composition ownership. | Map supporting compositions onto shared primitives and preserve the inventory meaning. | Design system |
+| DS-G17 | High | Eight interaction states named, exact visual specs incomplete. | Draft applicable states and candidate token mappings; preserve semantic differences. | UI primitives |
+| DS-G18 | High | Selected status treatments incomplete across eight independent domains. | Map missing states with domain key and candidate treatment; no new state enum. | Domain components |
+| DS-G19 | High | Pending/unknown online payment vs failure and COD pending can be confused. | Persistent contextual status; no false success, failure or stock expiry. | Payment UI |
+| DS-G20 | High | Destructive and financial confirmations lack final copy/anatomy. | Specify consequences, amount, permissions and retry state; no new approval authority. | Finance/after-sales |
+| DS-G21 | High | Visible components could imply candidate permission granted. | Keep denied candidate actions non-operative; server enforces all guards. | Each admin slice |
+| DS-G22 | High | Upload and private return evidence contracts incomplete. | Separate catalog public media vs private evidence; exact limits/presign decisions open. | Media spike |
+| DS-G23 | Medium | Inventory and component examples may imply optional modules are mandatory. | Defer wishlist/reviews, low-stock identification, coupons and reports per SRS; core policies remain M. | Release scope |
+| DS-G24 | High | Table and chart examples not verified reporting evidence. | Keep separate domain columns, no fabricated metrics; safe bounded filters and tabular alternative. | Reporting slice |
+| DS-G25 | High | Native accessible behavior requires more than chosen library. | Manual keyboard/AT and axe verification; library not proof. | UI QA |
+| DS-G26 | Medium | Motion durations specified, easing and reduced-motion behavior incomplete. | Candidate easing; avoid essential information tied to animation. | UI primitives |
+| DS-G27 | High | Mixed Bengali, financial symbols and long labels not rendered/tested. | Script and locale fixtures; exact money and business time unchanged. | Locale QA |
+| DS-G28 | Medium | Moodboard/wordmark not production assets. | Use original/licensed imagery; approve wordmark and icon set later. | Asset review |
+| DS-G29 | Medium | Native Figma and high-fidelity designs absent. | Progressive design, link frame IDs; no claim of completed designs. | Progressive design / planned BL-010 |
+| DS-G30 | Medium | Selected component organization is not implemented by the current App Router scaffold. | Align actual repo after foundation; no duplicated component frameworks. | Component foundation / planned BL-009 |
+| DS-G31 | High | Image-heavy storefront and font loading can hurt LCP. | Use responsive optimized assets and measure defined mobile conditions. | Performance QA |
+| DS-G32 | Medium | Selected design traceability not exhaustive component-level verification. | Map actual use of components to views/requirements and RTM, avoid duplicate 56-view table. | [Traceability Matrix](../02-requirements/traceability-matrix.md) / Test Plan |
+| DS-G33 | Medium | Usability targets not evidence, no participant validation. | Retain planned UX tests; report sample and limitations. | [Test Plan](../07-quality/test-plan.md) |
+| DS-G34 | Medium | Documentation vs code/Figma authority could drift. | One token authority at implementation, docs record intent and links; no mirrored static specs. | Handoff |
 
-| ID | Impact | Source | Gap | Proposed treatment | Resolution gate |
-| --- | --- | --- | --- | --- | --- |
-| DS-G01 | High | §6.10 / §6.48 | Palette vs CSS specimen incomplete: disabled surface, bronze and neutral status aliases absent. | Preserve palette; propose alias names without inventing values. | Token implementation |
-| DS-G02 | Medium | §6.9 | Primitive scale incomplete beyond sample burgundy-700. | Use minimal actual color primitives, avoid speculative 50–950 ramps. | Token implementation |
-| DS-G03 | High | §6.10 | Stone border 1.47:1 on white. | Decorative only; essential boundary uses border-control and actual contrast checks. | UI QA |
-| DS-G04 | Medium | §6.7/10 | Bronze 3.02:1 on ivory, not 4.5:1. | Decorative accent only, do not use as normal text. | Design review |
-| DS-G05 | High | §6.10/14 | Burgundy ring on burgundy is 1:1. | Candidate contrasting offset or alternate ring; test focused controls on every surface. | UI primitives |
-| DS-G06 | High | §6.10/43 | Seven samples pass but overlay/image and state contrast unspecified. | Test real pairs, image text and focus; no WCAG claim. | UI QA |
-| DS-G07 | Medium | §6.14 | Disabled foreground absent. | Specify explanatory text and candidate pair, test; no invented baseline. | UI primitives |
-| DS-G08 | Medium | §6.48; SDD | Exact Tailwind/shadcn token adapter depends on installed version. | Resolve after SPIKE-001; one semantic palette. | Kickoff |
-| DS-G09 | Medium | §6.8 | Font stacks, line heights and tracking not defined. | Propose minimal role-specific values; test English/Bengali/zoom. | Typography |
-| DS-G10 | Medium | §6.8/57 | Font licensing, weights and loading strategy not verified. | Verify licenses and assets; subset without missing Bengali glyphs. | Asset review |
-| DS-G11 | Medium | §6.11 | Elevation values/overlay opacity/z-index absent. | Minimal candidate tiers, test overlap and contrast. | Overlays |
-| DS-G12 | Medium | §6.12 | Grid gap, max-width/gutter interpretation and fluid interpolation open. | Resolve actual CSS container geometry; retain breakpoints. | Layout |
-| DS-G13 | Medium | §6.39 | 320px two-column exception needs real content validation. | Allow one column if readability fails; test nine widths. | Responsive QA |
-| DS-G14 | High | NFR-023/025 | Sticky headers/summary may obscure focus or errors. | Test zoom, keyboard and viewport; no page-level overflow. | Responsive QA |
-| DS-G15 | Medium | §6.13 | Component families mix primitives, variants and domain composites. | 58 named entries, not 58 independent implementations; map shared primitives. | Design system |
-| DS-G16 | Medium | §6.49/41 | Spinner, footer, error-state etc outside §6.13 list. | Keep supporting compositions, not silently extend original count. | Design system |
-| DS-G17 | High | §6.14 | Eight interaction states named, exact visual specs incomplete. | Draft applicable states and candidate token mappings; preserve semantic differences. | UI primitives |
-| DS-G18 | High | §6.40; WFS | Original status treatments incomplete across eight independent domains. | Map missing states with domain key and candidate treatment; no new state enum. | Domain components |
-| DS-G19 | High | CR-001/002; UXD | Pending/unknown online payment vs failure and COD pending can be confused. | Persistent contextual status; no false success, failure or stock expiry. | Payment UI |
-| DS-G20 | High | CR-003/004/005; NFR-028 | Destructive and financial confirmations lack final copy/anatomy. | Specify consequences, amount, permissions and retry state; no new approval authority. | Finance/after-sales |
-| DS-G21 | High | AUT; UXD | Visible components could imply candidate permission granted. | Keep denied candidate actions non-operative; server enforces all guards. | Each admin slice |
-| DS-G22 | High | SEC/API; UXD | Upload and private return evidence contracts incomplete. | Separate catalog public media vs private evidence; exact limits/presign decisions open. | Media spike |
-| DS-G23 | Medium | FR-016/081/090–098/100 | Inventory and component examples may imply optional modules are mandatory. | Defer wishlist/reviews, low-stock identification, coupons and reports per SRS; core policies remain M. | Release scope |
-| DS-G24 | High | §6.30; CR-008 | Table and chart examples not verified reporting evidence. | Keep separate domain columns, no fabricated metrics; safe bounded filters and tabular alternative. | Reporting slice |
-| DS-G25 | High | §6.44 | Native accessible behavior requires more than chosen library. | Manual keyboard/AT and axe verification; library not proof. | UI QA |
-| DS-G26 | Medium | §6.42 | Motion durations specified, easing and reduced-motion behavior incomplete. | Candidate easing; avoid essential information tied to animation. | UI primitives |
-| DS-G27 | High | NFR-029–032 | Mixed Bengali, financial symbols and long labels not rendered/tested. | Script and locale fixtures; exact money and business time unchanged. | Locale QA |
-| DS-G28 | Medium | §6.6/57 | Moodboard/wordmark not production assets. | Use original/licensed imagery; approve wordmark and icon set later. | Asset review |
-| DS-G29 | Medium | §6.50/55 | Native Figma and high-fidelity designs absent. | Progressive design, link frame IDs; no claim of completed designs. | BL-010 |
-| DS-G30 | Medium | §6.49; ENG | Proposed component file tree not implemented. | Align actual repo after foundation; no duplicated component frameworks. | BL-009 |
-| DS-G31 | High | NFR-001; §6.54 | Image-heavy storefront and font loading can hurt LCP. | Use responsive optimized assets and measure defined mobile conditions. | Performance QA |
-| DS-G32 | Medium | §6.52; UXD | Selected design traceability not exhaustive component-level verification. | Map actual use of components to views/requirements and RTM, avoid duplicate 56-view table. | Doc 20 / Test Plan |
-| DS-G33 | Medium | §6.45–46 | Usability targets not evidence, no participant validation. | Retain planned UX tests; report sample and limitations. | Doc 21 |
-| DS-G34 | Medium | §6.51; PD-017 | Documentation vs code/Figma authority could drift. | One token authority at implementation, docs record intent and links; no mirrored static specs. | Handoff |
+### 9.3 Change control and ownership
 
-### Candidate decisions to carry forward
+Record a material design change with affected tokens/components, UI view IDs, requirement or policy impact,
+visual/accessibility implications, evidence and owner decision. A token/visual change cannot activate a pending grant,
+change an order/refund rule or move an optional feature into MVP. Such changes require the governing specification's
+approval. Keep IDs stable and revise dependent implementation/frame references together.
 
-These are implementation-level candidates, not approved changes: exact primitive alias naming and component token
-schema; disabled foreground and contrasting focus ring; light admin canvas alias; typography line heights/fallback/load;
-elevation/overlay/z-index; grid gaps and container interpretation; responsive size mapping; icon set/assets/license;
-status-specific remaining mappings; Tailwind/shadcn adapter syntax; component test harness and visual evidence method.
-Prioritize foundation decisions before BL-009 and slice-specific decisions before the affected component. No new
-tool/library required; use approved ENG and SPIKE-001. Track unresolved items in Risk & Decision Register; when
-accepted, update authoritative token/component source and linked docs as necessary.
+Use progressive foundations and slice work; defer complex or enhancement-only components until needed.
+[Development Plan](../06-planning/development-plan.md) and [Product Backlog](../06-planning/product-backlog.md) own
+sequencing, [Risk and Decision Register](../06-planning/risk-and-decisions.md) owns live follow-up, and test/release
+records own executed evidence. This initial approved reference contains no production component completion, native
+asset delivery or verified accessibility-conformance claim.
 
-The audit register tracks potential implementation risks, not observed defects. All findings remain open for the
-relevant gate unless specifically resolved by an approved source constraint (e.g., Bronze decorative-only use). The
-project owner must accept or reject material design decisions before the affected slice; no candidate is activated by
-document approval. In particular, token aliases, focus/disabled treatments, font details, overlay layers, responsive
-grid math, component state mappings and tooling are not final. Record decisions in Document 19 and link the resulting
-PR/ADR if appropriate.
+## References
 
-<a id="section-13-governance-approval"></a>
-
-## 13. Governance & Approval
-
-Document 16 owns foundations, semantic token design intent, component contracts and interaction rules until implemented;
-UI/UX Specification owns screen behavior and views, Test Plan owns executable verification plan, RTM owns full
-traceability. `apps/web/src/styles/tokens.css` (planned) becomes the authoritative machine-readable token values when
-implemented; component source owns actual variants and states, Figma mirrors approved tokens and assets. Keep document
-as rationale/usage contract with links and version references; do not maintain a second complete CSS dump or 58 separate
-component files in docs. Git/PR review records changes and links relevant requirements; owner approves scope/policy
-changes. Avoid a new component framework, documentation site or Storybook mandate without need/approval. Use progressive
-slice-based implementation: EP-002 / BL-009 / BL-010; MS-001 initial design tokens ready, PD-017 progressive
-high-fidelity completion. Build foundation and early vertical slice first; introduce complex and deferred components
-when needed. Exact iteration schedule belongs to Development Plan. No claim of code, native visual assets or full design
-readiness.
-
-### Approval and change control
-
-Use the existing Git review process. For a proposed change, identify affected token/component, UXD view, SRS/BRP
-constraints, visual/accessibility effects and verification evidence. Obtain owner approval for scope, policy or material
-design changes; use the existing issue/decision register instead of a second tracker. Preserve source intent, update
-code/token authority once available, and revise this document only when the contract or rationale changes.
-
-| Approval field | Value |
+| Project document | Responsibility |
 | --- | --- |
-| Blueprint | Approved by project owner in conversation |
-| Final document | Approved |
-| Approval date | Individual date unrecorded |
-| Unresolved candidates | Not activated by document approval |
-| Implementation / runtime evidence | Pending |
+| [Project Charter](../01-product/project-charter.md) | Portfolio scope, objectives and constraints |
+| [Business Requirements](../01-product/business-requirements.md) | Fictional personas, operating model and business needs |
+| [Business Rules](../01-product/business-rules.md) | Policies, timings, financial rules and invariants |
+| [SRS](../02-requirements/srs.md) | 171 initial requirements, release priorities and acceptance criteria |
+| [Traceability Matrix](../02-requirements/traceability-matrix.md) | Requirement-to-design and planned verification relationships |
+| [System Analysis](../03-system-analysis/system-analysis.md) | Actors, goals and logical information flows |
+| [Use Cases](../03-system-analysis/use-cases.md) | Interaction and exception paths |
+| [Workflows](../03-system-analysis/workflows.md) | Independent lifecycles and transition guards |
+| [Authorization](../03-system-analysis/authorization.md) | Approved action grants, restrictions and pending decisions |
+| [Software Design](../04-architecture/software-design.md) | Frontend composition and module boundaries |
+| [Database Design](../04-architecture/database-design.md) | Persistence, snapshots and transaction design |
+| [API Design](../04-architecture/api-design.md) | Logical operations, response semantics and open contracts |
+| [Security Design](../04-architecture/security-design.md) | Sessions, guest scope, media and security controls |
+| [Engineering Standards](../04-architecture/engineering-standards.md) | Implementation, review and verification practices |
+| [Architecture Decision Records](../04-architecture/adr/README.md) | Selected architecture and decision rationale |
+| [UI/UX Specification](ui-ux-specification.md) | 56 logical views, journeys and usability scenarios |
 
-No native Figma assets, component source, font files, CSS configuration or tests were created as part of this deliverable.
+[Development Plan](../06-planning/development-plan.md), [Product Backlog](../06-planning/product-backlog.md) and
+[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning.
+[Test Plan](../07-quality/test-plan.md) defines verification strategy and acceptance gates. Test Specifications, Test
+Report and operational guides require the relevant later implementation/evidence.
 
-<a id="section-appendix-a-original-source-traceability"></a>
+| External reference | Use |
+| --- | --- |
+| [WCAG 2.2](https://www.w3.org/TR/WCAG22/) | Storefront accessibility target and success criteria |
+| [Contrast minimum guidance](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) | Text contrast and large-text distinction |
+| [Target size minimum guidance](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) | AA pointer-target size and exceptions |
+| [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/) | Reference patterns for keyboard, focus and widget semantics |
 
-## Appendix A — Original Source Traceability
-
-| Source | Lines | Extraction / destination |
-| --- | --- | --- |
-| §6.3–4 | 8529–8577 | Research context and 10 design principles; UXD reference |
-| §6.5–8 | 8579–8682 | Brand attributes, creative direction, five palette colors, four type roles and eight scales |
-| §6.9–10 | 8686–8830 | Three token layers, semantic/action/status colors, seven contrast pairs |
-| §6.11–12 | 8832–8894 | Spacing, radii, elevation and grid |
-| §6.13–14 | 8896–8974 | 11 families, component specimens, eight interaction states and light theme |
-| §6.29–30 | 9618–9685 | Chart and data table behavior |
-| §6.39–42 | 9982–10090 | Responsive matrix, status labels, feedback and motion |
-| §6.43–44 | 10092–10141 | Accessibility targets and component accessibility |
-| §6.45–46 | 10145–10181 | Usability tasks and targets (UXD/Test Plan owns detail) |
-| §6.47–51 | 10185–10400 | Token CSS, frontend structure, Figma plan, handoff |
-| §6.52–54 | 10404–10472 | Design mappings, decisions and risk register |
-| §6.55–57; approval | 10476–10701 | Outstanding artifacts; owner-approved design baseline |
-| Phase 07 | 11054;11092–11093;11545;12452 | EP-002, BL-009/010, MS-001, PD-017; progressive implementation |
-| Approved UXD | §01, responsive and handoff sections; Appendix A | 56 logical views, risk/release distinctions, source references |
-| Approved SRS | NFR-001,023–033; FR-094; CR-001–008 | Performance, accessibility, locale, browser and scope constraints |
-
-Source snapshot: `SHAAJ.md` (original conversation), approved Document 16 blueprint and approved repository
-specifications referenced in §00. The original CSS specimen is retained in §6.48 of the conversation and §3.4 of the
-blueprint, not duplicated as a second executable authority.
+External guidance reviewed on 12 December 2026. W3C success criteria define the accessibility target; pattern guidance
+informs implementation and does not certify a chosen library.

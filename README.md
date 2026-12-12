@@ -1,181 +1,252 @@
-# SHAAJ — সাজ
+# SHAAJ · সাজ
 
-SHAAJ is a portfolio project for a fictional Bangladeshi apparel retailer. This repository contains the approved
-specifications for the storefront, staff tools and retail operations.
+**Bangladeshi fashion commerce, from storefront to settlement.**
 
-**Current stage.** Phase 08, iteration 01 (engineering kickoff). The owner confirmed the documentation baseline on 10
-December 2026. The next engineering task requires a workstation check. Application verification has yet to begin.
+A solo software engineering portfolio project for a fictional, single-brand apparel retailer. SHAAJ connects a
+customer storefront with the staff workflows behind it: catalog, inventory, orders, fulfillment, returns, exchanges
+and financial reconciliation.
+
+The project brings business analysis, system design, interface design and implementation into one traceable body of
+work. Its engineering focus is dependable behavior when stock is scarce, requests repeat, permissions change or an
+external service gives an uncertain answer.
+
+[Quick start](#quick-start) · [Architecture](#architecture) · [Documentation](#documentation) ·
+[Delivery status](#delivery-status)
+
+> **Project stage:** Phase 08 implementation is underway. The 21 foundational documents are approved; the repository
+> currently contains the application and infrastructure foundation. Commerce workflows and a public demo are pending.
 
 ## Contents
 
-- [SHAAJ — সাজ](#shaaj--সাজ)
-  - [Contents](#contents)
-  - [Project scope](#project-scope)
-  - [Architecture direction](#architecture-direction)
-  - [Approved documentation baseline](#approved-documentation-baseline)
-    - [Reading and maintenance](#reading-and-maintenance)
-  - [Repository layout](#repository-layout)
-  - [Development kickoff](#development-kickoff)
-    - [Local environment verification — next gate](#local-environment-verification--next-gate)
-  - [Verification and open gates](#verification-and-open-gates)
+- [The Project](#the-project)
+- [Product Scope](#product-scope)
+- [Engineering Focus](#engineering-focus)
+- [Architecture](#architecture)
+- [Delivery Status](#delivery-status)
+- [Quick Start](#quick-start)
+- [Repository Layout](#repository-layout)
+- [Documentation](#documentation)
+- [Ownership and Attribution](#ownership-and-attribution)
 
-<a id="section-project-scope"></a>
+## The Project
 
-## Project scope
+A fashion purchase connects many separate facts: what a customer selected, what stock can be promised, what was paid,
+what was physically handed over and what can later be returned or refunded. SHAAJ models those facts together while
+preserving their distinct lifecycles and responsibilities.
 
-SHAAJ models an online-first D2C retailer offering contemporary and ethnic-fusion apparel for men and women. The
-portfolio release supports product discovery, variant-level inventory, guest and account checkout, COD and sandbox/mock
-online payment, order fulfillment, returns, exchanges, refunds and role-scoped administration. BDT, Bangladesh-only
-delivery, English interface with Bengali Unicode support, and Asia/Dhaka business time apply. The effective SRS and
-business rules define the exact scope and release priorities. Use synthetic data, Pathao sandbox or mock/manual
-courier and sandbox/mock
-payments only. No real customer data, real payments, live courier contracts or commercial operation are authorized.
+The product serves Bangladesh in BDT, uses Asia/Dhaka business time and provides an English interface with Bengali
+Unicode support. The planned visual direction is editorial and product-led, with a shared design foundation for
+storefront and staff tools.
 
-<a id="section-architecture-direction"></a>
+The portfolio environment uses synthetic records, mock or supported sandbox payments, and mock/manual courier
+operations. Commercial transactions and real dispatch sit outside this release scope. The
+[Project Charter](doc/01-product/project-charter.md) explains the project's purpose and boundaries; the
+[Business Requirements](doc/01-product/business-requirements.md) document explains the modeled retailer.
 
-## Architecture direction
+## Product Scope
 
-- TypeScript monorepo: Next.js App Router storefront/admin, NestJS REST API and worker, PostgreSQL with Prisma and
-  explicit SQL where required.
-- Modular monolith, shared generated contracts, durable PostgreSQL jobs/outbox, S3-compatible media storage; no
-  microservices or external broker in the baseline.
-- Cookie-based isolated customer/staff sessions, server-enforced scoped authorization, MFA for privileged access,
-  transaction-scoped inventory and monetary invariants.
-- pnpm workspace and Turborepo for package management and task orchestration, respectively; Docker Compose, GitHub Actions,
-  Vitest/Supertest/Playwright/k6/axe are the selected engineering direction. Turborepo setup is planned, not yet
-  installed.
-  Exact versions, commands, configurations and feasibility remain subject to implementation validation and SPIKE-001.
-  See the architecture and engineering standards for authority.
+The following is the planned product scope. Implementation acceptance follows the [SRS](doc/02-requirements/srs.md)
+and [Business Rules](doc/01-product/business-rules.md).
+
+| Customer storefront | Staff operations |
+| --- | --- |
+| Discover published apparel through categories, collections, search, filters and sorting | Create products, manage variants/media and control publication |
+| Inspect product details, size guides, variant options and availability | Receive inventory, review balances and record accountable stock adjustments |
+| Manage guest/account carts and place orders with transparent delivery charges and totals | Review orders, verify COD and manage guarded cancellation, packing and shipment workflows |
+| Use COD or mock/sandbox online payment with clear failure and unresolved states | Reconcile verified payments, COD collections and courier settlements |
+| Access own orders, receipts and tracking through account or verified guest access | Inspect returns, restore eligible stock, allocate replacements and execute permitted refunds |
+| Read policies and request eligible returns or exchanges | Manage authorized customer, staff, policy and settings tasks with scoped audit history |
+
+Optional saved addresses, low-stock alerts, support notes, promotions, merchandising and reporting follow the Should
+release. Wishlist, CSV export and verified-purchase reviews follow the Could release. Mandatory policy management,
+operational queues and financial facts remain part of the MVP. See the
+[Product Backlog](doc/06-planning/product-backlog.md) for all 20 epics and 101 work items.
+
+## Engineering Focus
+
+- **Inventory that can be promised:** atomic multi-item reservations, last-unit concurrency and rollback; carts do not
+  reserve stock, and physical handover consumes an allocation once.
+- **Financial consistency:** exact BDT minor-unit arithmetic, immutable purchase snapshots, independent collection and
+  settlement records, and refund caps that include committed pending amounts.
+- **Safe external recovery:** independently verified payment outcomes, durable operation references and reconciliation
+  for timeout, duplicate, late and excess-payment cases.
+- **Durable background work:** transactional outbox/inbox and PostgreSQL-backed jobs with replay, interruption and
+  recovery safeguards.
+- **Scoped access:** separate customer/staff sessions, current server-side grants, resource/state guards and
+  applicable staff MFA; privileged role changes preserve independent approval requirements.
+- **Evidence-backed delivery:** meaningful rule, database, API and journey tests, measured quality targets and a clean
+  restore exercise before the relevant release acceptance.
+
+These are design and acceptance commitments. The [Test Plan](doc/07-quality/test-plan.md) defines the verification
+strategy; the [Traceability Matrix](doc/02-requirements/traceability-matrix.md) connects all 171 requirements to their
+business, design, work and verification context.
+
+## Architecture
+
+The selected design is a TypeScript modular monolith. One Next.js application hosts the storefront and staff portal; a
+NestJS API and planned worker coordinate domain operations. PostgreSQL is the transactional source of truth, with
+Prisma and explicit SQL where database-specific integrity requires it.
+
+```mermaid
+flowchart LR
+    Shopper[Customer] --> Web[Next.js storefront and staff portal]
+    Staff[Authorized staff] --> Web
+    Web --> API[NestJS API]
+    API --> DB[(PostgreSQL)]
+    Worker[Planned worker] --> DB
+    API --> Integrations[Planned provider adapters]
+    Worker --> Integrations
+    API --> Media[Planned S3-compatible media]
+```
+
+This diagram describes the target system. Current application scaffolds do not establish implemented worker, provider,
+storage or commerce behavior.
+
+| Layer | Selection |
+| --- | --- |
+| Runtime and workspace | Node.js 24, pnpm, Turborepo |
+| Web | Next.js App Router, React, TypeScript, Tailwind CSS |
+| API and persistence | NestJS, PostgreSQL 18, Prisma and explicit SQL |
+| Current check foundation | ESLint/oxlint, Vitest, Supertest and GitHub Actions configuration |
+| Planned runtime and release services | PostgreSQL-backed worker, S3-compatible storage, Docker Compose and Nginx |
+| Planned verification tools | Playwright, k6, axe-core/manual accessibility checks, security scans and recovery drills |
+
+Explore the [Software Design](doc/04-architecture/software-design.md),
+[Database Design](doc/04-architecture/database-design.md), [API Design](doc/04-architecture/api-design.md) and
+[Architecture Decision Records](doc/04-architecture/adr/README.md) for contracts and trade-offs. Actual versions and
+scripts live in the repository manifests and lockfile.
+
+## Delivery Status
+
+| Stage | Current position | Next evidence |
+| --- | --- | --- |
+| Phases 01–07 — initiation through planning | 21 foundational documents approved at version 1.0 | Resolve slice-specific decisions and complete the design assets and technical proofs needed by implementation |
+| Phase 08 — implementation | Next.js/NestJS scaffolds, workspace, PostgreSQL Compose service, Prisma foundation, starter/configuration tests and CI workflow are present | Implement and verify dependency-ready business slices |
+| Phase 09 — testing | Test Plan approved; Test Specifications and Test Report blueprints prepared | Concrete cases, executable suites and build-specific observed results |
+| Phase 10 — deployment | Deployment, operations and release-checklist blueprints prepared | Verified target configuration, deployment, smoke and recovery evidence |
+| Phase 11 — documentation | Foundations complete; developer and staff-guide blueprints prepared | Verified setup instructions and implemented task walkthroughs |
+| Phase 12 — portfolio presentation | Case study and retrospective blueprints prepared | Delivered behavior, attributable work, actual results and lessons |
+
+A public demo, product screenshots and walkthrough are pending implementation. They will be added with the release
+they demonstrate. Current status is based on source/configuration inspection on 12 December 2026; documentation
+preparation does not establish application test results or release acceptance.
+
+## Quick Start
+
+### Prerequisites
+
+Use the Node.js version in [.node-version](.node-version), the pnpm version in [package.json](package.json), and
+Docker with Compose for local PostgreSQL.
+
+### Install and prepare
+
+Run from the repository root. Create the API environment file from the example if you have not configured it yet; keep
+any existing local configuration.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+```
+
+```sh
+# First-time setup: create local configuration if the file is absent.
+test -f apps/api/.env || cp apps/api/.env.example apps/api/.env
+```
+
+```sh
+docker compose up -d db
+pnpm --filter api prisma:generate
+```
+
+The example configuration connects to local PostgreSQL on port 5433. Its credentials are development values; review
+configuration before targeting another environment. The domain schema is still to be implemented, so these commands
+prepare the current foundation rather than a seeded commerce application.
+
+### Run the applications
+
+Use separate terminals:
+
+```sh
+pnpm --filter web dev
+```
+
+```sh
+pnpm --filter api start:dev
+```
+
+| Application | Default address | Current behavior |
+| --- | --- | --- |
+| Web | `http://localhost:3000` | Initial Next.js scaffold |
+| API | `http://localhost:4000` | NestJS root greeting; `PORT` can override the port |
+
+### Run repository checks
+
+```sh
+pnpm lint
+pnpm test
+pnpm build
+```
+
+These are declared workspace commands. API test/build tasks generate Prisma Client through Turborepo. Root test
+success does not imply browser or commerce acceptance: the web package currently has no test script, and complete
+domain suites remain to be implemented. A clean-machine run must be recorded separately. The
+[Developer Guide blueprint](doc/09-guides/developer-guide.md) reserves the future verified onboarding and workflow
+guide.
+
+## Repository Layout
+
+```text
+shaaj/
+├── apps/
+│   ├── web/                         # Next.js application scaffold
+│   └── api/                         # NestJS application, Prisma and API tests
+├── doc/
+│   ├── README.md                    # Document register and preparation status
+│   ├── 01-product/                  # Charter, business needs and policies
+│   ├── 02-requirements/             # SRS and traceability
+│   ├── 03-system-analysis/          # Use cases, lifecycles and authorization
+│   ├── 04-architecture/             # Software, data, API, security and standards
+│   │   └── adr/                    # Architecture decision records
+│   ├── 05-design/                   # UI/UX and design system
+│   ├── 06-planning/                 # Delivery, backlog, risks and decisions
+│   ├── 07-quality/                  # Approved Test Plan; future quality blueprints
+│   ├── 08-operations/               # Deployment, operations and release blueprints
+│   ├── 09-guides/                   # Developer and staff-guide blueprints
+│   └── 10-portfolio/                # Case study and retrospective blueprints
+├── .github/workflows/               # Repository verification workflow
+├── docker-compose.yml              # Local PostgreSQL service
+├── pnpm-workspace.yaml
+├── pnpm-lock.yaml
+├── package.json
+└── turbo.json
+```
+
+## Documentation
 
 <a id="section-approved-documentation-baseline"></a>
 
-## Approved documentation baseline
+The [documentation register](doc/README.md) is the preparation index: **21 approved foundational documents** and
+**nine future-document blueprints**. Blueprints define the intended structure; their completed content, evidence and
+approval remain pending. Each completed document starts at version 1.0.
 
-The Project Owner approved the 21 documents below and authorized the I01-001 documentation closeout after the readiness
-audit. The approval covers the specifications. Individual sign-off dates and actual hours were not recorded. Open
-implementation decisions remain in the Risk and Decision Register.
+| To understand… | Start here |
+| --- | --- |
+| Purpose and business context | [Project Charter](doc/01-product/project-charter.md) · [Business Requirements](doc/01-product/business-requirements.md) |
+| Product behavior and policy | [SRS](doc/02-requirements/srs.md) · [Business Rules](doc/01-product/business-rules.md) |
+| User journeys and access | [Use Cases](doc/03-system-analysis/use-cases.md) · [Authorization](doc/03-system-analysis/authorization.md) · [Workflows](doc/03-system-analysis/workflows.md) |
+| System decisions | [Software Design](doc/04-architecture/software-design.md) · [Security Design](doc/04-architecture/security-design.md) · [ADRs](doc/04-architecture/adr/README.md) |
+| Interface behavior and visual language | [UI/UX Specification](doc/05-design/ui-ux-specification.md) · [Design System](doc/05-design/design-system.md) |
+| Delivery and acceptance | [Development Plan](doc/06-planning/development-plan.md) · [Product Backlog](doc/06-planning/product-backlog.md) · [Test Plan](doc/07-quality/test-plan.md) |
 
-| # | Document | Identifier | Version | Status |
-| --: | ------------------------------------------------------------------------------------- | ------------- | ------- | -------- |
-| 1 | [Project Charter](docs/01-product/project-charter.md) | SHAAJ-PC-001 | 1.0 | Approved |
-| 2 | [Business Requirements Document](docs/01-product/business-requirements.md) | SHAAJ-BRD-001 | 1.0 | Approved |
-| 3 | [Business Rules & Policies](docs/01-product/business-rules.md) | SHAAJ-BRP-001 | 1.0 | Approved |
-| 4 | [Software Requirements Specification](docs/02-requirements/srs.md) | SHAAJ-SRS-001 | 1.1 | Approved |
-| 5 | [System Analysis Specification](docs/03-system-analysis/system-analysis.md) | SHAAJ-SAD-001 | 1.0 | Approved |
-| 6 | [Use Case Specifications](docs/03-system-analysis/use-cases.md) | SHAAJ-UCS-001 | 1.0 | Approved |
-| 7 | [System Workflows & State Machines](docs/03-system-analysis/workflows.md) | SHAAJ-WFS-001 | 1.0 | Approved |
-| 8 | [Authorization & Permission Matrix](docs/03-system-analysis/authorization.md) | SHAAJ-AUT-001 | 1.0 | Approved |
-| 9 | [Software Design Document](docs/04-architecture/software-design.md) | SHAAJ-SDD-001 | 1.0 | Approved |
-| 10 | [Database Design Specification](docs/04-architecture/database-design.md) | SHAAJ-DBD-001 | 1.0 | Approved |
-| 11 | [API Design Specification](docs/04-architecture/api-design.md) | SHAAJ-API-001 | 1.0 | Approved |
-| 12 | [Security Design Specification](docs/04-architecture/security-design.md) | SHAAJ-SEC-001 | 1.0 | Approved |
-| 13 | [Architecture Decision Records](docs/04-architecture/adr/README.md) | SHAAJ-ADR-001 | 1.0 | Approved |
-| 14 | [Engineering Standards](docs/04-architecture/engineering-standards.md) | SHAAJ-ENG-001 | 1.0 | Approved |
-| 15 | [UI/UX Specification](docs/05-design/ui-ux-specification.md) | SHAAJ-UXD-001 | 1.0 | Approved |
-| 16 | [Design System](docs/05-design/design-system.md) | SHAAJ-DS-001 | 1.0 | Approved |
-| 17 | [Development Plan](docs/06-planning/development-plan.md) | SHAAJ-PMP-001 | 1.0 | Approved |
-| 18 | [Product Backlog](docs/06-planning/product-backlog.md) | SHAAJ-PBL-001 | 1.0 | Approved |
-| 19 | [Risk and Decision Register](docs/06-planning/risk-and-decisions.md) | SHAAJ-RDR-001 | 1.0 | Approved |
-| 20 | [Requirements Traceability Matrix (RTM)](docs/02-requirements/traceability-matrix.md) | SHAAJ-RTM-001 | 1.0 | Approved |
-| 21 | [Test Plan](docs/07-quality/test-plan.md) | SHAAJ-TST-001 | 1.0 | Approved |
+Open permissions, provider contracts, financial residuals and measurement choices retain their status in the
+[Risk and Decision Register](doc/06-planning/risk-and-decisions.md). A document link or approved plan does not close
+an implementation gate.
 
-### Reading and maintenance
+## Ownership and Attribution
 
-| To answer a question about | Start with |
-| -------------------------------------------------- | ------------------------------------------------------------------------ |
-| Why the retailer needs a feature | Project Charter and Business Requirements |
-| Which behavior is required for release | SRS v1.1, including CR-001–008, and Business Rules & Policies |
-| Who may act and which states can change | Authorization & Permission Matrix and System Workflows |
-| How a change affects the API, storage or interface | Architecture specifications, ADRs, UI/UX Specification and Design System |
-| When to build or verify a feature | Development Plan, Product Backlog, RTM and Test Plan |
+Created and maintained by [mdnuruzzamannirob](https://github.com/mdnuruzzamannirob) as a solo engineering portfolio
+project. Initial specifications were prepared with AI assistance under the project owner's direction. Portfolio
+materials will distinguish the owner's implementation, AI-assisted work and third-party assets, with evidence and
+credit for the delivered release.
 
-The Project Owner reviews changes that affect approved scope or permissions. Track execution in GitHub Issues and
-Projects once initialized. Source line references point to the private historical transcript. Keep that transcript and
-the drafting blueprints outside the public repository.
-
-<a id="section-repository-layout"></a>
-
-## Repository layout
-
-The pnpm monorepo contains the Next.js web and NestJS API scaffolds. The root workspace discovers packages under
-`apps/*` and `packages/*`. See [ADR-023](docs/04-architecture/adr/README.md#adr-023) for the workspace and Turborepo
-decisions. The root `pnpm-lock.yaml` is the shared lockfile for the workspace.
-
-```text
-SHAAJ/
-├── README.md
-├── docs/
-│   ├── 01-product/
-│   ├── 02-requirements/
-│   ├── 03-system-analysis/
-│   ├── 04-architecture/adr/
-│   ├── 05-design/
-│   ├── 06-planning/
-│   └── 07-quality/
-├── apps/web/                # Next.js scaffold for storefront and admin
-├── apps/api/                # NestJS API scaffold; worker planned
-├── packages/contracts/      # planned
-├── packages/config/         # planned
-├── infra/docker/            # planned
-├── infra/nginx/             # planned
-├── infra/scripts/           # planned
-├── tests/e2e/               # planned
-├── tests/performance/       # planned
-├── .github/workflows/       # planned
-├── .gitignore
-├── .env.example             # planned
-├── docker-compose.yml       # planned
-├── pnpm-workspace.yaml
-├── package.json
-├── pnpm-lock.yaml
-└── turbo.json               # planned
-```
-
-Add test specifications/reports, deployment/operations documentation, guides and portfolio outputs as actual evidence
-becomes available. No license, public visibility or remote URL is assumed.
-
-<a id="section-development-kickoff"></a>
-
-## Development kickoff
-
-I01-001 (6h original estimate): consolidate the approved SRS amendments, index and approval record, verify the package.
-The documentation-only deliverable is complete in this exported snapshot; owner acceptance of closeout and transfer to
-the real local workspace are not yet evidenced. Record actual effort separately; do not credit the estimate
-automatically. I01-002 (4h estimate): initialize Git and pnpm workspace only after the workstation check. I01-003–010
-cover app shells, compatibility spike, PostgreSQL/Prisma/Compose, environment validation, CI, concurrency and atomic
-rollback spikes, and clean reproduction/review. See [Development Plan](docs/06-planning/development-plan.md) and
-[Engineering Standards](docs/04-architecture/engineering-standards.md).
-
-### Local environment verification — next gate
-
-Run the checks below on the actual developer workstation, not a hosted assistant container. No installation or
-initialization commands are needed for this check. Missing commands are findings, not failures requiring immediate ad
-hoc installation. Do not publish credentials, environment variables, private paths or machine identifiers.
-
-| Check | Evidence to collect |
-| ------------------- | ----------------------------------------------------------------------------------------------------- |
-| Platform | OS/version, CPU architecture, shell, native vs WSL/VM if applicable |
-| Resources | Logical CPU cores, RAM, free SSD space on intended workspace drive; Docker/virtualization support |
-| Tools | `git --version`, `node --version`, `pnpm --version`, `docker --version`, `docker compose version` |
-| Docker readiness | `docker info --format '{{.ServerVersion}}'` (daemon accessible; missing/unavailable reported as such) |
-| Workspace | Intended local project location, repo visibility preference; no existing project overwritten |
-| Capacity and budget | Sustainable hours/week and spending limit; confirm before commitments |
-
-Source hardware guidance (not universal hard limits): modern 4-core CPU, 8 GB RAM, 40 GB free SSD minimum recommended;
-6–8+ cores, 16–32 GB RAM, 100 GB+ free SSD preferred. Exact dependency versions and compatible platform setup will be
-confirmed through SPIKE-001. Original planning assumptions remain 25h/week, 1,275h base + 255h reserve (1,530h total),
-approximately 62 weeks; not a deadline. No paid infrastructure is required for initial private exploration. Do not run
-live payment or courier tests.
-
-<a id="section-verification-and-open-gates"></a>
-
-## Verification and open gates
-
-Documentation coverage: 171 requirements, 124 original API operations, 32 use cases, 26 ADRs, 56 logical views, 101
-backlog items. Executed application verification: 0/171 evidenced. All 19 candidate permissions remain denied pending
-explicit decisions; 24 residual decision gates and eight technical spikes remain tracked in the
-[Risk and Decision Register](docs/06-planning/risk-and-decisions.md). The approved 21-document package removes the
-documentation-index and approval-metadata gaps only. Actual workstation verification is still required before I01-002.
-Feature-specific contracts, permission decisions, provider validation, high-fidelity design, security, performance,
-accessibility and recovery gates must be satisfied at the applicable task or release. No production readiness or
-commercial approval is claimed.
+The repository and issue tracker provide project history and contact. A repository-wide license has yet to be
+recorded.

@@ -1,117 +1,95 @@
 # SHAAJ — Software Design Document
 
-**SHAAJ-SDD-001 | Version 1.0 | Document 09 of 21**
-**Status:** Approved · [approval register](../../README.md#section-approved-documentation-baseline).
-**Date:** 10 December 2026
-**Repository:** `docs/04-architecture/software-design.md`
-
-The storefront, administration interface, API and worker share a modular-monolith architecture. This document assigns
-responsibilities to those parts and describes how they coordinate transactions, background work and external
-integrations.
-
-## Contents
-
-- [SHAAJ — Software Design Document](#shaaj--software-design-document)
-  - [Contents](#contents)
-  - [00. Document Control](#00-document-control)
-    - [Baseline documents inspected](#baseline-documents-inspected)
-  - [01. Architecture Context \& Design Drivers](#01-architecture-context--design-drivers)
-    - [Amendment-to-design crosswalk](#amendment-to-design-crosswalk)
-  - [02. Architecture Selection \& Technology Stack](#02-architecture-selection--technology-stack)
-  - [03. High-Level Design](#03-high-level-design)
-    - [System context](#system-context)
-    - [Runtime and deployment boundaries](#runtime-and-deployment-boundaries)
-  - [04. Frontend Architecture](#04-frontend-architecture)
-    - [Frontend data flow](#frontend-data-flow)
-  - [05. Backend Architecture](#05-backend-architecture)
-    - [Backend layers](#backend-layers)
-  - [06. Module Collaboration \& Critical Services](#06-module-collaboration--critical-services)
-    - [Critical logical collaborations](#critical-logical-collaborations)
-    - [Conceptual service contracts — original §5.14](#conceptual-service-contracts--original-514)
-    - [Atomic checkout application sequence](#atomic-checkout-application-sequence)
-    - [Checkout and external initiation](#checkout-and-external-initiation)
-  - [07. Persistence \& Transaction Architecture](#07-persistence--transaction-architecture)
-  - [08. API \& Authorization Architecture](#08-api--authorization-architecture)
-  - [09. External Integration Design](#09-external-integration-design)
-    - [Integration trust and recovery](#integration-trust-and-recovery)
-  - [10. Reliability \& Asynchronous Processing](#10-reliability--asynchronous-processing)
-    - [Outbox and leased worker](#outbox-and-leased-worker)
-  - [11. Media, Search \& Caching](#11-media-search--caching)
-  - [12. Infrastructure \& Deployment](#12-infrastructure--deployment)
-    - [Delivery and recovery flow](#delivery-and-recovery-flow)
-  - [13. Quality Attributes \& Operational Design](#13-quality-attributes--operational-design)
-  - [14. Repository \& Engineering Structure](#14-repository--engineering-structure)
-    - [Original frontend route sketch](#original-frontend-route-sketch)
-    - [Original backend module sketch](#original-backend-module-sketch)
-    - [Original complex order module sketch](#original-complex-order-module-sketch)
-  - [15. Architecture Decisions \& Design Validation](#15-architecture-decisions--design-validation)
-  - [16. Outstanding Decisions \& Change Governance](#16-outstanding-decisions--change-governance)
-    - [Source risk and open-issue references](#source-risk-and-open-issue-references)
-    - [Ownership boundaries and maintenance](#ownership-boundaries-and-maintenance)
-  - [17. Approval](#17-approval)
-  - [Appendix A — Original Phase 05 source index](#appendix-a--original-phase-05-source-index)
-  - [Appendix B — Documentation validation and source limitations](#appendix-b--documentation-validation-and-source-limitations)
-
-<a id="section-00-document-control"></a>
-
-## 00. Document Control
-
-| Item | Value |
+| Document information | Value |
 | --- | --- |
-| Owner | Project Owner / solo developer |
-| Project | SHAAJ — Bangladesh-focused single-brand fashion commerce portfolio |
-| Historical baseline | Phase 05, SHAAJ-SDD-001 v1.0, §§5.1–5.58 |
-| Current requirements | SHAAJ-SRS-001 v1.1 |
-| Revision | First standalone SDD, following owner-approved blueprint |
-| Approval | Approved by project owner in conversation; see [approval register](../../README.md#section-approved-documentation-baseline) |
+| Document ID | SHAAJ-SDD-001 |
+| Version | 1.0 |
+| Status | Approved |
+| Owner and author | Project Owner / Solo Developer |
+| Phase | 05 — System Design |
+| Prepared | 12 December 2026 |
 
-The approved business and software requirements are authoritative for scope and observable behavior. BRP defines
-operative policies and invariants; WFS defines logical transitions; AUT defines grants, including explicit denial of
-unresolved candidates. Phase 05 supplies selected technical direction, with subsequent Phase 06/07 refinements for UI
-and release planning. Where design cannot yet satisfy a binding constraint, retain the constraint and record a gap
-rather than changing it. Candidate architecture elaborations in this SDD do not constitute permission grants or final
-implementation decisions. The source conversation is historical evidence. No fresh technology/provider research, package
-compatibility test, deployment, or runtime verification is claimed.
+## Document Control
 
-### Baseline documents inspected
+### Revision history
 
-| Document | Current approved authority | Location relative to SDD |
-| --- | --- | --- |
-| SHAAJ-PC-001 v1.0 | Project scope, objectives, governance | `../01-product/project-charter.md` |
-| SHAAJ-BRD-001 v1.0 | Business needs and operating model | `../01-product/business-requirements.md` |
-| SHAAJ-BRP-001 v1.0 | Rules, policies, invariants | `../01-product/business-rules.md` |
-| SHAAJ-SRS-001 v1.1 | Effective 171 requirements; 8 amendments | `../02-requirements/srs.md` |
-| SHAAJ-SAD-001 v1.0 | Actors, conceptual domains, exceptions | `../03-system-analysis/system-analysis.md` |
-| SHAAJ-UCS-001 v1.0 | 32 use case specifications | `../03-system-analysis/use-cases.md` |
-| SHAAJ-WFS-001 v1.0 | Workflows and independent logical states | `../03-system-analysis/workflows.md` |
-| SHAAJ-AUT-001 v1.0 | Authorization; unresolved candidate grants remain denied | `../03-system-analysis/authorization.md` |
+| Version | Date | Description | Status |
+| --- | --- | --- | --- |
+| 1.0 | 12 December 2026 | Initial issue | Approved |
 
-Specialist documents 10–14 are planned companions: Database Design, API Design, Security Design, ADRs and Engineering
-Standards. Their paths are prospective until created. The full requirements-to-test matrix belongs to Document 20;
-operations guides and executable tests become evidence later. The approved SDD blueprint is review evidence, not a
-second normative architecture document.
+### Review and approval
 
-<a id="section-01-architecture-context-design-drivers"></a>
+| Version | Approver | Decision | Approval date |
+| --- | --- | --- | --- |
+| 1.0 | Project Owner | Approved | 12 December 2026 |
 
-## 01. Architecture Context & Design Drivers
+Approval establishes this specification. Open implementation decisions, candidate permissions and verification
+obligations retain their stated status. Architecture selections describe intended behavior; they do not certify
+implemented or deployed capabilities.
+
+## Architecture Summary
+
+SHAAJ uses one Next.js application for storefront and administration and a modular NestJS backend running API and
+worker processes. One PostgreSQL database provides the local atomic boundary for order, stock and financial changes.
+External work uses adapters, durable intent and reconciliation. Initial deployment uses Docker Compose, private
+application networking and public Nginx ingress. The portfolio uses synthetic data and mock/sandbox transactions.
+
+The SRS and Business Rules govern behavior, Workflows governs transitions and Authorization governs grants. This
+document owns component responsibilities and collaboration; specialist documents own schema, wire contracts, security
+controls and engineering practices. Package declarations in the repository describe the scaffold; the complete
+architecture remains a design target.
+
+## Table of Contents
+
+- [1. Design Drivers](#1-design-drivers)
+  - [1.1 Objectives and quality scenarios](#11-objectives-and-quality-scenarios)
+  - [1.2 Constraints and assumptions](#12-constraints-and-assumptions)
+- [2. Architecture Overview](#2-architecture-overview)
+  - [2.1 Context and external interfaces](#21-context-and-external-interfaces)
+  - [2.2 Containers and trust boundaries](#22-containers-and-trust-boundaries)
+  - [2.3 Architecture style and technology selections](#23-architecture-style-and-technology-selections)
+- [3. Application Structure](#3-application-structure)
+  - [3.1 Frontend composition](#31-frontend-composition)
+  - [3.2 Backend modules and interfaces](#32-backend-modules-and-interfaces)
+  - [3.3 Dependency rules and repository organization](#33-dependency-rules-and-repository-organization)
+  - [3.4 Worker and durable processing](#34-worker-and-durable-processing)
+- [4. Runtime Interactions](#4-runtime-interactions)
+  - [4.1 Checkout, payment and module collaboration](#41-checkout-payment-and-module-collaboration)
+  - [4.2 Fulfillment and after-sales coordination](#42-fulfillment-and-after-sales-coordination)
+  - [4.3 Transactions and committed events](#43-transactions-and-committed-events)
+- [5. Cross-Cutting Design](#5-cross-cutting-design)
+  - [5.1 Persistence and concurrency](#51-persistence-and-concurrency)
+  - [5.2 Integrations, media, search and cache](#52-integrations-media-search-and-cache)
+  - [5.3 Security and observability](#53-security-and-observability)
+- [6. Deployment View](#6-deployment-view)
+  - [6.1 Runtime topology and environments](#61-runtime-topology-and-environments)
+  - [6.2 Dependencies and recovery constraints](#62-dependencies-and-recovery-constraints)
+- [7. Design Assessment](#7-design-assessment)
+  - [7.1 Quality-scenario responses](#71-quality-scenario-responses)
+  - [7.2 Decisions and validation obligations](#72-decisions-and-validation-obligations)
+  - [7.3 Risks and open design decisions](#73-risks-and-open-design-decisions)
+- [References](#references)
+- [Architecture Glossary](#architecture-glossary)
+
+## 1. Design Drivers
+
+### 1.1 Objectives and quality scenarios
 
 SHAAJ supports guest and account purchasing, SKU-level inventory, payments, delivery, after-sales and authorized
 administrative operations for a simulated Bangladesh fashion retailer. The initial release is one warehouse, BDT,
 mock/sandbox external effects and synthetic data. Manufacturing, marketplace sellers, physical POS, native mobile and
-live commercial processing are outside initial scope. The 86 mandatory FRs plus applicable NFR/DR/EIR and release gates
-define v1.0; 11 Should and 3 Could requirements remain later enhancements. The thin internal COD slice does not satisfy
-the full MVP.
+live commercial processing are outside initial scope. The 86 mandatory FRs plus applicable NFR/DR/EIR and release
+gates define v1.0; 11 Should and 3 Could requirements remain later enhancements. The thin internal COD slice does not
+satisfy the full MVP.
 
-The following 14 design drivers are the original source register.
+The following 14 drivers guide architecture trade-offs and verification.
 
-_Source: `SHAAJ.md`, physical lines 6015–6030._
-
-| Driver ID | Design driver | Source |
+| Driver ID | Design driver | References |
 | --------- | ------------------------------------------------ | ------------------- |
 | DD-001 | Atomic order placement and stock reservation | FR-028, INV-030 |
 | DD-002 | Prevention of inventory overselling | FR-077, INV-001–008 |
 | DD-003 | Idempotent order, payment and refund operations | NFR-018 |
-| DD-004 | Independent business lifecycles | SAD-001, SAD-002 |
+| DD-004 | Independent business lifecycles | Workflows independent lifecycle models |
 | DD-005 | Financial accuracy and historical records | DR-005, DR-010 |
 | DD-006 | Resource-scoped access control and staff MFA | FR-085, NFR-016 |
 | DD-007 | External service failure recovery | NFR-019, NFR-020 |
@@ -123,35 +101,77 @@ _Source: `SHAAJ.md`, physical lines 6015–6030._
 | DD-013 | Automated testing and deployment | NFR-035–039 |
 | DD-014 | Recoverable business data | NFR-042–045 |
 
-### Amendment-to-design crosswalk
+### 1.2 Constraints and assumptions
 
-| CR | Source target IDs (unchanged) | SDD design obligation | Deferred detail / proof |
-| --- | --- | --- | --- |
-| CR-001 | FR-033–037, FR-044 | Persist attempts and verified financial facts; distinct initiation deadline and unresolved hold; schedule reconciliation/escalation; do not blindly retry; recover eligible order only with safe stock or create refund obligation | Payment adapter, inbox dedupe, recovery commands: 10/11; SPIKE-004/005 |
-| CR-002 | FR-043, FR-078 | Schedule unconfirmed COD expiry; lock order/current allocation for confirmation vs expiry; confirmed allocation unaffected | DB constraints and worker race tests |
-| CR-003 | FR-045, FR-046 | Coordinate authorized packed exception, resolved courier booking and no physical handover; cancellation vs dispatch serialized; release once | AUT grant enforcement, WFS guards, 10/11 |
-| CR-004 | FR-057, FR-060–063 | Claim eligible return quantity; record inspection; only then allocate valid same-product equal-value replacement; separate shipments and refund obligation if unavailable | After-sales transactional contracts, candidate grants, DB design |
-| CR-005 | FR-026, FR-027, FR-039, DR-010 | BIGINT integer minor units, half-up rounding, deterministic proportional allocation with stable remainder tie-break; immutable purchase net values; committed pending refund cap protected by transaction locks | Unit allocation residual policy, cost precision and JSON schema: 10/11; tests |
-| CR-006 | FR-021, FR-022 | Idempotent guest cart merge, current eligibility/price/stock, cap quantity and notify; retain original carts on failure; no allocation | Transaction contract and guest principal binding: 10/11/12 |
-| CR-007 | FR-084, FR-085 | Session audience, current permissions, resource scope, MFA and business guards; no self-escalation, distinct approver; deny candidate grants | AUT normative; 12 security design; SPIKE-006 |
-| CR-008 | FR-095–097, DR-015 | Event-based recognition of delivery, collections, settlement and later returns; immutable original facts, business timezone, cost restoration only for sellable returns; reporting read-only | Exact report queries/event projections and 10/11; enhancement release |
+The initial release supports Bangladesh, BDT, one warehouse and one primary outbound shipment per order. The complete
+MVP includes 86 mandatory functional requirements and applicable non-functional, data and interface obligations. The
+initial COD implementation slice does not establish MVP completion. Eleven Should and three Could functional
+requirements remain later enhancements.
 
-BRP and WFS own exact operational timings and state guards; SDD owns how components cooperate to enforce them. Original
-CR identifiers and direct target sets are unchanged. In particular a payment initiation cutoff is not a release
-authorization; cancellation is terminal, closure is only fulfillment closure, and refund failures retain obligations.
+Node.js 24 and PostgreSQL 18 are selected target majors. Dependency compatibility, provider capabilities, deployment
+capacity and recovery targets require specific evidence. No live payment or courier dispatch is permitted in the demo.
+The single developer and limited infrastructure budget favor local transactions and small operational scope.
 
-<a id="section-02-architecture-selection-technology-stack"></a>
+## 2. Architecture Overview
 
-## 02. Architecture Selection & Technology Stack
+### 2.1 Context and external interfaces
 
-ADR-001 selects a modular monolith with one Next.js web application and one NestJS backend codebase, running an API and
-a worker process. PostgreSQL provides the common atomic transaction boundary. This fits a solo developer because
+The diagrams below reconstruct the planned architecture from its written specifications.
+
+```mermaid
+flowchart LR
+  Shopper[Guest or registered customer] --> SHAAJ[SHAAJ storefront and administration]
+  Staff[Authorized staff] --> SHAAJ
+  SHAAJ <-->|Sandbox or mock facts| Pay[Payment provider]
+  SHAAJ <-->|Sandbox or mock/manual shipment facts| Courier[Courier interface]
+  SHAAJ --> Notify[Notification interface]
+  SHAAJ --> Media[Object storage]
+```
+
+### 2.2 Containers and trust boundaries
+
+Only the reverse proxy is publicly exposed for HTTP/HTTPS. Browser requests reach the web app or same-origin API
+prefix through Nginx. Next.js server rendering may call the API on the private network; it must propagate authorized
+request context without exposing secrets. The API and worker share business modules and PostgreSQL; neither is a
+separate microservice. Database and worker have no public listener. S3-compatible media storage and encrypted backups
+may be off-host. The design assumes a single host initially; no redundancy or availability proof exists.
+
+| Container | Responsibility |
+| -------------- | ---------------------------------------------------------------------------- |
+| Web | Customer storefront and admin presentation |
+| API | Authentication, authorization, validation, business logic and REST endpoints |
+| Worker | Expiry, reconciliation, notifications and recoverable external operations |
+| PostgreSQL | Authoritative transactional data and durable job storage |
+| Object storage | Product images and private evidence files |
+| Reverse proxy | TLS termination and request routing |
+
+```mermaid
+flowchart LR
+  Browser[Browser] -->|HTTPS| Proxy
+  subgraph Host[Initial single host]
+    Proxy[Nginx public ingress] --> Web[Next.js web]
+    Proxy -->|/api/v1| API[NestJS API]
+    Web -->|Internal API| API
+    API --> DB[(PostgreSQL)]
+    Worker[NestJS worker] --> DB
+  end
+  API --> Adapters[Provider adapters]
+  Worker --> Adapters
+  Adapters --> Pay[Mock or sandbox payment]
+  Adapters --> Ship[Pathao sandbox or mock/manual courier]
+  Adapters --> Mail[Notification provider]
+  Adapters --> S3[(Object storage)]
+  DB --> Backup[(Encrypted off-host backup)]
+```
+
+### 2.3 Architecture style and technology selections
+
+ADR-001 selects a modular monolith with one Next.js web application and one NestJS backend codebase, running an API
+and a worker process. PostgreSQL provides the common atomic transaction boundary. This fits a solo developer because
 commerce consistency needs local transactions and explicit domain boundaries, not distributed transactions.
 Microservices would introduce distributed failure/recovery, service discovery and separate deployment overhead.
-Traditional unstructured monolith is simpler initially but risks weak boundaries. Revisit only with measured scaling or
-independent deployment needs, via ADR.
-
-_Source: `SHAAJ.md`, physical lines 6036–6046._
+Traditional unstructured monolith is simpler initially but risks weak boundaries. Revisit only with measured scaling
+or independent deployment needs, via ADR.
 
 | Criteria | Traditional Monolith | Modular Monolith | Microservices |
 | -------------------------- | -------------------- | ---------------------- | ------------------------- |
@@ -164,8 +184,6 @@ _Source: `SHAAJ.md`, physical lines 6036–6046._
 | Solo developer suitability | High | High | Low for current scope |
 | Long-term maintainability | Design-dependent | Strong with discipline | Design-dependent |
 | SHAAJ suitability | Acceptable | Best fit | Not justified initially |
-
-_Source: `SHAAJ.md`, physical lines 6114–6150._
 
 | Layer | Selected technology |
 | ------------------------ | ------------------------------------------ |
@@ -205,8 +223,6 @@ _Source: `SHAAJ.md`, physical lines 6114–6150._
 | Reverse proxy | Nginx |
 | CI/CD | GitHub Actions |
 
-_Source: `SHAAJ.md`, physical lines 6160–6169._
-
 | Technology | Selection rationale |
 | --------------------- | ------------------------------------------------------------------------- |
 | TypeScript | Same language and type safety across frontend and backend |
@@ -218,8 +234,6 @@ _Source: `SHAAJ.md`, physical lines 6160–6169._
 | PostgreSQL jobs | Avoid dedicated message broker overhead in the initial release |
 | S3-compatible storage | Separate product media and private evidence from the application filesystem |
 
-_Source: `SHAAJ.md`, physical lines 6179–6186._
-
 | Selected | Alternatives | Decision rationale |
 | --------------- | --------------------------- | -------------------------------------------------------- |
 | Next.js | Vite + React SPA | Public catalog SEO and rendering support |
@@ -229,14 +243,10 @@ _Source: `SHAAJ.md`, physical lines 6179–6186._
 | Server sessions | JWT access/refresh tokens | Immediate revocation and browser-focused security |
 | PostgreSQL jobs | Redis + BullMQ, RabbitMQ | Lower initial operational complexity |
 
-The choices in the source technology table are selected baselines, not an independently verified latest-version
-recommendation. Node.js 24 LTS and PostgreSQL 18 are target major versions. SPIKE-001 must establish a compatible set of
-Next.js, NestJS, Prisma, pnpm and supporting libraries, record exact versions and lockfile, and run the initial
-build/tests. No silent substitutions. Sharp is the source image-processing choice; Mailpit is local email testing, not a
-commercial notification service. Provider alternatives are candidates, not contracts. Prisma handles typed access and
-migrations; custom SQL is explicitly permitted where PostgreSQL constraints/locking require it.
-
-_Source: `SHAAJ.md`, physical lines 6194–6203._
+The stack is a selected design, not a latest-version recommendation or compatibility result. Exact package versions
+and the lockfile belong to the repository. SPIKE-001 verifies the web/API/Prisma combination. Sharp is selected for
+image processing; Mailpit captures local email. Provider alternatives remain candidates until capability validation.
+Prisma supports typed access with explicit SQL where PostgreSQL integrity and locking require it.
 
 | Technology | Reason |
 | ------------- | ---------------------------------------------------------------- |
@@ -249,76 +259,19 @@ _Source: `SHAAJ.md`, physical lines 6194–6203._
 | Terraform | Optional for the initial single-environment deployment |
 | WebSockets | Order status refresh and transactional notifications suffice for MVP |
 
-<a id="section-03-high-level-design"></a>
+## 3. Application Structure
 
-## 03. High-Level Design
-
-Only the reverse proxy is publicly exposed for HTTP/HTTPS. Browser requests reach the web app or same-origin API prefix
-through Nginx. Next.js server rendering may call the API on the private network; it must propagate authorized request
-context without exposing secrets. The API and worker share business modules and PostgreSQL; neither is a separate
-microservice. Database and worker have no public listener. S3-compatible media storage and encrypted backups may be
-off-host. The source assumes a single host initially; no redundancy or availability proof exists.
-
-_Source: `SHAAJ.md`, physical lines 6215–6222._
-
-| Container | Responsibility |
-| -------------- | ---------------------------------------------------------------------------- |
-| Web | Customer storefront and admin presentation |
-| API | Authentication, authorization, validation, business logic and REST endpoints |
-| Worker | Expiry, reconciliation, notifications and recoverable external operations |
-| PostgreSQL | Authoritative transactional data and durable job storage |
-| Object storage | Product images and private evidence files |
-| Reverse proxy | TLS termination and request routing |
-
-### System context
-
-The diagrams below reconstruct the planned architecture from its written specifications.
-
-```mermaid
-flowchart LR
-  Shopper[Guest or registered customer] --> SHAAJ[SHAAJ storefront and administration]
-  Staff[Authorized staff] --> SHAAJ
-  SHAAJ <-->|Sandbox or mock facts| Pay[Payment provider]
-  SHAAJ <-->|Sandbox or mock/manual shipment facts| Courier[Courier interface]
-  SHAAJ --> Notify[Notification interface]
-  SHAAJ --> Media[Object storage]
-```
-
-### Runtime and deployment boundaries
-
-```mermaid
-flowchart LR
-  Browser[Browser] -->|HTTPS| Proxy
-  subgraph Host[Initial single host]
-    Proxy[Nginx public ingress] --> Web[Next.js web]
-    Proxy -->|/api/v1| API[NestJS API]
-    Web -->|Internal API| API
-    API --> DB[(PostgreSQL)]
-    Worker[NestJS worker] --> DB
-  end
-  API --> Adapters[Provider adapters]
-  Worker --> Adapters
-  Adapters --> Pay[Mock or sandbox payment]
-  Adapters --> Ship[Pathao sandbox or mock/manual courier]
-  Adapters --> Mail[Notification provider]
-  Adapters --> S3[(Object storage)]
-  DB --> Backup[(Encrypted off-host backup)]
-```
-
-<a id="section-04-frontend-architecture"></a>
-
-## 04. Frontend Architecture
+### 3.1 Frontend composition
 
 One Next.js App Router application has storefront and admin layout contexts. Public catalog content is server-rendered
 where suitable for SEO and performance; dynamic account, checkout and admin pages are protected and never use public
-shared caches. Client forms validate for usability, but NestJS independently validates all input, prices, availability,
-payment results and permissions. URL parameters own discovery filters, not a second global store. Typed clients are
-generated from OpenAPI; local form/interaction state is separate from server state. Use TanStack Query when useful, not
-mandatory for every request. No Redux requirement. FR-094 published policies are mandatory even if optional homepage CMS
-is deferred. Document 15/16 own UI views, accessibility specifications and tokens; 56 logical views do not imply 56
-routes.
-
-_Source: `SHAAJ.md`, physical lines 6244–6255._
+shared caches. Client forms validate for usability, but NestJS independently validates all input, prices,
+availability, payment results and permissions. URL parameters own discovery filters, not a second global store. Typed
+clients are generated from OpenAPI; local form/interaction state is separate from server state. Use TanStack Query
+when useful, not mandatory for every request. No Redux requirement. FR-094 published policies are mandatory even if
+optional homepage CMS is deferred. [UI/UX Specification](../05-design/ui-ux-specification.md) and
+[Design System](../05-design/design-system.md) own views, accessibility specifications and tokens; 56 logical views do
+not imply 56 routes.
 
 | Page | Rendering and data strategy |
 | --------------------- | -------------------------------------------------------- |
@@ -333,8 +286,6 @@ _Source: `SHAAJ.md`, physical lines 6244–6255._
 | Admin portal | Authenticated interactive views |
 | Policies | Cacheable public content |
 
-_Source: `SHAAJ.md`, physical lines 6261–6270._
-
 | State type | Management approach |
 | ------------------------ | -------------------------------------------- |
 | Server data | TanStack Query or server-rendered fetching |
@@ -346,7 +297,7 @@ _Source: `SHAAJ.md`, physical lines 6261–6270._
 | Authentication | Secure cookie and server session |
 | Theme and UI preferences | Local lightweight state |
 
-### Frontend data flow
+#### Frontend data flow
 
 ```mermaid
 flowchart TD
@@ -358,9 +309,7 @@ flowchart TD
   API --> DB[(Authoritative state)]
 ```
 
-<a id="section-05-backend-architecture"></a>
-
-## 05. Backend Architecture
+### 3.2 Backend modules and interfaces
 
 Pragmatic layers: presentation handles transport and DTO validation; application services coordinate commands,
 authorization and transactions; domain policies validate eligibility and invariants independently of HTTP/ORM;
@@ -369,8 +318,6 @@ repositories, base classes or an event bus where unnecessary. Cross-module mutat
 services; no direct foreign-module writes or unguarded repository access. Reporting uses authorized read models and
 cannot mutate business facts. Module names describe logical responsibilities, not process count or automatically
 permitted actions.
-
-_Source: `SHAAJ.md`, physical lines 6300–6310._
 
 | Component | Responsibility |
 | ------------------ | --------------------------------------------------- |
@@ -383,8 +330,6 @@ _Source: `SHAAJ.md`, physical lines 6300–6310._
 | InventoryService | Allocate, release and consume stock |
 | PaymentService | Create payment obligation and process payment facts |
 | TransactionManager | Preserve atomic local business changes |
-
-_Source: `SHAAJ.md`, physical lines 6316–6336._
 
 | Module | Responsibilities | Principal dependencies |
 | -------------- | ----------------------------------------------- | -------------------------------------------- |
@@ -408,8 +353,6 @@ _Source: `SHAAJ.md`, physical lines 6316–6336._
 | Governance | Settings, audit records, privileged approval | Access Control |
 | Jobs | Durable background operations | Exported application services |
 
-_Source: `SHAAJ.md`, physical lines 6348–6359._
-
 | Pattern | Application in SHAAJ |
 | -------------------- | ---------------------------------------------------- |
 | Dependency Injection | Application services and provider replacement |
@@ -423,13 +366,13 @@ _Source: `SHAAJ.md`, physical lines 6348–6359._
 | Policy Object | Authorization and domain eligibility rules |
 | DTO | HTTP request and response contracts |
 
-The following module-contract elaboration is derived from the approved blueprint. Each row identifies a conceptual
-capability and protective boundary, not a compile-ready signature, final import graph or permission assignment. Data
-ownership follows the original responsibilities: each module controls its own business facts (e.g. Inventory balances
-and movements, Orders purchase snapshots, Payments attempts and verified facts, Finance obligations and settlements).
-Expose authorized queries and guarded commands, propagating transaction context when needed. Failure must not leave
-orphan local facts; external failures must leave accountable recoverable facts. Scope follows associated FR priorities;
-optional wishlist/reviews require an explicit owner before enhancement work.
+The following contracts identify conceptual capabilities and protective boundaries. They do not freeze method
+signatures, imports or permission assignments. Data ownership follows module responsibilities: each module controls
+its own business facts (e.g. Inventory balances and movements, Orders purchase snapshots, Payments attempts and
+verified facts, Finance obligations and settlements). Expose authorized queries and guarded commands, propagating
+transaction context when needed. Failure must not leave orphan local facts; external failures must leave accountable
+recoverable facts. Scope follows associated FR priorities; optional wishlist/reviews require an explicit owner before
+enhancement work.
 
 | Module | Proposed SDD contract/ownership description | Related requirements/use cases | Boundary to protect |
 | --- | --- | --- | --- |
@@ -451,32 +394,149 @@ optional wishlist/reviews require an explicit owner before enhancement work.
 | Notifications | Transactional messages and retryable communication | FR-055; cross-cutting UC links | Notification failure cannot undo committed purchase |
 | Media | Validated upload, metadata and authorized delivery of public/private objects | FR-071, 058; UC-017/012/026 | No arbitrary private access; external media I/O outside DB transaction |
 | Governance | Business settings, auditable operations, privileged approval workflow | FR-083–089, 099; UC-031/032 | No self-escalation; independent approval authority unresolved |
-| Jobs | Durable scheduling, claim, lease, recovery and exported service invocation | NFR-018–020; WFS §14 | At-least-once; no arbitrary direct writes or broad role bypass |
+| Jobs | Durable scheduling, claim, lease, recovery and exported service invocation | NFR-018–020; Workflows background-processing model | At-least-once; no arbitrary direct writes or broad role bypass |
 
-### Backend layers
+#### Backend layers
 
 ```mermaid
 flowchart TD
   HTTP[Controllers and DTOs] --> App[Application use cases and transaction coordination]
   App --> Domain[Domain policies and invariants]
   App --> Ports[Repository and adapter ports]
-  Infra[Infrastructure implementations] -. implements .-> Ports
+  Infra[Infrastructure implementations] -. implements.-> Ports
   Infra --> DB[(PostgreSQL)]
   Infra --> Ext[External interfaces]
 ```
 
-<a id="section-06-module-collaboration-critical-services"></a>
+### 3.3 Dependency rules and repository organization
 
-## 06. Module Collaboration & Critical Services
+Cross-module mutations use exported application commands with explicit transaction context. A module must not write
+another module's tables through a private repository. Domain policies do not depend on HTTP or Prisma. Reporting uses
+scoped read models. Simple CRUD does not require artificial layers; complex order, inventory and financial flows
+require explicit orchestration and invariant enforcement. Import-cycle prevention and the final module layout must be
+reviewed before wiring participating commands.
 
-Checkout is responsible for quote and atomic placement in the source module register, but the source order-module
-example places PlaceOrderUseCase in Orders. F-02 remains unresolved: recommend one coordinator in Checkout, using Orders
-and Inventory exports; confirm during shared-transaction spike before freezing imports. Do not implement two
-coordinators. The diagram describes conceptual interactions, not a validated dependency graph. Governance/Access Control
-and financial/fulfillment collaborations must be reviewed for cycles; outbox events are not a substitute for synchronous
+Target organization:
+
+```text
+shaaj/
+  apps/web/                  # Storefront and administration
+  apps/api/                  # API and worker from one backend codebase
+    prisma/                  # Models, migrations and synthetic seeds
+    src/modules/             # Business modules with exported interfaces
+    src/integrations/        # Provider-specific adapter implementations
+    src/infrastructure/      # Database, job persistence, outbox and logging
+  packages/contracts/        # Generated API client/contracts
+  packages/config/           # Shared tooling configuration
+  infra/{docker,nginx,scripts}/
+  tests/{e2e,performance}/
+  doc/                       # Project specifications and guides.github/workflows/
+```
+
+These paths describe responsibilities and intended organization. Existing scaffold paths may differ. Governance
+remains an explicit logical module; Jobs exposes scoped application capabilities over infrastructure persistence.
+Checkout orchestration has one owner; physical placement remains F-02. Do not implement competing placement flows.
+Frontend route groups organize storefront/authentication/account/admin layouts without changing URLs by themselves.
+The UI specification will define views and states; a view count is not a route count.
+
+### 3.4 Worker and durable processing
+
+| Operation | Idempotency scope |
+| ----------------- | --------------------------------------- |
+| Checkout | Customer/guest principal + checkout key |
+| Stock receiving | Receiving operation ID |
+| Payment attempt | Unique merchant reference |
+| Payment event | Provider + transaction/event identity |
+| Shipment creation | Shipment operation reference |
+| Refund execution | Refund operation reference |
+| Cart merging | Source cart conversion identity |
+| Notification | Business event + recipient + template |
+
+Operation identity includes principal, operation, key and canonical request hash. Equivalent committed retries return
+the original outcome; conflicting hash returns 409. Record identity and business outcome atomically. Canonicalization,
+pending claim races, key retention and response contracts remain [Database Design](database-design.md) /11 decisions.
+External idempotency support cannot be assumed. Reconciliation precedes any uncertain replay.
+
+Transactional outbox records committed business facts with the local transaction. Dispatcher creates deduplicated jobs
+and marks event dispatched within one local transaction. Resolve a single scheduling owner per job kind (F-14),
+preserving required expiry work and avoiding duplicate creation from both checkout and event dispatch. A unique
+logical effect identity prevents duplicate scheduling. Worker claims eligible job in a short `FOR UPDATE SKIP LOCKED`
+transaction, records lease token and expiry, releases lock, executes outside transaction, then guards completion by
+current token. Expired leases are recoverable; stale completions cannot overwrite newer results. Delivery is at least
+once; only verified idempotency and reconciliation prevent duplicate external effects. Retry limits, leases and dedupe
+persistence require DB design and SPIKE-005. Unresolved external outcome differs from definitive retryable failure and
+dead letter. A dead-letter job does not extinguish a financial obligation; authorized review must respect AUT.
+Notification failure cannot invalidate a committed purchase.
+
+| Job | Trigger / schedule |
+| --------------------------------- | -------------------------------------- |
+| Online reservation deadline | Order creation + 15 minutes |
+| Unresolved payment reconciliation | Every 5 minutes per unresolved attempt |
+| Manual payment escalation | After 60 minutes unresolved |
+| Pending COD expiration | Order creation + 24 hours |
+| Payment event processing | Provider event received |
+| Shipment reconciliation | Unknown booking outcome |
+| Refund execution | Approved refund |
+| Refund reconciliation | Unknown provider outcome |
+| Transactional email | Relevant business event |
+| Outbox recovery | Periodic polling |
+| Expired cart cleanup | Daily |
+| Data retention cleanup | Daily |
+
+| State | Meaning |
+| --------------- | --------------------------------------------- |
+| Pending | Waiting for scheduled execution |
+| Running | Claimed with an execution lease |
+| Succeeded | Processing completed |
+| Retry Scheduled | Recoverable failure |
+| Unresolved | External outcome requires reconciliation |
+| Dead Letter | Retry limit reached; operator review required |
+
+| Event | Consumer / purpose |
+| ---------------------- | --------------------------------------- |
+| `order.placed` | Confirmation message, expiry scheduling |
+| `order.confirmed` | Fulfillment notification |
+| `order.cancelled` | Customer message, refund workflow |
+| `payment.verified` | Customer payment status |
+| `payment.unresolved` | Reconciliation scheduling |
+| `shipment.handed_over` | Tracking notification |
+| `shipment.delivered` | Delivery confirmation |
+| `shipment.failed` | Operational exception |
+| `return.requested` | Support review queue |
+| `return.inspected` | After-sales resolution |
+| `refund.approved` | Durable refund execution |
+| `refund.completed` | Customer notification |
+| `inventory.low_stock` | Optional inventory alert |
+
+#### Outbox and leased worker
+
+```mermaid
+flowchart LR
+  Command[Business command] --> Tx[Atomic facts and outbox]
+  Tx --> Dispatcher[Outbox dispatcher]
+  Dispatcher --> Queue[(Durable deduplicated jobs)]
+  Queue --> Claim[Short claim transaction with lease token]
+  Claim --> Work[Execute outside transaction]
+  Work --> Result{Outcome}
+  Result -->|Verified| Complete[Token-guarded completion]
+  Result -->|Recoverable| Queue
+  Result -->|Unknown| Reconcile[Reconciliation path]
+  Reconcile --> Queue
+  Result -->|Retry exhausted| Review[Authorized dead-letter review]
+```
+
+## 4. Runtime Interactions
+
+### 4.1 Checkout, payment and module collaboration
+
+Checkout owns quote composition and atomic-placement collaboration. The exact placement of the coordinator between
+Checkout and Orders remains open. F-02 remains unresolved: recommend one coordinator in Checkout, using Orders and
+Inventory exports; confirm during shared-transaction spike before freezing imports. Do not implement two coordinators.
+The diagram describes conceptual interactions, not a validated dependency graph. Governance/Access Control and
+financial/fulfillment collaborations must be reviewed for cycles; outbox events are not a substitute for synchronous
 atomic changes.
 
-### Critical logical collaborations
+#### Critical logical collaborations
 
 ```mermaid
 flowchart LR
@@ -498,7 +558,7 @@ flowchart LR
   Governance --> Access[Access Control]
 ```
 
-### Conceptual service contracts — original §5.14
+#### Conceptual service contracts — conceptual design
 
 ```typescript
 interface InventoryService {
@@ -523,16 +583,16 @@ interface CourierProvider {
 }
 ```
 
-These contracts are source-level sketches, not compilable interfaces. The transaction context must be shared for
-reserve/release/consume/receive and associated writes. Provider capability declarations, request/result DTOs and unique
-operation references are defined in Documents 10–12. An unavailable provider capability must route to authorized
-reconciliation rather than pretending success. Worker jobs invoke exported services under explicit operational
-authorization, not broad staff impersonation.
+These contracts are conceptual sketches, not compilable interfaces. The transaction context must be shared for
+reserve/release/consume/receive and associated writes. Provider capability declarations, request/result DTOs and
+unique operation references are defined in Database, API and Security Design. An unavailable provider capability must
+route to authorized reconciliation rather than pretending success. Worker jobs invoke exported services under explicit
+operational authorization, not broad staff impersonation.
 
-### Atomic checkout application sequence
+#### Atomic checkout application sequence
 
-1. Establish authorized customer or guest cart context (not a verified post-purchase order session); validate input and
-   request identity.
+1. Establish authorized customer or guest cart context (not a verified post-purchase order session); validate input
+   and request identity.
 2. Start local transaction; claim idempotency identity, compare request hash, return previously committed equivalent
    outcome or reject conflicting payload.
 3. Protect cart/version and authoritative prices; revalidate product publication, variant eligibility,
@@ -549,7 +609,7 @@ authorization, not broad staff impersonation.
 Exact quote identity/expiry and single scheduling ownership remain F-08/F-14. Shared transaction propagation and retry
 behavior must be verified, not assumed.
 
-### Checkout and external initiation
+#### Checkout and external initiation
 
 ```mermaid
 sequenceDiagram
@@ -572,25 +632,29 @@ sequenceDiagram
   end
 ```
 
-Fulfillment confirms eligible order before packing; physical handover consumes stock atomically, not booking.
-Cancellation checks authorization, payment and booking resolution before release; packed exception only with manager
-approval and no handover. After-sales checks remaining eligible quantity, actual receipt and recorded inspection;
-reserve eligible replacement only after successful inspection; Finance owns refund commitment and settlement
-reconciliation. For all command-specific state sequences see WFS and UCS. No state shortcut may bypass these guards.
+### 4.2 Fulfillment and after-sales coordination
 
-<a id="section-07-persistence-transaction-architecture"></a>
+Fulfillment confirms an eligible order before packing. Booking a consignment does not consume stock. Actual handover
+atomically consumes reserved and sellable on-hand quantities once. Cancellation checks current authority, payment
+outcome and courier-booking resolution; the packed exception requires manager authority and no handover. Cancellation
+and dispatch must serialize against the same current order/allocation.
 
-## 07. Persistence & Transaction Architecture
+After-sales locks remaining eligible purchased quantity, records receipt and inspection, then resolves disposition.
+Only sellable inspected stock returns to availability. An equal-value replacement from the same product is reserved
+after successful inspection, with separate shipment and allocation references. Finance commits refundable liability
+under the original collection scope, including already committed pending refunds. Unknown external execution retains
+the obligation and requires reconciliation before retry. Shipment delivery, cash collection and settlement are
+distinct facts. Workflows and Use Cases own the complete state and exception sequences.
+
+### 4.3 Transactions and committed events
 
 PostgreSQL is authoritative for financial and stock state. Use UUIDs and unique business identifiers, exact BIGINT
 integer BDT minor units, integer quantities, immutable purchase-time snapshots, absolute timestamps with Asia/Dhaka
 reporting, and version-controlled migrations. Schema groups, keys, partial uniqueness, checks, indexes, physical
-transaction contracts and precise cost residual handling belong to Document 10. Eight logical state domains must remain
-independent; stored versus derived state and settlement representation are unresolved. Moving weighted-average inventory
-cost remains ADR-025; no new rounding policy is inferred. Available = sellable on-hand minus reserved; concurrent
-updates cannot violate INV-001–008.
-
-_Source: `SHAAJ.md`, physical lines 6711–6722._
+transaction contracts and precise cost residual handling belong to [Database Design](database-design.md). Eight
+logical state domains must remain independent; stored versus derived state and settlement representation are
+unresolved. Moving weighted-average inventory cost remains ADR-025; no new rounding policy is inferred. Available =
+sellable on-hand minus reserved; concurrent updates cannot violate INV-001–008.
 
 | Business operation | Atomic local transaction includes |
 | --------------------- | ----------------------------------------------------------------------------------------------- |
@@ -605,7 +669,9 @@ _Source: `SHAAJ.md`, physical lines 6711–6722._
 | Complete refund | Verified result, financial adjustment, obligation update, outbox |
 | Apply coupon | Usage claim, discount allocation and order creation |
 
-_Source: `SHAAJ.md`, physical lines 6803–6812._
+## 5. Cross-Cutting Design
+
+### 5.1 Persistence and concurrency
 
 | Operation | Selected mechanism |
 | ---------------------------- | ---------------------------------------------- |
@@ -621,16 +687,109 @@ _Source: `SHAAJ.md`, physical lines 6803–6812._
 Use READ COMMITTED with guarded writes and row locks. Conditional update succeeds only if sufficient stock remains;
 affected row count establishes reservation result. Multi-SKU operations use deterministic SKU order and all-or-nothing
 rollback. Consider SERIALIZABLE and bounded retry where predicates cannot be safely protected by explicit locks. Exact
-global lock ordering across order, stock, returns and finance, retry limit and deadlock handling remain open in Document
-10. A participant must never fall back to a separate ORM client or transaction. Keep transactions short; no external I/O
-within a lock-held transaction. Refund commitment and coupon scope must be serialized, as must confirm/expire and
-cancel/dispatch. Retry preserves operation identity; external unknown outcome requires reconciliation.
+global lock ordering across order, stock, returns and finance, retry limit and deadlock handling remain open in
+Database Design. A participant must never fall back to a separate ORM client or transaction. Keep transactions short;
+no external I/O within a lock-held transaction. Refund commitment and coupon scope must be serialized, as must
+confirm/expire and cancel/dispatch. Retry preserves operation identity; external unknown outcome requires
+reconciliation.
 
-<a id="section-08-api-authorization-architecture"></a>
+### 5.2 Integrations, media, search and cache
 
-## 08. API & Authorization Architecture
+| Provider | Purpose |
+| ------------------------- | ------------------------------------------ |
+| MockPaymentProvider | Local development, CI and fault simulation |
+| SSLCommerzSandboxProvider | External integration demonstration |
+| Live payment provider | Disabled and outside portfolio release |
 
-_Source: `SHAAJ.md`, physical lines 6904–6918._
+| Adapter | Purpose |
+| --------------------- | --------------------------------------------------------- |
+| MockCourierProvider | Simulated booking, dispatch, tracking, failure and return |
+| ManualCourierProvider | Authorized staff enters external consignment details |
+| LiveCourierProvider | Deferred until actual provider API access is available |
+
+MockPaymentProvider is the deterministic primary development and CI adapter. SSLCOMMERZ sandbox is the selected
+external demonstration candidate, not a proven live provider. Browser redirects and unverified IPN are never proof.
+Verify unique merchant/provider references, exact amount/currency, order association and trusted server-to-server
+outcome; deduplicate and check current order/allocation. Preserve genuine late or excess payment even if normal
+fulfillment is prohibited. Do not reopen terminal cancelled orders. Reconcile unknown results; safely recover eligible
+order with available stock or record refund obligation. The approved 15-minute initiation, 5-minute reconciliation,
+60-minute escalation and 24-hour unconfirmed COD rules are in BRP/WFS. No timeout alone implies unpaid status.
+
+Mock/manual courier supports simulated shipment, tracking, failure, return and accountable settlement; live courier
+contracts are deferred. Unknown booking requires reconciliation before retry. Resolve any booking before packed
+cancellation and establish no physical handover. Shipment delivered does not prove collection or settlement. Refund
+approval locks original financial scope and commits obligation/job; execute externally after commit; verify completion
+or retain unresolved obligation. Provider success with lost response must be queried or reconciled manually, never
+blindly executed again. COD manual evidence is synthetic in demo. The adapter's actual cancellation, refund query,
+idempotency and lookup capabilities require SPIKE-004 and later API design.
+
+#### Integration trust and recovery
+
+```mermaid
+flowchart TD
+  Cmd[Authorized command] --> Local[Commit obligation and operation reference]
+  Local --> Adapter[External adapter call outside transaction]
+  Adapter --> Verify{Trusted result verified?}
+  Verify -->|Yes| Facts[Record unique verified financial or shipment fact]
+  Verify -->|No or unknown| Queue[Durable reconciliation]
+  Queue --> Query[Query provider or authorized manual evidence]
+  Query --> Verify
+  Facts --> Guard{Current business guards pass?}
+  Guard -->|Yes| Advance[Eligible business transition]
+  Guard -->|No| Exception[Accountable exception or refund obligation]
+```
+
+Product media and private return evidence use S3-compatible storage, with metadata in PostgreSQL. Upload to private
+staging, validate size/type/signature and decoded image, process via Sharp, publish only approved product assets;
+private evidence needs per-resource authorization before short-lived signed access. Generated immutable keys avoid
+unsafe overwrite. No uploaded SVG or executable formats. Object writes are not rolled back by DB; track unattached
+objects and cleanup, attach only verified assets, define orphan/failure handling during SPIKE-007 and Database
+Design–12.
+
+| Attribute | Proposed decision |
+| --------------------------- | -------------------------------------------- |
+| Supported product formats | JPEG, PNG, WebP |
+| Maximum image size | 10 MB |
+| Return evidence size | 5 MB per image |
+| Object naming | Generated immutable object keys |
+| File validation | File signature, decoded image, size and MIME |
+| Image processing | Sharp |
+| Image variants | Thumbnail, listing and product detail |
+| Metadata | PostgreSQL |
+| Private signed URL lifetime | 5 minutes |
+| Unattached uploads | Periodic cleanup |
+
+| Search feature | Implementation |
+| --------------------- | ----------------------------------- |
+| Product name | Full-text or normalized text search |
+| Product keywords | Indexed search document |
+| Partial matches | `pg_trgm` |
+| Typo tolerance | Trigram similarity |
+| Category filter | Relational query |
+| Size and color filter | Variant-level attribute query |
+| Price filter | Eligible variant prices |
+| Availability | Stock balance join |
+| Sorting | Indexed deterministic ordering |
+| Pagination | Cursor with stable ID tie-breaker |
+
+| Data | Strategy |
+| -------------------------------- | ---------------------------------------------- |
+| Homepage promotional content | Short-lived public cache |
+| Product description | Cache with publication invalidation |
+| Category and collection metadata | Cache with revalidation |
+| Product images | Long-lived immutable URLs |
+| Variant availability | Fresh database-backed query |
+| Checkout price and stock | No shared cache |
+| Customer profile | Private data; no shared cache |
+| Admin dashboard | Fresh or explicitly time-bounded query results |
+| Order and payment status | No shared cache |
+
+Use normalized text/full-text and trigram search with deterministic cursor tie-break. Evaluate Bengali matching rather
+than promising stemming. Variant attributes, eligible prices and stock joins must correctly reflect purchasable
+variants. Public cache invalidation on publication change and fresh authoritative checkout checks are mandatory; never
+share account, order, checkout or protected admin data. No Redis or search service without measured need.
+
+### 5.3 Security and observability
 
 | Attribute | Decision |
 | ------------------- | ------------------------------------------------- |
@@ -651,16 +810,16 @@ _Source: `SHAAJ.md`, physical lines 6904–6918._
 The API exposes explicit business commands with state guards, not generic arbitrary status updates. JSON money values
 are decimal strings representing integer minor units. Backend validation and consistent structured errors are
 authoritative; same key with different request payload yields 409. Detailed routes, request/response DTOs, errors,
-OpenAPI and generated clients belong to Document 11. Mandatory policy management requires explicit API coverage
-independent of optional marketing CMS.
+OpenAPI and generated clients belong to [API Design](api-design.md). Mandatory policy management requires explicit API
+coverage independent of optional marketing CMS.
 
 Server-side opaque sessions, Argon2id, TOTP MFA for staff, secure HttpOnly SameSite=Lax cookies and CSRF protections
-follow the source and approved AUT. Staff/customer audiences and guest order-specific verified access are distinct.
-Authentication does not establish permission. Evaluate current account status, required MFA, action permission, resource
-ownership/scope and business state. Apply transactional guards again at the authoritative write boundary. Sensitive role
-assignment requires independent owner-authorized approval; no self-escalation or universal admin. All 19 candidate
-actions in AUT remain unapproved, and permission decompositions do not silently create new grants. See AUT and Document
-12 for exact security and permission contracts.
+follow Security Design and Authorization. Staff/customer audiences and guest order-specific verified access are
+distinct. Authentication does not establish permission. Evaluate current account status, required MFA, action
+permission, resource ownership/scope and business state. Apply transactional guards again at the authoritative write
+boundary. Sensitive role assignment requires independent owner-authorized approval; no self-escalation or universal
+admin. All 19 candidate actions in AUT remain unapproved, and permission decompositions do not silently create new
+grants. See AUT and Security Design for exact security and permission contracts.
 
 | Layer | Check |
 | --------------- | -------------------------------------------------- |
@@ -672,218 +831,15 @@ actions in AUT remain unapproved, and permission decompositions do not silently 
 | Business policy | Current state and eligibility |
 | Persistence | Transactional consistency and database constraints |
 
-<a id="section-09-external-integration-design"></a>
+Pino emits structured, redacted events with request and operation correlation. Audit history preserves actor/system,
+resource, action, time and applicable reason; ordinary application operations cannot rewrite it. Monitor API latency,
+errors, database saturation, job backlog/age, unresolved payments and refunds, reservation mismatches and backup age.
+Exact alert thresholds and runbooks remain operational decisions. Sensitive credentials, raw addresses and private
+provider payloads must not appear in logs. Security Design owns SEC-001–018 and verification.
 
-## 09. External Integration Design
+## 6. Deployment View
 
-_Source: `SHAAJ.md`, physical lines 7353–7357._
-
-| Provider | Purpose |
-| ------------------------- | ------------------------------------------ |
-| MockPaymentProvider | Local development, CI and fault simulation |
-| SSLCommerzSandboxProvider | External integration demonstration |
-| Live payment provider | Disabled and outside portfolio release |
-
-_Source: `SHAAJ.md`, physical lines 7383–7387._
-
-| Adapter | Purpose |
-| --------------------- | --------------------------------------------------------- |
-| MockCourierProvider | Simulated booking, dispatch, tracking, failure and return |
-| ManualCourierProvider | Authorized staff enters external consignment details |
-| LiveCourierProvider | Deferred until actual provider API access is available |
-
-MockPaymentProvider is the deterministic primary development and CI adapter. SSLCOMMERZ sandbox is the selected external
-demonstration candidate, not a proven live provider. Browser redirects and unverified IPN are never proof. Verify unique
-merchant/provider references, exact amount/currency, order association and trusted server-to-server outcome; deduplicate
-and check current order/allocation. Preserve genuine late or excess payment even if normal fulfillment is prohibited. Do
-not reopen terminal cancelled orders. Reconcile unknown results; safely recover eligible order with available stock or
-record refund obligation. The approved 15-minute initiation, 5-minute reconciliation, 60-minute escalation and 24-hour
-unconfirmed COD rules are in BRP/WFS. No timeout alone implies unpaid status.
-
-Mock/manual courier supports simulated shipment, tracking, failure, return and accountable settlement; live courier
-contracts are deferred. Unknown booking requires reconciliation before retry. Resolve any booking before packed
-cancellation and establish no physical handover. Shipment delivered does not prove collection or settlement. Refund
-approval locks original financial scope and commits obligation/job; execute externally after commit; verify completion
-or retain unresolved obligation. Provider success with lost response must be queried or reconciled manually, never
-blindly executed again. COD manual evidence is synthetic in demo. The adapter's actual cancellation, refund query,
-idempotency and lookup capabilities require SPIKE-004 and later API design.
-
-### Integration trust and recovery
-
-```mermaid
-flowchart TD
-  Cmd[Authorized command] --> Local[Commit obligation and operation reference]
-  Local --> Adapter[External adapter call outside transaction]
-  Adapter --> Verify{Trusted result verified?}
-  Verify -->|Yes| Facts[Record unique verified financial or shipment fact]
-  Verify -->|No or unknown| Queue[Durable reconciliation]
-  Queue --> Query[Query provider or authorized manual evidence]
-  Query --> Verify
-  Facts --> Guard{Current business guards pass?}
-  Guard -->|Yes| Advance[Eligible business transition]
-  Guard -->|No| Exception[Accountable exception or refund obligation]
-```
-
-<a id="section-10-reliability-asynchronous-processing"></a>
-
-## 10. Reliability & Asynchronous Processing
-
-_Source: `SHAAJ.md`, physical lines 6883–6892._
-
-| Operation | Idempotency scope |
-| ----------------- | --------------------------------------- |
-| Checkout | Customer/guest principal + checkout key |
-| Stock receiving | Receiving operation ID |
-| Payment attempt | Unique merchant reference |
-| Payment event | Provider + transaction/event identity |
-| Shipment creation | Shipment operation reference |
-| Refund execution | Refund operation reference |
-| Cart merging | Source cart conversion identity |
-| Notification | Business event + recipient + template |
-
-Operation identity includes principal, operation, key and canonical request hash. Equivalent committed retries return
-the original outcome; conflicting hash returns 409. Record identity and business outcome atomically. Canonicalization,
-pending claim races, key retention and response contracts remain Document 10/11 decisions. External idempotency support
-cannot be assumed. Reconciliation precedes any uncertain replay.
-
-Transactional outbox records committed business facts with the local transaction. Dispatcher creates deduplicated jobs
-and marks event dispatched within one local transaction. The source checkout algorithm also inserts required jobs
-directly; resolve single scheduling ownership per job kind (F-14) while preserving mandatory expiry work. A unique
-logical effect identity prevents duplicate scheduling. Worker claims eligible job in a short `FOR UPDATE SKIP LOCKED`
-transaction, records lease token and expiry, releases lock, executes outside transaction, then guards completion by
-current token. Expired leases are recoverable; stale completions cannot overwrite newer results. Delivery is at least
-once; only verified idempotency and reconciliation prevent duplicate external effects. Retry limits, leases and dedupe
-persistence require DB design and SPIKE-005. Unresolved external outcome differs from definitive retryable failure and
-dead letter. A dead-letter job does not extinguish a financial obligation; authorized review must respect AUT.
-Notification failure cannot invalidate a committed purchase.
-
-_Source: `SHAAJ.md`, physical lines 7451–7464._
-
-| Job | Trigger / schedule |
-| --------------------------------- | -------------------------------------- |
-| Online reservation deadline | Order creation + 15 minutes |
-| Unresolved payment reconciliation | Every 5 minutes per unresolved attempt |
-| Manual payment escalation | After 60 minutes unresolved |
-| Pending COD expiration | Order creation + 24 hours |
-| Payment event processing | Provider event received |
-| Shipment reconciliation | Unknown booking outcome |
-| Refund execution | Approved refund |
-| Refund reconciliation | Unknown provider outcome |
-| Transactional email | Relevant business event |
-| Outbox recovery | Periodic polling |
-| Expired cart cleanup | Daily |
-| Data retention cleanup | Daily |
-
-_Source: `SHAAJ.md`, physical lines 7468–7475._
-
-| State | Meaning |
-| --------------- | --------------------------------------------- |
-| Pending | Waiting for scheduled execution |
-| Running | Claimed with an execution lease |
-| Succeeded | Processing completed |
-| Retry Scheduled | Recoverable failure |
-| Unresolved | External outcome requires reconciliation |
-| Dead Letter | Retry limit reached; operator review required |
-
-_Source: `SHAAJ.md`, physical lines 7485–7499._
-
-| Event | Consumer / purpose |
-| ---------------------- | --------------------------------------- |
-| `order.placed` | Confirmation message, expiry scheduling |
-| `order.confirmed` | Fulfillment notification |
-| `order.cancelled` | Customer message, refund workflow |
-| `payment.verified` | Customer payment status |
-| `payment.unresolved` | Reconciliation scheduling |
-| `shipment.handed_over` | Tracking notification |
-| `shipment.delivered` | Delivery confirmation |
-| `shipment.failed` | Operational exception |
-| `return.requested` | Support review queue |
-| `return.inspected` | After-sales resolution |
-| `refund.approved` | Durable refund execution |
-| `refund.completed` | Customer notification |
-| `inventory.low_stock` | Optional inventory alert |
-
-### Outbox and leased worker
-
-```mermaid
-flowchart LR
-  Command[Business command] --> Tx[Atomic facts and outbox]
-  Tx --> Dispatcher[Outbox dispatcher]
-  Dispatcher --> Queue[(Durable deduplicated jobs)]
-  Queue --> Claim[Short claim transaction with lease token]
-  Claim --> Work[Execute outside transaction]
-  Work --> Result{Outcome}
-  Result -->|Verified| Complete[Token-guarded completion]
-  Result -->|Recoverable| Queue
-  Result -->|Unknown| Reconcile[Reconciliation path]
-  Reconcile --> Queue
-  Result -->|Retry exhausted| Review[Authorized dead-letter review]
-```
-
-<a id="section-11-media-search-caching"></a>
-
-## 11. Media, Search & Caching
-
-Product media and private return evidence use S3-compatible storage, with metadata in PostgreSQL. Upload to private
-staging, validate size/type/signature and decoded image, process via Sharp, publish only approved product assets;
-private evidence needs per-resource authorization before short-lived signed access. Generated immutable keys avoid
-unsafe overwrite. No uploaded SVG or executable formats. Object writes are not rolled back by DB; track unattached
-objects and cleanup, attach only verified assets, define orphan/failure handling during SPIKE-007 and Documents 10–12.
-
-_Source: `SHAAJ.md`, physical lines 7531–7542._
-
-| Attribute | Proposed decision |
-| --------------------------- | -------------------------------------------- |
-| Supported product formats | JPEG, PNG, WebP |
-| Maximum image size | 10 MB |
-| Return evidence size | 5 MB per image |
-| Object naming | Generated immutable object keys |
-| File validation | File signature, decoded image, size and MIME |
-| Image processing | Sharp |
-| Image variants | Thumbnail, listing and product detail |
-| Metadata | PostgreSQL |
-| Private signed URL lifetime | 5 minutes |
-| Unattached uploads | Periodic cleanup |
-
-_Source: `SHAAJ.md`, physical lines 7550–7561._
-
-| Search feature | Implementation |
-| --------------------- | ----------------------------------- |
-| Product name | Full-text or normalized text search |
-| Product keywords | Indexed search document |
-| Partial matches | `pg_trgm` |
-| Typo tolerance | Trigram similarity |
-| Category filter | Relational query |
-| Size and color filter | Variant-level attribute query |
-| Price filter | Eligible variant prices |
-| Availability | Stock balance join |
-| Sorting | Indexed deterministic ordering |
-| Pagination | Cursor with stable ID tie-breaker |
-
-_Source: `SHAAJ.md`, physical lines 7567–7577._
-
-| Data | Strategy |
-| -------------------------------- | ---------------------------------------------- |
-| Homepage promotional content | Short-lived public cache |
-| Product description | Cache with publication invalidation |
-| Category and collection metadata | Cache with revalidation |
-| Product images | Long-lived immutable URLs |
-| Variant availability | Fresh database-backed query |
-| Checkout price and stock | No shared cache |
-| Customer profile | Private data; no shared cache |
-| Admin dashboard | Fresh or explicitly time-bounded query results |
-| Order and payment status | No shared cache |
-
-Use normalized text/full-text and trigram search with deterministic cursor tie-break. Evaluate Bengali matching rather
-than promising stemming. Variant attributes, eligible prices and stock joins must correctly reflect purchasable
-variants. Public cache invalidation on publication change and fresh authoritative checkout checks are mandatory; never
-share account, order, checkout or protected admin data. No Redis or search service without measured need.
-
-<a id="section-12-infrastructure-deployment"></a>
-
-## 12. Infrastructure & Deployment
-
-_Source: `SHAAJ.md`, physical lines 7623–7629._
+### 6.1 Runtime topology and environments
 
 | Environment | Purpose |
 | --------------------- | -------------------------------------------------- |
@@ -892,8 +848,6 @@ _Source: `SHAAJ.md`, physical lines 7623–7629._
 | Staging | Production-like integration and acceptance tests |
 | Portfolio Demo | Publicly accessible synthetic shopping experience |
 | Commercial Production | Future, separate credentials and compliance |
-
-_Source: `SHAAJ.md`, physical lines 7666–7674._
 
 | Resource | Starting proposal |
 | --------------------- | ---------------------------- |
@@ -905,17 +859,17 @@ _Source: `SHAAJ.md`, physical lines 7666–7674._
 | Media | Off-host object storage |
 | Backup | Off-host encrypted storage |
 
-Local Compose and test/CI are isolated with deterministic mocks; Mailpit captures email. Staging is production-like and
-synthetic; portfolio demo cannot initiate real payments or live courier dispatch. Separate credentials and startup
+Local Compose and test/CI are isolated with deterministic mocks; Mailpit captures email. Staging is production-like
+and synthetic; portfolio demo cannot initiate real payments or live courier dispatch. Separate credentials and startup
 validation enforce this. Commercial production is future and conditional on merchant/provider and legal review. Only
 Nginx accepts public traffic, internal services use private networking. Proposed sizing is not confirmed capacity. One
-host is a single point of failure; benchmark and resize if needed. Off-host storage/backups reduce loss but do not make
-deployment HA.
+host is a single point of failure; benchmark and resize if needed. Off-host storage/backups reduce loss but do not
+make deployment HA.
 
-Configuration categories from §5.44: runtime/environment and base URL, database URL, session/MFA secrets, provider
-selection, object storage access, SMTP, sandbox credentials and live-transaction safety flag. Commit only `.env.example`
-placeholders. `PAYMENT_PROVIDER=mock`, `COURIER_PROVIDER=mock`, `LIVE_TRANSACTIONS_ENABLED=false` are demo-safe baseline
-settings. Security and engineering standards specify validation and secret handling. Do not log credentials.
+Configuration categories: runtime/environment and base URL, database URL, session/MFA secrets, provider selection,
+object storage access, SMTP, sandbox credentials and live-transaction safety flag. Commit only `.env.example`
+placeholders. `PAYMENT_PROVIDER=mock`, `COURIER_PROVIDER=mock`, `LIVE_TRANSACTIONS_ENABLED=false` are demo-safe
+baseline settings. Security and engineering standards specify validation and secret handling. Do not log credentials.
 
 CI/CD sequence: commit/PR → formatting/lint/type checks → unit/integration/API tests against real PostgreSQL →
 dependency/secret/container security checks → immutable versioned Docker images → controlled staging migrations and
@@ -923,7 +877,7 @@ smoke checks → release approval and backup verification → demo deployment an
 no per-replica startup migration. Prefer backward-compatible expand/contract changes and migration-specific recovery;
 application rollback is not automatic schema reversal. No pipeline or hosting is claimed deployed.
 
-### Delivery and recovery flow
+#### Delivery and recovery flow
 
 ```mermaid
 flowchart TD
@@ -939,20 +893,36 @@ flowchart TD
   Health -->|Pass| Observe[Monitor and record evidence]
 ```
 
-<a id="section-13-quality-attributes-operational-design"></a>
+### 6.2 Dependencies and recovery constraints
 
-## 13. Quality Attributes & Operational Design
+| Attribute | Design target |
+| ------------------------- | ------------------------------------- |
+| Database backup frequency | Daily |
+| Backup retention | 7 daily + 4 weekly copies |
+| Backup storage | Encrypted, off-host |
+| Object storage recovery | Versioning or recoverable copies |
+| RPO | ≤ 24 hours |
+| RTO | ≤ 4 hours |
+| Restore verification | Before release and periodic rehearsal |
 
-Quality targets are those in SRS §5, not measured results. Approved benchmark dataset: 2,000 products, 10,000 variants,
-20,000 historical orders and 5,000 synthetic customers. Workload: 100 concurrent simulated users for 15 minutes after
-warm-up (70% catalog reads, 20% carts, 10% checkout/order operations). Storefront LCP ≤2.5s on defined mobile profile;
-catalog API p95 ≤500ms; internal checkout p95 ≤1s excluding provider latency; unexpected server errors <1%; monthly
-availability target 99.5%. Optimize images, pagination, connection pooling, joins and profile queries before adding
-infrastructure. WCAG 2.2 AA, keyboard and focus verification, responsive layouts, English UI with Bengali Unicode and
-Asia/Dhaka semantics, public SEO and exclusion of private pages remain applicable. SRS owns precise target conditions.
-Test plan establishes evidence and measurement profile.
+The initial single host is a single point of failure. Off-host encrypted backups and recoverable objects reduce loss;
+they do not provide high availability. Restore with writes restricted, a compatible application and verified backup.
+Reconcile inventory, orders, jobs, payment and refund outcomes before resuming. A database restore cannot reverse
+external transactions. Measure the RPO/RTO in a rehearsal; Operations Guide and Deployment Guide will record verified
+procedures after implementation.
 
-_Source: `SHAAJ.md`, physical lines 7740–7753._
+## 7. Design Assessment
+
+### 7.1 Quality-scenario responses
+
+Quality targets are those in SRS quality requirements, not measured results. Approved benchmark dataset: 2,000
+products, 10,000 variants, 20,000 historical orders and 5,000 synthetic customers. Workload: 100 concurrent simulated
+users for 15 minutes after warm-up (70% catalog reads, 20% carts, 10% checkout/order operations). Storefront LCP ≤2.5s
+on defined mobile profile; catalog API p95 ≤500ms; internal checkout p95 ≤1s excluding provider latency; unexpected
+server errors <1%; monthly availability target 99.5%. Optimize images, pagination, connection pooling, joins and
+profile queries before adding infrastructure. WCAG 2.2 AA, keyboard and focus verification, responsive layouts,
+English UI with Bengali Unicode and Asia/Dhaka semantics, public SEO and exclusion of private pages remain applicable.
+SRS owns precise target conditions. Test plan establishes evidence and measurement profile.
 
 | Metric | Purpose |
 | ------------------------------------- | ---------------------------- |
@@ -969,8 +939,6 @@ _Source: `SHAAJ.md`, physical lines 7740–7753._
 | Backup age | Recovery readiness |
 | Uptime | Availability measurement |
 
-_Source: `SHAAJ.md`, physical lines 7757–7765._
-
 | Attribute | Design target |
 | ------------------------- | ------------------------------------- |
 | Database backup frequency | Daily |
@@ -980,8 +948,6 @@ _Source: `SHAAJ.md`, physical lines 7757–7765._
 | RPO | ≤ 24 hours |
 | RTO | ≤ 4 hours |
 | Restore verification | Before release and periodic rehearsal |
-
-_Source: `SHAAJ.md`, physical lines 7779–7789._
 
 | Test type | Tools | Scope |
 | ----------------- | ------------------------------------------ | -------------------------------------------------- |
@@ -995,207 +961,33 @@ _Source: `SHAAJ.md`, physical lines 7779–7789._
 | Security | Automated scanning and manual verification | Authentication, access control, injection, uploads |
 | Recovery | Restore exercise | Backup integrity and reconciliation |
 
-Use Pino structured redacted logs with request/operation correlation, business reference, duration, event and timestamp.
-Never record passwords, session/recovery secrets, PIN or raw personal addresses. Monitor latency, errors, DB saturation,
-queue backlog/age, unresolved payments, refunds, reservation inconsistencies, backup age and uptime. Alert thresholds
-and operational procedures are unresolved until operations design. Backups are daily encrypted off-host with target
-retention; restore with writes restricted, compatible application, reconciliation of stock/order/financial facts, and
-verified external outcomes. Backup restore does not reverse provider transactions. RPO/RTO require rehearsal before
-release. Real PostgreSQL tests are essential for constraints and concurrency; mock provider tests support deterministic
-faults, sandbox contract tests confirm only supported behavior. No release with unresolved applicable high-risk gates.
+Use Pino structured redacted logs with request/operation correlation, business reference, duration, event and
+timestamp. Never record passwords, session/recovery secrets, PIN or raw personal addresses. Monitor latency, errors,
+DB saturation, queue backlog/age, unresolved payments, refunds, reservation inconsistencies, backup age and uptime.
+Alert thresholds and operational procedures are unresolved until operations design. Backups are daily encrypted
+off-host with target retention; restore with writes restricted, compatible application, reconciliation of
+stock/order/financial facts, and verified external outcomes. Backup restore does not reverse provider transactions.
+RPO/RTO require rehearsal before release. Real PostgreSQL tests are essential for constraints and concurrency; mock
+provider tests support deterministic faults, sandbox contract tests confirm only supported behavior. No release with
+unresolved applicable high-risk gates.
 
-<a id="section-14-repository-engineering-structure"></a>
+| Test type | Tools | Scope |
+| ----------------- | ------------------------------------------ | -------------------------------------------------- |
+| Unit | Vitest | Pricing, refund math, eligibility, state guards |
+| Integration | Vitest + real PostgreSQL | Transactions, constraints, concurrency |
+| API | Supertest | Validation, permissions, response contracts |
+| Provider contract | Mock and sandbox tests | Payment and courier adapters |
+| End-to-end | Playwright | Customer purchase and admin fulfillment |
+| Performance | k6 | SRS baseline workloads |
+| Accessibility | axe-core + manual | Keyboard, focus, semantics, contrast |
+| Security | Automated scanning and manual verification | Authentication, access control, injection, uploads |
+| Recovery | Restore exercise | Backup integrity and reconciliation |
 
-## 14. Repository & Engineering Structure
+### 7.2 Decisions and validation obligations
 
-The target structure is a pnpm workspace monorepo. pnpm manages workspace packages and the shared lockfile.
-Turborepo coordinates package scripts for builds, linting and tests through the root `turbo.json`. See
-[ADR-023](adr/README.md#adr-023) for the decision and its verification criteria.
-
-```text
-shaaj/
-  apps/web/                    # Next.js storefront and admin
-  apps/api/                    # NestJS API and worker entrypoints; Prisma migrations
-  packages/contracts/          # Generated API client / shared contracts
-  packages/config/             # Shared lint/TypeScript config
-  infra/{docker,nginx,scripts}/
-  tests/{e2e,performance}/
-  docs/
-    01-product/
-    02-requirements/
-    03-system-analysis/
-    04-architecture/
-      software-design.md       # this target
-      database-design.md       # Document 10
-      api-design.md            # Document 11
-      security-design.md       # Document 12
-      adr/                     # Document 13
-      engineering-standards.md # Document 14
-    05-design/
-    06-planning/
-    07-quality/
-    08-operations/
-    09-guides/
-    10-portfolio/
-  .github/workflows/
-  .env.example
-  docker-compose.yml
-  pnpm-workspace.yaml
-  turbo.json                   # Planned workspace task configuration
-  package.json
-  pnpm-lock.yaml
-  README.md
-```
-
-The agreed responsibility-based docs tree supersedes historical phase-folder proposals. Application/infra/test skeleton
-remains. Original frontend and backend source sketches follow for navigation; they are not executable layouts or final
-route/module placement. Governance is absent from the original physical module tree and Jobs is under infrastructure;
-the 19 logical domains remain. F-04 requires resolution before imports are frozen. Checkout coordinator location remains
-F-02. Simple modules do not need all four directories. pnpm workspace, Git/GitHub and generated contracts are source
-selections; exact lint, branch, test and version conventions belong to Document 14.
-
-### Original frontend route sketch
-
-```text
-apps/web/src/
-├── app/
-│   ├── (storefront)/
-│   │   ├── page.tsx
-│   │   ├── products/
-│   │   ├── categories/
-│   │   ├── collections/
-│   │   ├── search/
-│   │   ├── cart/
-│   │   ├── checkout/
-│   │   └── track-order/
-│   ├── (auth)/
-│   ├── account/
-│   └── admin/
-├── components/
-│   ├── ui/
-│   └── shared/
-├── features/
-│   ├── catalog/
-│   ├── cart/
-│   ├── checkout/
-│   ├── account/
-│   └── admin/
-└── lib/
-    ├── api/
-    ├── auth/
-    └── utils/
-```
-
-### Original backend module sketch
-
-```text
-apps/api/
-├── prisma/
-│   ├── schema.prisma
-│   ├── migrations/
-│   └── seed/
-├── src/
-│   ├── main.ts
-│   ├── worker.ts
-│   ├── app.module.ts
-│   ├── modules/
-│   │   ├── identity/
-│   │   ├── access-control/
-│   │   ├── customers/
-│   │   ├── catalog/
-│   │   ├── inventory/
-│   │   ├── cart/
-│   │   ├── checkout/
-│   │   ├── orders/
-│   │   ├── payments/
-│   │   ├── finance/
-│   │   ├── fulfillment/
-│   │   ├── after-sales/
-│   │   ├── promotions/
-│   │   ├── content/
-│   │   ├── reporting/
-│   │   ├── media/
-│   │   └── notifications/
-│   ├── integrations/
-│   │   ├── payment/
-│   │   ├── courier/
-│   │   ├── email/
-│   │   └── storage/
-│   ├── infrastructure/
-│   │   ├── database/
-│   │   ├── jobs/
-│   │   ├── outbox/
-│   │   └── logging/
-│   └── common/
-│       ├── guards/
-│       ├── filters/
-│       ├── interceptors/
-│       └── errors/
-└── test/
-```
-
-### Original complex order module sketch
-
-```text
-modules/orders/
-├── orders.module.ts
-├── presentation/
-│   ├── orders.controller.ts
-│   └── dto/
-├── application/
-│   ├── place-order.use-case.ts
-│   ├── cancel-order.use-case.ts
-│   └── confirm-order.use-case.ts
-├── domain/
-│   ├── order.entity.ts
-│   ├── order-state.policy.ts
-│   ├── order-calculator.ts
-│   └── order.repository.ts
-├── infrastructure/
-│   └── prisma-order.repository.ts
-└── tests/
-```
-
-<a id="section-15-architecture-decisions-design-validation"></a>
-
-## 15. Architecture Decisions & Design Validation
-
-_Source: `SHAAJ.md`, physical lines 8016–8043._
-
-| ADR ID | Decision |
-| ------- | ------------------------------------------- |
-| ADR-001 | Modular Monolith architecture |
-| ADR-002 | TypeScript across frontend and backend |
-| ADR-003 | Next.js App Router frontend |
-| ADR-004 | NestJS backend |
-| ADR-005 | PostgreSQL relational database |
-| ADR-006 | Prisma ORM with explicit SQL where required |
-| ADR-007 | Integer minor-unit monetary representation |
-| ADR-008 | Atomic conditional stock reservation |
-| ADR-009 | Explicit order and financial row locking |
-| ADR-010 | REST API and OpenAPI documentation |
-| ADR-011 | Server-side opaque sessions |
-| ADR-012 | RBAC with resource-scoped authorization |
-| ADR-013 | Staff TOTP-based MFA |
-| ADR-014 | Provider adapter architecture |
-| ADR-015 | Mock payment and SSLCOMMERZ sandbox |
-| ADR-016 | Mock/manual courier integration |
-| ADR-017 | Transactional Outbox |
-| ADR-018 | PostgreSQL-backed durable background jobs |
-| ADR-019 | Idempotent business operation processing |
-| ADR-020 | S3-compatible media storage |
-| ADR-021 | PostgreSQL-based product search |
-| ADR-022 | Docker Compose initial deployment |
-| ADR-023 | pnpm workspace monorepo |
-| ADR-024 | GitHub Actions CI/CD |
-| ADR-025 | Moving weighted-average inventory cost |
-| ADR-026 | Off-host encrypted backups |
-
-ADR register is a reference index; complete decision narratives (including context, alternatives, consequences, revisit
-criteria and evidence) belong to Document 13. Source §5.52 contains only one full example (ADR-001). The following
-source matrix is planned verification, not test execution.
-
-_Source: `SHAAJ.md`, physical lines 7795–7810._
+ADR-001–026 record selected alternatives, rationale, consequences and revisit criteria. They are accepted selections;
+implementation evidence must identify its build, environment, procedure and result. The following scenarios assess
+critical architectural claims; they are planned checks, not executed outcomes.
 
 | Design capability | Verification scenario |
 | ---------------------- | ------------------------------------------ |
@@ -1214,8 +1006,6 @@ _Source: `SHAAJ.md`, physical lines 7795–7810._
 | Historical data | Product edited after successful purchase |
 | Backup recovery | Restore and compare business invariants |
 
-_Source: `SHAAJ.md`, physical lines 8144–8157._
-
 | Requirement | Design solution | Verification |
 | ----------- | --------------------------------------- | ------------------------------------ |
 | FR-028 | Atomic checkout transaction | Concurrent checkout integration test |
@@ -1231,8 +1021,6 @@ _Source: `SHAAJ.md`, physical lines 8144–8157._
 | DR-010 | BIGINT minor units | Financial calculation tests |
 | NFR-042–045 | Encrypted backup and restore plan | Recovery rehearsal |
 
-_Source: `SHAAJ.md`, physical lines 8116–8125._
-
 | Spike ID | Experiment | Success condition |
 | --------- | ------------------------------------------- | --------------------------------------------------------- |
 | SPIKE-001 | Node, Next.js, NestJS, Prisma compatibility | All packages build and run together |
@@ -1244,74 +1032,49 @@ _Source: `SHAAJ.md`, physical lines 8116–8125._
 | SPIKE-007 | Object storage | Validated public/private media workflow |
 | SPIKE-008 | Docker deployment | All containers start, communicate and pass health checks |
 
-| Gate | Evidence needed | Timing / dependencies |
-| --- | --- | --- |
-| Foundation compatibility | Node/Next/Nest/Prisma/PostgreSQL builds and runs together; lockfile, reproducible env | SPIKE-001, Iteration 01 (5h source estimate) |
-| Inventory concurrency | Last available unit, one success; multi-SKU rollback; real PostgreSQL | SPIKE-002, Iteration 01 (6h) |
-| Shared transaction | Cross-module transaction propagation and complete rollback | SPIKE-003, Iteration 01 (5h) |
-| Deployment | Compose processes communicate, private network, health, env validation | SPIKE-008, Iteration 02 (5h) |
-| Identity/security | Revocation, MFA, current role enforcement, separate audiences | SPIKE-006 (8h); before protected flow |
-| Storage | Validated public/private flow and signed URL authorization | SPIKE-007 (5h); before media/evidence |
-| Provider | Sandbox initiation, validation, query and supported refund capability; documented mock fallback | SPIKE-004 (8h); before online integration |
-| Worker reliability | Kill/restart, stale lease fencing, duplicate delivery, unknown provider outcome | SPIKE-005 (8h); before reliable external side effects |
+### 7.3 Risks and open design decisions
 
-Phase 07 estimates above are planning assumptions; no spike executed. Initial foundation blockers are SPIKE-001–003,
-followed by applicable integration/deployment/security/media/worker checks. The source high-risk traceability subset is
-not the full RTM. Security control register SEC-001–018 remains in source §5.33 (Document 12); exact source references
-in Appendix A. Full 171 requirement coverage and executable verification belong to Documents 20–21 and implementation.
-Release v1.0 requires all mandatory requirements, applicable quality/data/interface gates and evidence; no narrowing
-without change approval.
+F-01–034 identify design refinements and verification gates. They do not waive binding behavior or authorize candidate
+grants. Project Owner is accountable for decisions; the named specification/component implements the resolution before
+its affected slice. The [Risk and Decision Register](../06-planning/risk-and-decisions.md) tracks follow-up gates and
+linked execution evidence.
 
-<a id="section-16-outstanding-decisions-change-governance"></a>
-
-## 16. Outstanding Decisions & Change Governance
-
-The 34 blueprint audit findings below remain tracked at their stated stage. A recommended disposition is not an approved
-implementation choice; even when a source requirement is clear, the proof/design details remain open. High items block
-affected implementation, not creation of the SDD. No proposed grant becomes active through approval of this document.
-Risk and decision register (Document 19) becomes living owner; this snapshot records architecture review findings and
-should be replaced with stable links when that register exists.
-
-| ID | Severity | Finding | Evidence | Proposed disposition | Resolution stage |
-| --- | --- | --- | --- | --- | --- |
-| F-01 | High | Runtime/package compatibility unproven | 5.5, 5.54; 7.26 | Retain Node 24/PostgreSQL 18 as approved targets; pin only after build/test spike, capture versions and lockfile. | SPIKE-001; 14; kickoff |
-| F-02 | High | Checkout versus Orders orchestration ownership | 5.11–5.14, 5.24, 5.51 | Checkout register owns atomic placement, but order module example locates PlaceOrderUseCase in Orders. Recommend one coordinator in Checkout invoking Orders and Inventory exports; treat location as proposed until confirmed, never two implementations. | 09/13; SPIKE-003 |
-| F-03 | High | Circular logical dependencies possible | 5.12 | Governance depends on Access Control; Orders on Governance; Payments on Orders, Checkout on Orders and other domains. Design actual import graph and exported ports before wiring; use orchestrator/outbox where appropriate, not asynchronous replacement of atomic operations. | 09/14; affected module slices |
-| F-04 | Medium | 19 logical modules but folder tree omits Governance and treats Jobs as infrastructure | 5.12, 5.51 | Preserve both logical modules. Propose explicit Governance module and separate job application interface/infrastructure implementation; reconcile tree rather than invent service deployment. | 09/14; repo kickoff |
-| F-05 | High | Shared transaction propagation is conceptual | 5.14, 5.21–5.24 | Specify transaction-context lifetime and cross-module propagation. No repository may fall back to independent client for participating writes. Verify rollback and absence of orphan reservation/outbox records. | 10; SPIKE-003 |
-| F-06 | High | Lock ordering incomplete across competing workflows | 5.22–5.23; WFS §§05,09,12 | Preserve sorted SKU IDs; define global aggregate lock order, guarded state writes, retry boundaries and deadlock handling in DB design. Test cancellation vs dispatch, confirm vs expiry, refund and return races. | 10; SPIKE-002/003 |
-| F-07 | High | Guest checkout wording in pseudocode risks requiring post-purchase verification | 5.24; FR-007, FR-041; AUT | Use authorized guest cart/checkout context; order-scoped verified session applies to protected post-purchase access. Separate identities and ensure quote/idempotency scope do not leak orders. | 09/11/12 |
-| F-08 | High | Quote persistence, stale cart/version and expiry contract incomplete | 5.24, 5.28 | Revalidate authoritative prices, publication, delivery and stock at placement. Define quote identity, principal binding, version and validity in 10/11; never treat quote as reservation. | 10/11; checkout slice |
-| F-09 | High | Idempotency claim races and request canonicalization not fully specified | 5.25 | Define unique principal/operation/key, canonical hash, pending/conflict behavior, atomic result and safe retry; no invented retention TTL. Same key different payload returns 409. | 10/11; concurrency tests |
-| F-10 | High | Payment initialization versus stock release boundary | 5.24, 5.34, 5.37; CR-001 | Provider call after commit; preserve unknown hold, 15-minute initiation cutoff, 5-minute reconciliation and 60-minute escalation per BRP. Never treat timeout as definitive failure. | 11/12; SPIKE-004/005 |
-| F-11 | High | Sandbox selected but provider capabilities unverified | 5.34, 5.55; 7.52 | Mock is deterministic primary; verify initiation/validation/refund query and idempotency/cancellation support in sandbox spike. Unsupported/unknown outcomes require reconciliation. No real transactions. | SPIKE-004; 11 |
-| F-12 | High | Courier booking timeout and handover evidence | 5.35; WFS §08 | Booking and physical handover differ; reconcile unknown booking before retry, cancel/resolve before packed cancellation. No duplicate dispatch or stock consumption. Live API deferred. | 10/11; fulfillment slice |
-| F-13 | High | Refund obligation, execution and attempt representation incomplete | 5.36; WFS §12; CR-005 | Commit obligation and lock refundable balance; provider call outside transaction; unresolved/failed remain accountable. Define attempt representation and safe retry/query/manual evidence before execution. | 10/11; after-sales slice |
-| F-14 | High | Outbox/job scheduling responsibility overlaps | 5.24, 5.37 | Source placement inserts required durable jobs while dispatcher creates jobs from outbox. Establish single logical dedupe identity and ownership for each scheduled effect. Do not drop required expiry scheduling. | 09/10; SPIKE-005 |
-| F-15 | High | Worker lease token absent from principal-column sketch | 5.17 Schema J, 5.37 | Schema lists lease_until but algorithm requires lease token and guarded completion. Document 10 must specify fencing token, recovery, constraints and stale-worker tests. | 10; SPIKE-005 |
-| F-16 | High | At-least-once delivery cannot imply exactly-once external effects | 5.37–5.38 | Document retry/dead-letter/unresolved distinction, idempotent consumer and provider query semantics. Operator recovery authority follows AUT, not queue access. | 09/10/12; SPIKE-005 |
-| F-17 | High | Stored vs derived state and settlement representation open | 5.17, 4.22–4.27; WFS | Preserve eight logical domains. Decide aggregate ownership and storage/projection in DB design; no invented final settlement enum or single order-status source for all domains. | 10; finance slice |
-| F-18 | High | Monetary representation vs per-unit and weighted-average residual precision | 5.15, 5.17; CR-005; ADR-025 | BIGINT minor units and decimal strings fixed; define deterministic per-unit residuals, cost rounding and reversal tests. Do not assume arithmetic float or unapproved accounting rule. | 10/11; finance tests |
-| F-19 | High | Refund/return/stock constraints not executable schema | 5.17–5.18 | Principal columns/ERD and example SQL are design-only. Define exact keys, FK, CHECK, partial uniqueness, transaction guards, migrations and historical deletion policy. | 10; relevant slice |
-| F-20 | High | Mandatory policy content can be lost with optional CMS | 5.17 Schema I, 5.27; FR-094 effective | Content owns mandatory published policy management; explicit API contract and permission checks independent of banner/campaign features. Do not add unapproved grant. | 09/11/12; policy slice |
-| F-21 | High | 19 candidate grants remain unapproved | AUT §14; 5.32 | Deny candidates. Do not use service/worker accounts or endpoint access to bypass explicit decision. Resolve relevant action/field scope and independent approver before affected mandatory features. | 08 decision; 12/19 |
-| F-22 | High | Session audience, CSRF and proxy routing interaction not verified | 5.30–5.33, 5.43 | Separate staff/customer/guest scopes; secure cookies, independent CSRF, revocation and current permissions. Specify forwarding/trusted proxy and origin behavior, cross-context tests. | 12; SPIKE-006 |
-| F-23 | High | Public/private asset isolation and upload cleanup incomplete | 5.39 | Validated private staging, immutable generated keys, signed URL authorization and TTL per source. Define orphan cleanup, attach consistency, failure paths and private evidence retention. | 10/11/12; SPIKE-007 |
-| F-24 | Medium | Search semantics and Bengali quality not proven | 5.40 | Use PostgreSQL normalized text/full-text/trigram candidate; test multilingual queries, variant filters, stable cursor, indexes. No guarantee of Bengali stemming. | 10/11; catalog slice |
-| F-25 | High | Cache invalidation cannot substitute authoritative availability | 5.9–5.10, 5.41 | Specify publication invalidation and fresh stock/pricing checks; no shared cache for checkout, account or admin sensitive data. Verify unpublished content removal and no cross-principal cache leakage. | 09/11/12; catalog/checkout slices |
-| F-26 | Medium | Optional wishlist and review ownership not explicit | 5.12, 5.17; FR-016/100 | Identify explicit module owner during optional-feature design; do not create mandatory modules or move these features into MVP. | 09/10/11; enhancement |
-| F-27 | Medium | Frontend route tree not complete screen inventory | 5.51; Phase 06 | One web app with route groups; use approved logical views and states (56 not 56 routes) in UI spec. Typed API client generated from OpenAPI; avoid duplicated domain logic. | 11/15/16; UI slices |
-| F-28 | High | Single-host availability and sizing unvalidated | 5.43–5.45; NFR-022 | Preserve 2–4 vCPU, 8 GB, 60–80 GB starting proposal, off-host assets/backups, private network. Benchmark/resize; no HA or achieved availability assertion. | 17/operations; SPIKE-008 |
-| F-29 | High | Backup restore and external reconciliation need rehearsal | 5.48; 7.52 | Daily encrypted off-host copies, target RPO/RTO, writes restricted during restore, compatible app, reconcile payment/refund/inventory facts. Demonstrate restore before release. | 12/21/operations |
-| F-30 | High | CI migration/rollback not yet implemented | 5.46, 7.51 | Dedicated migration step, immutable images, staging checks, approval, backup and schema-specific recovery; no startup migrations per replica or automatic schema rollback assumption. | 14/17/operations |
-| F-31 | Medium | Performance and quality targets lack evidence | 5.42, 5.49–5.50; SRS §5 | Preserve dataset/workload, device and latency targets; use real PostgreSQL for locking tests; define measured conditions in 21. Do not count design or test spec as passing tests. | 21; performance/security/recovery testing |
-| F-32 | Medium | Source traceability subset and ADR narratives incomplete | 5.52, 5.56 | 26 ADR rows but only one complete narrative shown; 12 high-risk design rows not full 171-requirement traceability. Preserve original IDs, expand in 13/20; do not claim completed coverage. | 13/20 |
-| F-33 | Medium | Documentation layout conflicts with approved lean repo structure | 5.51, 7.54; current agreement | Keep apps/packages/infra/tests structure; replace old docs folder proposal with approved responsibility-based docs, ADR directory under 04-architecture. Existing docs status headers are historical; owner approvals govern. | 09/14; repo kickoff |
-| F-34 | High | Retention and commercial obligations not fully resolved | 5.55; BRP; SRS | Demo retention and no-live-transaction restrictions remain. Separate provider secrets, commercial tax/consumer/privacy review and actual merchant readiness; no legal compliance claim. | 12/19/operations; before commercial launch |
-
-### Source risk and open-issue references
-
-_Source: `SHAAJ.md`, physical lines 8097–8110._
+| ID | Severity | Finding | Proposed disposition | Resolution stage |
+| --- | --- | --- | --- | --- |
+| F-01 | High | Runtime/package compatibility unproven | Retain Node 24/PostgreSQL 18 as approved targets; pin only after build/test spike, capture versions and lockfile. | SPIKE-001; Engineering Standards; kickoff |
+| F-02 | High | Checkout versus Orders orchestration ownership | Checkout register owns atomic placement, but order module example locates PlaceOrderUseCase in Orders. Recommend one coordinator in Checkout invoking Orders and Inventory exports; treat location as proposed until confirmed, never two implementations. | Software Design/ADRs; SPIKE-003 |
+| F-03 | High | Circular logical dependencies possible | Governance depends on Access Control; Orders on Governance; Payments on Orders, Checkout on Orders and other domains. Design actual import graph and exported ports before wiring; use orchestrator/outbox where appropriate, not asynchronous replacement of atomic operations. | Software Design/Engineering Standards; affected module slices |
+| F-04 | Medium | 19 logical modules but folder tree omits Governance and treats Jobs as infrastructure | Preserve both logical modules. Propose explicit Governance module and separate job application interface/infrastructure implementation; reconcile tree rather than invent service deployment. | Software Design/Engineering Standards; repo kickoff |
+| F-05 | High | Shared transaction propagation is conceptual | Specify transaction-context lifetime and cross-module propagation. No repository may fall back to independent client for participating writes. Verify rollback and absence of orphan reservation/outbox records. | Database Design; SPIKE-003 |
+| F-06 | High | Lock ordering incomplete across competing workflows | Preserve sorted SKU IDs; define global aggregate lock order, guarded state writes, retry boundaries and deadlock handling in DB design. Test cancellation vs dispatch, confirm vs expiry, refund and return races. | Database Design; SPIKE-002/003 |
+| F-07 | High | Guest checkout wording in pseudocode risks requiring post-purchase verification | Use authorized guest cart/checkout context; order-scoped verified session applies to protected post-purchase access. Separate identities and ensure quote/idempotency scope do not leak orders. | Software Design/API Design/Security Design |
+| F-08 | High | Quote persistence, stale cart/version and expiry contract incomplete | Revalidate authoritative prices, publication, delivery and stock at placement. Define quote identity, principal binding, version and validity in 10/11; never treat quote as reservation. | Database Design/API Design; checkout slice |
+| F-09 | High | Idempotency claim races and request canonicalization not fully specified | Define unique principal/operation/key, canonical hash, pending/conflict behavior, atomic result and safe retry; no invented retention TTL. Same key different payload returns 409. | Database Design/API Design; concurrency tests |
+| F-10 | High | Payment initialization versus stock release boundary | Provider call after commit; preserve unknown hold, 15-minute initiation cutoff, 5-minute reconciliation and 60-minute escalation per BRP. Never treat timeout as definitive failure. | API Design/Security Design; SPIKE-004/005 |
+| F-11 | High | Sandbox selected but provider capabilities unverified | Mock is deterministic primary; verify initiation/validation/refund query and idempotency/cancellation support in sandbox spike. Unsupported/unknown outcomes require reconciliation. No real transactions. | SPIKE-004; API Design |
+| F-12 | High | Courier booking timeout and handover evidence | Booking and physical handover differ; reconcile unknown booking before retry, cancel/resolve before packed cancellation. No duplicate dispatch or stock consumption. Live API deferred. | Database Design/API Design; fulfillment slice |
+| F-13 | High | Refund obligation, execution and attempt representation incomplete | Commit obligation and lock refundable balance; provider call outside transaction; unresolved/failed remain accountable. Define attempt representation and safe retry/query/manual evidence before execution. | Database Design/API Design; after-sales slice |
+| F-14 | High | Outbox/job scheduling responsibility overlaps | Both direct scheduling and outbox dispatch are possible scheduling paths. Establish single logical dedupe identity and ownership for each scheduled effect. Do not drop required expiry scheduling. | Software Design/Database Design; SPIKE-005 |
+| F-15 | High | Worker lease token absent from principal-column sketch | Schema lists lease_until but algorithm requires lease token and guarded completion. [Database Design](database-design.md) must specify fencing token, recovery, constraints and stale-worker tests. | Database Design; SPIKE-005 |
+| F-16 | High | At-least-once delivery cannot imply exactly-once external effects | Document retry/dead-letter/unresolved distinction, idempotent consumer and provider query semantics. Operator recovery authority follows AUT, not queue access. | Software Design/Database Design/Security Design; SPIKE-005 |
+| F-17 | High | Stored vs derived state and settlement representation open | Preserve eight logical domains. Decide aggregate ownership and storage/projection in DB design; no invented final settlement enum or single order-status source for all domains. | Database Design; finance slice |
+| F-18 | High | Monetary representation vs per-unit and weighted-average residual precision | BIGINT minor units and decimal strings fixed; define deterministic per-unit residuals, cost rounding and reversal tests. Do not assume arithmetic float or unapproved accounting rule. | Database Design/API Design; finance tests |
+| F-19 | High | Refund/return/stock constraints not executable schema | Principal columns/ERD and example SQL are design-only. Define exact keys, FK, CHECK, partial uniqueness, transaction guards, migrations and historical deletion policy. | Database Design; relevant slice |
+| F-20 | High | Mandatory policy content can be lost with optional CMS | Content owns mandatory published policy management; explicit API contract and permission checks independent of banner/campaign features. Do not add unapproved grant. | Software Design/API Design/Security Design; policy slice |
+| F-21 | High | 19 pending action decisions remain unapproved | Deny candidates. Do not use service/worker accounts or endpoint access to bypass explicit decision. Resolve relevant action/field scope and independent approver before affected mandatory features. | Authorization decision; Security Design/[Risk and Decision Register](../06-planning/risk-and-decisions.md) |
+| F-22 | High | Session audience, CSRF and proxy routing interaction not verified | Separate staff/customer/guest scopes; secure cookies, independent CSRF, revocation and current permissions. Specify forwarding/trusted proxy and origin behavior, cross-context tests. | Security Design; SPIKE-006 |
+| F-23 | High | Public/private asset isolation and upload cleanup incomplete | Validated private staging, immutable generated keys, signed URL authorization and the specified URL lifetime. Define orphan cleanup, attach consistency, failure paths and private evidence retention. | Database Design/API Design/Security Design; SPIKE-007 |
+| F-24 | Medium | Search semantics and Bengali quality not proven | Use PostgreSQL normalized text/full-text/trigram candidate; test multilingual queries, variant filters, stable cursor, indexes. No guarantee of Bengali stemming. | Database Design/API Design; catalog slice |
+| F-25 | High | Cache invalidation cannot substitute authoritative availability | Specify publication invalidation and fresh stock/pricing checks; no shared cache for checkout, account or admin sensitive data. Verify unpublished content removal and no cross-principal cache leakage. | Software Design/API Design/Security Design; catalog/checkout slices |
+| F-26 | Medium | Optional wishlist and review ownership not explicit | Identify explicit module owner during optional-feature design; do not create mandatory modules or move these features into MVP. | Software Design/Database Design/API Design; enhancement |
+| F-27 | Medium | Frontend route tree not complete screen inventory | One web app with route groups; use approved logical views and states (56 not 56 routes) in UI spec. Typed API client generated from OpenAPI; avoid duplicated domain logic. | API Design/[UI/UX Specification](../05-design/ui-ux-specification.md)/[Design System](../05-design/design-system.md); UI slices |
+| F-28 | High | Single-host availability and sizing unvalidated | Preserve 2–4 vCPU, 8 GB, 60–80 GB starting proposal, off-host assets/backups, private network. Benchmark/resize; no HA or achieved availability assertion. | [Development Plan](../06-planning/development-plan.md)/operations; SPIKE-008 |
+| F-29 | High | Backup restore and external reconciliation need rehearsal | Daily encrypted off-host copies, target RPO/RTO, writes restricted during restore, compatible app, reconcile payment/refund/inventory facts. Demonstrate restore before release. | Security Design/[Test Plan](../07-quality/test-plan.md)/operations |
+| F-30 | High | CI migration/rollback not yet implemented | Dedicated migration step, immutable images, staging checks, approval, backup and schema-specific recovery; no startup migrations per replica or automatic schema rollback assumption. | Engineering Standards/[Development Plan](../06-planning/development-plan.md)/operations |
+| F-31 | Medium | Performance and quality targets lack evidence | Preserve dataset/workload, device and latency targets; use real PostgreSQL for locking tests; define measured conditions in Test Plan. Do not count design or test spec as passing tests. | [Test Plan](../07-quality/test-plan.md); performance/security/recovery testing |
+| F-32 | Medium | Decision and verification traceability | All 26 ADR narratives and the full requirement index are documented. Component-to-executable-test evidence remains pending; maintain the Traceability Matrix as implementation progresses. | ADRs/Traceability Matrix |
+| F-33 | Medium | Repository-to-design layout alignment | Use the responsibility-based doc/ tree and preserve apps/packages/infra/tests boundaries. Verify actual module placement and imports against the intended structure before affected slices. | Software Design/Engineering Standards; repo kickoff |
+| F-34 | High | Retention and commercial obligations not fully resolved | Demo retention and no-live-transaction restrictions remain. Separate provider secrets, commercial tax/consumer/privacy review and actual merchant readiness; no legal compliance claim. | Security Design/[Risk and Decision Register](../06-planning/risk-and-decisions.md)/operations; before commercial launch |
 
 | Risk | Severity | Mitigation |
 | ----------------------------------------------- | -------- | ------------------------------------------------------- |
@@ -1328,149 +1091,41 @@ _Source: `SHAAJ.md`, physical lines 8097–8110._
 | Infrastructure fails performance targets | Medium | Benchmark, optimize and resize |
 | Framework version incompatibility | Medium | Compatibility spike and pinned dependencies |
 
-_Source: `SHAAJ.md`, physical lines 8131–8140._
+## References
 
-| Issue ID | Phase 05 outcome |
-| ------------------------------------------- | ---------------------------------------------------------------- |
-| OI-001 — Technology stack | Selected; compatibility verification pending |
-| OI-002 — Payment provider | Mock and SSLCOMMERZ sandbox selected; API access/testing pending |
-| OI-003 — Courier provider | Pathao sandbox selected; mock/manual fallback; live provider deferred |
-| OI-008 — Data retention | Technical design proposed; commercial/legal retention unresolved |
-| OI-009 — Performance testing infrastructure | Deferred to Phase 07–09 |
-| OI-010 — Budget and timeline | Deferred to Phase 07 |
-| OI-011 — Brand identity | Next phase |
-| OI-012 — Commercial compliance | Required before real commercial launch |
-
-The source eight open-issue rows above are historical Phase 05 outcomes. Brand identity and timeline were subsequently
-planned in Phases 06–07; no actual performance/compatibility/provider/commercial evidence is implied. Legal retention
-remains unresolved. Delivery zone and financial residual definitions remain in BRP/SRS gap registers. Maintain decision
-status in Document 19. Changes affecting business behavior require CR, owner approval and SRS/BRP/WFS/UCS/AUT impact
-analysis; design-only changes require ADR/design review. Coordinate physical schema, API contract, migration,
-authorization and tests with changes; do not silently change baseline or grant scope. Routine renames do not require SDD
-edits unless module boundaries or architectural decisions change.
-
-### Ownership boundaries and maintenance
-
-| Information | Authoritative destination |
+| Reference | Responsibility |
 | --- | --- |
-| Business requirements and policies | BRD/BRP |
-| Functional/non-functional/data/interface obligations | SRS v1.1 |
-| Actors, use case narratives, logical workflows and transitions | SAD/UCS/WFS |
-| Staff roles, grants, candidate decisions | AUT; candidate grants remain denied |
-| Architecture, module ownership, orchestration and technical patterns | SDD |
-| Column-level schema, constraints, indexes, physical transactions | Document 10; schema and migrations executable truth |
-| Endpoint definitions, request/response/error contracts | Document 11; OpenAPI executable contract and generated clients |
-| Threats, session/MFA details, control design and verification | Document 12; SEC-001–018 |
-| Decision context, alternatives, consequences and revisit criteria | Document 13; ADR-001–026 |
-| Coding/testing conventions, repository practices, CI implementation | Document 14 |
-| UI views, flows, component/design token specifications | Documents 15–16 |
-| Effort, sequence, backlog and risks/decisions | Documents 17–19; live issues |
-| Full requirements-to-component-to-test links | Document 20 |
-| Test strategy, test specs, executable evidence | Document 21 and subsequent test artifacts |
-| Operational runbooks, actual deployment/recovery configuration | Later operations docs / infra files |
+| [Project Charter](../01-product/project-charter.md) | Scope, objectives and governance |
+| [Business Requirements](../01-product/business-requirements.md) | Operating model and business needs |
+| [Business Rules](../01-product/business-rules.md) | Policies, timing and invariants |
+| [SRS](../02-requirements/srs.md) | Initial 171-requirement specification, priorities and acceptance criteria |
+| [Traceability Matrix](../02-requirements/traceability-matrix.md) | Requirement-to-design and verification relationships |
+| [System Analysis](../03-system-analysis/system-analysis.md) | Actors, domains and logical flows |
+| [Use Cases](../03-system-analysis/use-cases.md) | Interaction and exception paths |
+| [Workflows](../03-system-analysis/workflows.md) | Independent lifecycles and transition guards |
+| [Authorization](../03-system-analysis/authorization.md) | Effective resource–action grants and pending decisions |
+| [Database Design](database-design.md) | Persistence, integrity and transaction design |
+| [API Design](api-design.md) | Operation contracts and interface gaps |
+| [Security Design](security-design.md) | Threats, controls and security verification |
+| [Architecture Decision Records](adr/README.md) | Decision rationale, consequences and revisit criteria |
+| [Engineering Standards](engineering-standards.md) | Engineering conventions and delivery gates |
 
-Change the SDD only when design responsibility, interface boundary, architecture constraints, reliability model or
-approved technical direction changes. Routine implementation tasks and class renaming do not require architectural
-document edits unless boundary or ADR changes. Use a formal change request for requirements/scope changes; ADR updates
-for technical decisions; explicit owner authorization for grants. Maintain one decision register and avoid duplicating
-complete tables in multiple normative docs.
+[UI/UX Specification](../05-design/ui-ux-specification.md) and [Design System](../05-design/design-system.md) define
+views and reusable design contracts. [Development Plan](../06-planning/development-plan.md),
+[Product Backlog](../06-planning/product-backlog.md) and
+[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning.
+[Test Plan](../07-quality/test-plan.md) defines verification strategy and acceptance gates. Implementation evidence
+belongs to the relevant test and release records.
 
-<a id="section-17-approval"></a>
+## Architecture Glossary
 
-## 17. Approval
-
-The Project Owner approved the original Phase 05 and this document's blueprint. Review accepts the consolidated
-architecture, source-preserved registers, reconstructed diagrams and explicitly identified unresolved decisions; it does
-not prove compatibility, security, performance, recovery, provider capability or implementation readiness for every
-feature. No candidate permission or unresolved parameter is approved by implication.
-
-| Review item | Status |
+| Term | Meaning |
 | --- | --- |
-| Original Phase 05 architecture | Approved historical baseline |
-| SDD blueprint | Approved |
-| Standalone SDD | Approved |
-| Technical feasibility and executable validation | Pending |
-| Mermaid diagram rendering | Not tested |
-| Commercial compliance | Unverified / future |
-
-<a id="section-appendix-a-original-phase-05-source-index"></a>
-
-## Appendix A — Original Phase 05 source index
-
-Numbers in the destination column refer to SDD section numbers where applicable; specialist document numbers are
-identified by the ownership table in §8. Original source sections remain historical.
-
-| Source section | Title | Physical lines | Destination (SDD section and/or specialist doc) |
-| --- | --- | --- | --- |
-| 5.1 | Approved project baseline | 5955–5969 | 00 |
-| 5.2 | System Design roadmap | 5970–6010 | 00 / Appendix A |
-| 5.3 | Architectural design drivers | 6011–6033 | 01 |
-| 5.4 | Architecture style evaluation | 6034–6059 | 02 |
-| 5.5 | Technology stack selection | 6060–6189 | 02 |
-| 5.6 | Technologies intentionally excluded | 6190–6208 | 02 |
-| 5.7 | System architecture diagram | 6209–6212 | 03 |
-| 5.8 | Application containers | 6213–6227 | 03 |
-| 5.9 | Frontend architecture | 6228–6258 | 04 |
-| 5.10 | Frontend state management | 6259–6275 | 04 |
-| 5.11 | Backend layered architecture | 6276–6313 | 05 |
-| 5.12 | Backend module responsibilities | 6314–6345 | 05–06 |
-| 5.13 | Architectural design patterns | 6346–6362 | 05 |
-| 5.14 | Critical application service design | 6363–6393 | 06 |
-| 5.15 | Database architecture | 6394–6432 | 07 / 10 |
-| 5.16 | Core Entity Relationship Diagram (ERD) | 6433–6436 | 10 |
-| 5.17 | Database schema register | 6437–6590 | 10 |
-| 5.18 | Database constraints and integrity | 6591–6675 | 10 |
-| 5.19 | Indexing strategy | 6676–6698 | 10 |
-| 5.20 | Database normalization strategy | 6699–6708 | 10 |
-| 5.21 | Transaction boundary design | 6709–6725 | 07 / 10 |
-| 5.22 | Concurrency-safe inventory reservation | 6726–6800 | 07 / 10 |
-| 5.23 | Transaction isolation and locking | 6801–6817 | 07 / 10 |
-| 5.24 | Order placement algorithm | 6818–6862 | 06–07 |
-| 5.25 | Idempotency architecture | 6863–6899 | 10 / 10–11 (documents) |
-| 5.26 | REST API conventions | 6900–6921 | 08 / 11 |
-| 5.27 | API endpoint register | 6922–7089 | 11 |
-| 5.28 | Checkout API contract | 7090–7167 | 11 |
-| 5.29 | API error contract | 7168–7205 | 11 |
-| 5.30 | Authentication strategy | 7206–7255 | 08 / 12 |
-| 5.31 | Guest order access | 7256–7269 | 08 / 12 |
-| 5.32 | Authorization implementation | 7270–7300 | 08 / AUT / 12 |
-| 5.33 | Threat modeling — STRIDE | 7301–7338 | 12 |
-| 5.34 | Payment provider selection | 7339–7378 | 09 |
-| 5.35 | Courier integration | 7379–7392 | 09 |
-| 5.36 | Refund architecture | 7393–7418 | 09 |
-| 5.37 | Durable background job architecture | 7419–7482 | 10 |
-| 5.38 | Domain event register | 7483–7504 | 10 |
-| 5.39 | File and media storage | 7505–7545 | 11 / 10–12 (documents) |
-| 5.40 | Product search architecture | 7546–7564 | 11 / 10 |
-| 5.41 | Caching strategy | 7565–7580 | 11 |
-| 5.42 | Performance budget | 7581–7610 | 13 |
-| 5.43 | Deployment architecture | 7611–7620 | 12 |
-| 5.44 | Environment strategy | 7621–7663 | 12 |
-| 5.45 | Preliminary infrastructure sizing | 7664–7679 | 12 |
-| 5.46 | CI/CD architecture | 7680–7719 | 12 / 14 |
-| 5.47 | Logging and monitoring | 7720–7754 | 13 |
-| 5.48 | Backup and disaster recovery | 7755–7774 | 13 / operations |
-| 5.49 | Testing strategy | 7775–7792 | 13 / 21 |
-| 5.50 | Critical design verification matrix | 7793–7815 | 15 / 21 |
-| 5.51 | Monorepo structure | 7816–8011 | 14 / 14 (document) |
-| 5.52 | ADR register | 8012–8094 | 15 / 13 (document) |
-| 5.53 | Technical risk register | 8095–8111 | 16 / 19 |
-| 5.54 | Technical spikes before implementation | 8112–8128 | 15 / 17 |
-| 5.55 | Open issues status | 8129–8141 | 16 / 19 |
-| 5.56 | Requirements-to-design traceability | 8142–8162 | 15 / 20 |
-| 5.57 | Phase 05 summary | 8163–8212 | 00 / 15 |
-| 5.58 | Final technical specification | 8213–8286 | 02 / 15–17 |
-
-<a id="section-appendix-b-documentation-validation-and-source-limitations"></a>
-
-## Appendix B — Documentation validation and source limitations
-
-The source tables in this document were preserved from the approved blueprint, with source ranges referencing the
-original conversation. Mixed Bangla/English rationale cells were translated into English without changing selections.
-The actual source includes 10 rendering-strategy and 8 frontend-state rows (the blueprint outline understated them as 9
-and 7); all actual rows are retained. Reconstructed Mermaid views represent the textual design, not recovered original
-images. Module responsibility elaboration, gap dispositions and diagram arrows are analysis-derived; no unapproved
-implementation decision is made operative. Runtime tests, package/provider validation, legal review and actual diagram
-rendering remain pending. Original Phase 05 approval is at physical line 8426 of SHAAJ.md. Source physical line ranges
-refer to that export, not this document. Specialist source registers are indexed in Appendix A and remain available in
-SHAAJ.md; do not maintain multiple independent normative copies.
+| Container | A runtime process or data service, not a business domain |
+| Module | A logical owner of business facts and exported operations |
+| Transaction context | One local database transaction shared by all participating writes |
+| Durable intent | Persisted work that survives process failure |
+| Outbox | Events committed atomically with business facts |
+| Reconciliation | Establishing an uncertain external result before further effects |
+| Logical state | Business lifecycle governed by Workflows, independent of physical storage |
+| Accepted selection | Chosen architecture decision with separate validation obligations |
