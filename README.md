@@ -40,13 +40,13 @@ storefront and staff tools.
 
 The portfolio environment uses synthetic records, mock or supported sandbox payments, and mock/manual courier
 operations. Commercial transactions and real dispatch sit outside this release scope. The
-[Project Charter](doc/01-product/project-charter.md) explains the project's purpose and boundaries; the
-[Business Requirements](doc/01-product/business-requirements.md) document explains the modeled retailer.
+[Project Charter](docs/01-product/project-charter.md) explains the project's purpose and boundaries; the
+[Business Requirements](docs/01-product/business-requirements.md) document explains the modeled retailer.
 
 ## Product Scope
 
-The following is the planned product scope. Implementation acceptance follows the [SRS](doc/02-requirements/srs.md)
-and [Business Rules](doc/01-product/business-rules.md).
+The following is the planned product scope. Implementation acceptance follows the [SRS](docs/02-requirements/srs.md)
+and [Business Rules](docs/01-product/business-rules.md).
 
 | Customer storefront | Staff operations |
 | --- | --- |
@@ -60,7 +60,7 @@ and [Business Rules](doc/01-product/business-rules.md).
 Optional saved addresses, low-stock alerts, support notes, promotions, merchandising and reporting follow the Should
 release. Wishlist, CSV export and verified-purchase reviews follow the Could release. Mandatory policy management,
 operational queues and financial facts remain part of the MVP. See the
-[Product Backlog](doc/06-planning/product-backlog.md) for all 20 epics and 101 work items.
+[Product Backlog](docs/06-planning/product-backlog.md) for all 20 epics and 101 work items.
 
 ## Engineering Focus
 
@@ -77,8 +77,8 @@ operational queues and financial facts remain part of the MVP. See the
 - **Evidence-backed delivery:** meaningful rule, database, API and journey tests, measured quality targets and a clean
   restore exercise before the relevant release acceptance.
 
-These are design and acceptance commitments. The [Test Plan](doc/07-quality/test-plan.md) defines the verification
-strategy; the [Traceability Matrix](doc/02-requirements/traceability-matrix.md) connects all 171 requirements to their
+These are design and acceptance commitments. The [Test Plan](docs/07-quality/test-plan.md) defines the verification
+strategy; the [Traceability Matrix](docs/02-requirements/traceability-matrix.md) connects all 171 requirements to their
 business, design, work and verification context.
 
 ## Architecture
@@ -111,9 +111,9 @@ storage or commerce behavior.
 | Planned runtime and release services | PostgreSQL-backed worker, S3-compatible storage, Docker Compose and Nginx |
 | Planned verification tools | Playwright, k6, axe-core/manual accessibility checks, security scans and recovery drills |
 
-Explore the [Software Design](doc/04-architecture/software-design.md),
-[Database Design](doc/04-architecture/database-design.md), [API Design](doc/04-architecture/api-design.md) and
-[Architecture Decision Records](doc/04-architecture/adr/README.md) for contracts and trade-offs. Actual versions and
+Explore the [Software Design](docs/04-architecture/software-design.md),
+[Database Design](docs/04-architecture/database-design.md), [API Design](docs/04-architecture/api-design.md) and
+[Architecture Decision Records](docs/04-architecture/adr/README.md) for contracts and trade-offs. Actual versions and
 scripts live in the repository manifests and lockfile.
 
 ## Delivery Status
@@ -189,7 +189,7 @@ pnpm build
 These are declared workspace commands. API test/build tasks generate Prisma Client through Turborepo. Root test
 success does not imply browser or commerce acceptance: the web package currently has no test script, and complete
 domain suites remain to be implemented. A clean-machine run must be recorded separately. The
-[Developer Guide blueprint](doc/09-guides/developer-guide.md) reserves the future verified onboarding and workflow
+[Developer Guide blueprint](docs/09-guides/developer-guide.md) reserves the future verified onboarding and workflow
 guide.
 
 ## Repository Layout
@@ -224,21 +224,21 @@ shaaj/
 
 <a id="section-approved-documentation-baseline"></a>
 
-The [documentation register](doc/README.md) is the preparation index: **21 approved foundational documents** and
+The [documentation register](docs/README.md) is the preparation index: **21 approved foundational documents** and
 **nine future-document blueprints**. Blueprints define the intended structure; their completed content, evidence and
 approval remain pending. Each completed document starts at version 1.0.
 
 | To understand… | Start here |
 | --- | --- |
-| Purpose and business context | [Project Charter](doc/01-product/project-charter.md) · [Business Requirements](doc/01-product/business-requirements.md) |
-| Product behavior and policy | [SRS](doc/02-requirements/srs.md) · [Business Rules](doc/01-product/business-rules.md) |
-| User journeys and access | [Use Cases](doc/03-system-analysis/use-cases.md) · [Authorization](doc/03-system-analysis/authorization.md) · [Workflows](doc/03-system-analysis/workflows.md) |
-| System decisions | [Software Design](doc/04-architecture/software-design.md) · [Security Design](doc/04-architecture/security-design.md) · [ADRs](doc/04-architecture/adr/README.md) |
-| Interface behavior and visual language | [UI/UX Specification](doc/05-design/ui-ux-specification.md) · [Design System](doc/05-design/design-system.md) |
-| Delivery and acceptance | [Development Plan](doc/06-planning/development-plan.md) · [Product Backlog](doc/06-planning/product-backlog.md) · [Test Plan](doc/07-quality/test-plan.md) |
+| Purpose and business context | [Project Charter](docs/01-product/project-charter.md) · [Business Requirements](docs/01-product/business-requirements.md) |
+| Product behavior and policy | [SRS](docs/02-requirements/srs.md) · [Business Rules](docs/01-product/business-rules.md) |
+| User journeys and access | [Use Cases](docs/03-system-analysis/use-cases.md) · [Authorization](docs/03-system-analysis/authorization.md) · [Workflows](docs/03-system-analysis/workflows.md) |
+| System decisions | [Software Design](docs/04-architecture/software-design.md) · [Security Design](docs/04-architecture/security-design.md) · [ADRs](docs/04-architecture/adr/README.md) |
+| Interface behavior and visual language | [UI/UX Specification](docs/05-design/ui-ux-specification.md) · [Design System](docs/05-design/design-system.md) |
+| Delivery and acceptance | [Development Plan](docs/06-planning/development-plan.md) · [Product Backlog](docs/06-planning/product-backlog.md) · [Test Plan](docs/07-quality/test-plan.md) |
 
 Open permissions, provider contracts, financial residuals and measurement choices retain their status in the
-[Risk and Decision Register](doc/06-planning/risk-and-decisions.md). A document link or approved plan does not close
+[Risk and Decision Register](docs/06-planning/risk-and-decisions.md). A document link or approved plan does not close
 an implementation gate.
 
 ## Ownership and Attribution
