@@ -1,63 +1,68 @@
 # SHAAJ — API Design Specification
 
-**Document ID:** SHAAJ-API-001 | **Version:** 1.0 | **Status:** Approved · [approval register](../../README.md#section-approved-documentation-baseline).
-**Owner:** Project Owner / Solo Developer | **Repository:** `docs/04-architecture/api-design.md`
-
-## Contents
-
-- [00. Document Control](#section-00-document-control)
-- [01. API Scope and Architecture](#section-01-api-scope-and-architecture)
-- [02. Shared Contract Conventions](#section-02-shared-contract-conventions)
-- [03. Authentication and Authorization](#section-03-authentication-and-authorization)
-- [04. Authentication and Customer API](#section-04-authentication-and-customer-api)
-- [05. Public Catalog API](#section-05-public-catalog-api)
-- [06. Cart and Checkout API](#section-06-cart-and-checkout-api)
-- [07. Admin Catalog and Inventory API](#section-07-admin-catalog-and-inventory-api)
-- [08. Admin Orders and Finance API](#section-08-admin-orders-and-finance-api)
-- [09. Admin After-sales and Management API](#section-09-admin-after-sales-and-management-api)
-- [10. Marketing, Content and Reporting API](#section-10-marketing-content-and-reporting-api)
-- [11. Integration and Health API](#section-11-integration-and-health-api)
-- [12. Critical Contract and Idempotency Design](#section-12-critical-contract-and-idempotency-design)
-- [13. Endpoint Gap and Reconciliation Register](#section-13-endpoint-gap-and-reconciliation-register)
-- [14. OpenAPI, Client and Version Management](#section-14-openapi-client-and-version-management)
-- [15. Verification and Traceability](#section-15-verification-and-traceability)
-- [16. Approval and Maintenance](#section-16-approval-and-maintenance)
-- [Appendix A — Original source traceability](#section-appendix-a-original-source-traceability)
-
-<a id="section-00-document-control"></a>
-
-## 00. Document Control
-
-The API register covers 124 method-and-path combinations from 108 source rows. Each entry connects an operation to its
-access rules and expected behavior. Field types, response projections and status codes are design proposals unless
-identified as source examples. Candidate routes and permissions require separate approval. Executable OpenAPI contracts
-and runtime checks are pending.
-
-**Precedence:** SRS v1.1 owns software obligations and release scope; BRP owns normative business policies; AUT owns
-access grants; WFS owns states; DBD owns persistence design; SDD owns architectural boundaries; this document owns API
-design and interface behavior. Conflicts require an explicit decision, not silent replacement. Future executable OpenAPI
-and reviewed DTOs own exact wire contracts. Historical source and original rows are preserved for traceability.
-
-| Reference | Repository location |
+| Document information | Value |
 | --- | --- |
-| Project Charter | [Project Charter](../01-product/project-charter.md) |
-| BRD | [Business Requirements](../01-product/business-requirements.md) |
-| BRP | [Business Rules](../01-product/business-rules.md) |
-| SRS v1.1 | [SRS](../02-requirements/srs.md) |
-| SAD | [System Analysis](../03-system-analysis/system-analysis.md) |
-| UCS | [Use Cases](../03-system-analysis/use-cases.md) |
-| WFS | [Workflows](../03-system-analysis/workflows.md) |
-| AUT | [Authorization](../03-system-analysis/authorization.md) |
-| SDD | [Software Design](software-design.md) |
-| DBD | [Database Design](database-design.md) |
-| Original source | SHAAJ.md, Phase 05 §§5.25–5.42 and §5.50; blueprint source map in Appendix A |
+| Document ID | SHAAJ-API-001 |
+| Version | 1.0 |
+| Status | Approved |
+| Owner and author | Project Owner / Solo Developer |
+| Phase | 05 — System Design |
+| Prepared | 12 December 2026 |
 
-<a id="section-01-api-scope-and-architecture"></a>
+## Document Control
 
-## 01. API Scope and Architecture
+### Revision history
 
-The Next.js customer storefront and administration portal consume the NestJS resource-oriented API under `/api/v1`. The
-19 logical backend modules and their boundaries are defined in SDD; API handlers invoke authorized application
+| Version | Date | Description | Status |
+| --- | --- | --- | --- |
+| 1.0 | 12 December 2026 | Initial issue | Approved |
+
+### Review and approval
+
+| Version | Approver | Decision | Approval date |
+| --- | --- | --- | --- |
+| 1.0 | Project Owner | Approved | 12 December 2026 |
+
+Approval establishes this specification. Open implementation decisions, candidate permissions and verification
+obligations retain their stated status. Architecture selections describe intended behavior; they do not certify
+implemented or deployed capabilities.
+
+## Table of Contents
+
+- [1. Scope and Contract Status](#1-scope-and-contract-status)
+  - [1.1 Audiences, base path and version](#11-audiences-base-path-and-version)
+  - [1.2 Operation inventory](#12-operation-inventory)
+- [2. Shared Contract Conventions](#2-shared-contract-conventions)
+  - [2.1 Authentication and authorization](#21-authentication-and-authorization)
+  - [2.2 Data representations and input semantics](#22-data-representations-and-input-semantics)
+  - [2.3 Pagination, filtering and cache behavior](#23-pagination-filtering-and-cache-behavior)
+  - [2.4 Responses, errors and asynchronous outcomes](#24-responses-errors-and-asynchronous-outcomes)
+  - [2.5 Idempotency and transaction semantics](#25-idempotency-and-transaction-semantics)
+- [3. Operation Catalog](#3-operation-catalog)
+  - [3.1 Identity and customer accounts](#31-identity-and-customer-accounts)
+  - [3.2 Public catalog and content](#32-public-catalog-and-content)
+  - [3.3 Cart, checkout and own orders](#33-cart-checkout-and-own-orders)
+  - [3.4 Staff catalog and inventory](#34-staff-catalog-and-inventory)
+  - [3.5 Staff orders and finance](#35-staff-orders-and-finance)
+  - [3.6 Staff after-sales and access management](#36-staff-after-sales-and-access-management)
+  - [3.7 Marketing, content and reporting](#37-marketing-content-and-reporting)
+  - [3.8 Provider events and health probes](#38-provider-events-and-health-probes)
+- [4. Critical Contract Examples](#4-critical-contract-examples)
+  - [4.1 Quote, checkout and conflict recovery](#41-quote-checkout-and-conflict-recovery)
+  - [4.2 Financial recovery and scoped data](#42-financial-recovery-and-scoped-data)
+  - [4.3 Webhook receipt and processing](#43-webhook-receipt-and-processing)
+- [5. Contract Delivery and Assurance](#5-contract-delivery-and-assurance)
+  - [5.1 OpenAPI, clients and compatibility](#51-openapi-clients-and-compatibility)
+  - [5.2 Contract verification and requirement coverage](#52-contract-verification-and-requirement-coverage)
+  - [5.3 Pending operations and design decisions](#53-pending-operations-and-design-decisions)
+- [References](#references)
+
+## 1. Scope and Contract Status
+
+### 1.1 Audiences, base path and version
+
+The Next.js customer storefront and administration portal consume the NestJS resource-oriented API under `/api/v1`.
+The 19 logical backend modules and their boundaries are defined in SDD; API handlers invoke authorized application
 commands/queries, not arbitrary persistence writes. Orders, checkout, inventory, payments, fulfillment, after-sales,
 access control and finance remain independently governed. Cross-module transaction propagation and checkout
 orchestration ownership remain unresolved (SDD/DBD). External adapters and a PostgreSQL-backed worker handle durable
@@ -81,9 +86,17 @@ flowchart LR
 
 Diagram is a conceptual reconstruction; not a deployment or module ownership decision.
 
-### Endpoint inventory
+All operation paths below are relative to `/api/v1`. `:id` denotes a path parameter; OpenAPI will use `{id}`. This is
+a logical design contract. Exact DTO requiredness, bounds, response schemas and error codes must be frozen and
+verified per implementation slice before a client depends on them. An approved specification can contain an explicitly
+pending physical wire decision; no candidate status or field is presented as implemented.
 
-| Original endpoint group | Source rows | Method/path operations |
+Health probe exposure and provider callback routing require deployment-specific validation. Customer, guest, staff,
+provider and infrastructure audiences are separate. A listed route grants no authority.
+
+### 1.2 Operation inventory
+
+| Endpoint group | Grouped path entries | Method/path operations |
 | --- | ---: | ---: |
 | Authentication and customer API | 15 | 18 |
 | Public catalog API | 11 | 11 |
@@ -95,12 +108,174 @@ Diagram is a conceptual reconstruction; not a deployment or module ownership dec
 | Integration endpoints | 4 | 4 |
 | **Total** | **108** | **124** |
 
-<a id="section-02-shared-contract-conventions"></a>
+The catalog contains 124 distinct method/path operations grouped from 108 path entries. EP-G01–020 track additional
+contract decisions. Optional operations retain SRS priorities; route presence does not make them MVP scope.
 
-## 02. Shared Contract Conventions
+#### Operation directory
 
-Base path: `/api/v1`. Original register paths are relative to this base. Health endpoint exposure (API prefix vs
-deployment route) remains an implementation decision, not a silent rename.
+| Operation | Method | Relative path | Purpose |
+| --- | --- | --- | --- |
+| [API-001](#api-001) | POST | `/auth/register` | Register a customer. |
+| [API-002](#api-002) | POST | `/auth/verify-email` | Verify email. |
+| [API-003](#api-003) | POST | `/auth/resend-verification` | Resend email verification. |
+| [API-004](#api-004) | POST | `/auth/login` | Authenticate a customer. |
+| [API-005](#api-005) | POST | `/auth/logout` | Revoke the current session. |
+| [API-006](#api-006) | GET | `/auth/session` | Read current session context. |
+| [API-007](#api-007) | POST | `/auth/forgot-password` | Request password recovery. |
+| [API-008](#api-008) | POST | `/auth/reset-password` | Reset a password. |
+| [API-009](#api-009) | POST | `/auth/change-password` | Change own password. |
+| [API-010](#api-010) | POST | `/auth/staff/login` | Start staff authentication. |
+| [API-011](#api-011) | POST | `/auth/staff/mfa/verify` | Verify staff MFA. |
+| [API-012](#api-012) | POST | `/auth/staff/mfa/enroll` | Enroll staff MFA. |
+| [API-013](#api-013) | GET | `/me/profile` | Read own profile. |
+| [API-014](#api-014) | PATCH | `/me/profile` | Update own profile. |
+| [API-015](#api-015) | GET | `/me/addresses` | List own addresses. |
+| [API-016](#api-016) | POST | `/me/addresses` | Create own saved address. |
+| [API-017](#api-017) | PATCH | `/me/addresses/:id` | Update own saved address. |
+| [API-018](#api-018) | DELETE | `/me/addresses/:id` | Remove own saved address. |
+| [API-019](#api-019) | GET | `/products` | List published products. |
+| [API-020](#api-020) | GET | `/products/:slug` | Read a published product. |
+| [API-021](#api-021) | GET | `/products/:slug/availability` | Read public variant availability. |
+| [API-022](#api-022) | GET | `/categories` | List visible categories. |
+| [API-023](#api-023) | GET | `/categories/:slug/products` | List category products. |
+| [API-024](#api-024) | GET | `/collections` | List visible collections. |
+| [API-025](#api-025) | GET | `/collections/:slug/products` | List collection products. |
+| [API-026](#api-026) | GET | `/search` | Search published products. |
+| [API-027](#api-027) | GET | `/content/homepage` | Read published homepage content. |
+| [API-028](#api-028) | GET | `/content/pages/:slug` | Read a published content page. |
+| [API-029](#api-029) | GET | `/delivery-zones` | Read serviceable delivery zones. |
+| [API-030](#api-030) | GET | `/cart` | Read own cart. |
+| [API-031](#api-031) | POST | `/cart/items` | Add a cart item. |
+| [API-032](#api-032) | PATCH | `/cart/items/:id` | Change cart item quantity. |
+| [API-033](#api-033) | DELETE | `/cart/items/:id` | Remove one cart item. |
+| [API-034](#api-034) | DELETE | `/cart/items` | Clear own cart. |
+| [API-035](#api-035) | POST | `/cart/merge` | Merge a guest cart. |
+| [API-036](#api-036) | POST | `/checkout/quote` | Calculate an authoritative quote. |
+| [API-037](#api-037) | POST | `/checkout/orders` | Place an order. |
+| [API-038](#api-038) | GET | `/me/orders` | List own orders. |
+| [API-039](#api-039) | GET | `/me/orders/:id` | Read own order. |
+| [API-040](#api-040) | POST | `/orders/:id/cancel` | Request eligible cancellation. |
+| [API-041](#api-041) | POST | `/orders/:id/payment-attempts` | Initiate an eligible payment attempt. |
+| [API-042](#api-042) | GET | `/orders/:id/payment-status` | Read authoritative payment status. |
+| [API-043](#api-043) | POST | `/guest-orders/access-request` | Request guest order verification. |
+| [API-044](#api-044) | POST | `/guest-orders/verify-access` | Verify guest order access. |
+| [API-045](#api-045) | GET | `/guest-orders/:orderNumber` | Read the verified guest order. |
+| [API-046](#api-046) | POST | `/orders/:id/return-requests` | Request a return or exchange. |
+| [API-047](#api-047) | GET | `/orders/:id/return-requests` | Read own after-sales progress. |
+| [API-048](#api-048) | GET | `/admin/products` | List staff catalog. |
+| [API-049](#api-049) | POST | `/admin/products` | Create a draft product. |
+| [API-050](#api-050) | GET | `/admin/products/:id` | Read staff product detail. |
+| [API-051](#api-051) | PATCH | `/admin/products/:id` | Update a product. |
+| [API-052](#api-052) | POST | `/admin/products/:id/publish` | Publish a product. |
+| [API-053](#api-053) | POST | `/admin/products/:id/unpublish` | Unpublish a product. |
+| [API-054](#api-054) | POST | `/admin/products/:id/archive` | Archive a product. |
+| [API-055](#api-055) | GET | `/admin/products/:id/variants` | List product variants. |
+| [API-056](#api-056) | POST | `/admin/products/:id/variants` | Create a product variant. |
+| [API-057](#api-057) | PATCH | `/admin/variants/:id` | Update a variant. |
+| [API-058](#api-058) | GET | `/admin/categories` | List staff categories. |
+| [API-059](#api-059) | POST | `/admin/categories` | Create a category. |
+| [API-060](#api-060) | PATCH | `/admin/categories/:id` | Update a category. |
+| [API-061](#api-061) | GET | `/admin/collections` | List staff collections. |
+| [API-062](#api-062) | POST | `/admin/collections` | Create a collection. |
+| [API-063](#api-063) | PATCH | `/admin/collections/:id` | Update a collection. |
+| [API-064](#api-064) | GET | `/admin/inventory` | Read scoped inventory. |
+| [API-065](#api-065) | GET | `/admin/inventory/:variantId/movements` | Read SKU movement history. |
+| [API-066](#api-066) | POST | `/admin/inventory/receipts` | Receive inventory. |
+| [API-067](#api-067) | POST | `/admin/inventory/adjustments` | Adjust inventory. |
+| [API-068](#api-068) | POST | `/admin/media/uploads` | Create a product-media upload. |
+| [API-069](#api-069) | GET | `/admin/orders` | List operational orders. |
+| [API-070](#api-070) | GET | `/admin/orders/:id` | Read operational order detail. |
+| [API-071](#api-071) | POST | `/admin/orders/:id/confirm` | Confirm an eligible order. |
+| [API-072](#api-072) | POST | `/admin/orders/:id/process` | Start order processing. |
+| [API-073](#api-073) | POST | `/admin/orders/:id/pack` | Pack an order. |
+| [API-074](#api-074) | POST | `/admin/orders/:id/cancel` | Cancel an eligible order. |
+| [API-075](#api-075) | POST | `/admin/orders/:id/exception-cancel` | Apply packed cancellation exception. |
+| [API-076](#api-076) | POST | `/admin/orders/:id/shipments` | Create a shipment booking. |
+| [API-077](#api-077) | POST | `/admin/shipments/:id/handover` | Record actual handover. |
+| [API-078](#api-078) | POST | `/admin/shipments/:id/tracking-events` | Record tracking evidence. |
+| [API-079](#api-079) | GET | `/admin/payments` | List payment records. |
+| [API-080](#api-080) | POST | `/admin/payments/:id/reconcile` | Reconcile a payment. |
+| [API-081](#api-081) | GET | `/admin/settlements` | List settlement evidence. |
+| [API-082](#api-082) | POST | `/admin/settlements` | Record a settlement. |
+| [API-083](#api-083) | GET | `/admin/reconciliation-cases` | List reconciliation cases. |
+| [API-084](#api-084) | POST | `/admin/reconciliation-cases/:id/resolve` | Resolve a reconciliation case. |
+| [API-085](#api-085) | GET | `/admin/refunds` | List refund operations. |
+| [API-086](#api-086) | POST | `/admin/refund-obligations/:id/approve` | Approve a refund commitment. |
+| [API-087](#api-087) | POST | `/admin/refunds/:id/execute` | Execute an approved refund. |
+| [API-088](#api-088) | GET | `/admin/return-requests` | List return cases. |
+| [API-089](#api-089) | GET | `/admin/return-requests/:id` | Read a return case. |
+| [API-090](#api-090) | POST | `/admin/return-requests/:id/approve` | Approve eligible return quantities. |
+| [API-091](#api-091) | POST | `/admin/return-requests/:id/reject` | Reject a return request. |
+| [API-092](#api-092) | POST | `/admin/return-requests/:id/receive` | Record returned-item receipt. |
+| [API-093](#api-093) | POST | `/admin/return-items/:id/inspect` | Inspect returned items. |
+| [API-094](#api-094) | POST | `/admin/return-items/:id/exchanges` | Allocate an eligible replacement. |
+| [API-095](#api-095) | POST | `/admin/exchanges/:id/dispatch` | Dispatch a replacement. |
+| [API-096](#api-096) | GET | `/admin/customers` | Search scoped customer records. |
+| [API-097](#api-097) | GET | `/admin/customers/:id` | Read scoped customer details. |
+| [API-098](#api-098) | GET | `/admin/staff` | List staff records. |
+| [API-099](#api-099) | POST | `/admin/staff` | Create a staff identity. |
+| [API-100](#api-100) | PATCH | `/admin/staff/:id` | Update staff lifecycle. |
+| [API-101](#api-101) | PUT | `/admin/staff/:id/roles` | Apply an authorized role set. |
+| [API-102](#api-102) | GET | `/admin/permissions` | Read allowed permission vocabulary. |
+| [API-103](#api-103) | GET | `/admin/settings` | Read scoped settings. |
+| [API-104](#api-104) | PATCH | `/admin/settings` | Change authorized setting keys. |
+| [API-105](#api-105) | GET | `/admin/audit-logs` | Read scoped audit history. |
+| [API-106](#api-106) | GET | `/admin/privileged-approvals` | List scoped privileged approvals. |
+| [API-107](#api-107) | POST | `/admin/privileged-approvals` | Request privileged role approval. |
+| [API-108](#api-108) | GET | `/admin/coupons` | List coupons. |
+| [API-109](#api-109) | POST | `/admin/coupons` | Create a coupon. |
+| [API-110](#api-110) | PATCH | `/admin/coupons/:id` | Update a coupon. |
+| [API-111](#api-111) | GET | `/admin/campaigns` | List merchandising campaigns. |
+| [API-112](#api-112) | POST | `/admin/campaigns` | Create a campaign. |
+| [API-113](#api-113) | PATCH | `/admin/campaigns/:id` | Update a campaign. |
+| [API-114](#api-114) | GET | `/admin/content/banners` | List content banners. |
+| [API-115](#api-115) | POST | `/admin/content/banners` | Create a banner. |
+| [API-116](#api-116) | PATCH | `/admin/content/banners/:id` | Update a banner. |
+| [API-117](#api-117) | GET | `/admin/reports/sales` | Read sales reports. |
+| [API-118](#api-118) | GET | `/admin/reports/inventory` | Read inventory reports. |
+| [API-119](#api-119) | GET | `/admin/reports/finance` | Read finance reports. |
+| [API-120](#api-120) | GET | `/admin/reports/export` | Export an authorized report. |
+| [API-121](#api-121) | POST | `/integrations/payments/:provider/events` | Receive payment-provider events. |
+| [API-122](#api-122) | POST | `/integrations/couriers/:provider/events` | Receive courier-provider events. |
+| [API-123](#api-123) | GET | `/health/live` | Report process liveness. |
+| [API-124](#api-124) | GET | `/health/ready` | Report dependency readiness. |
+
+## 2. Shared Contract Conventions
+
+### 2.1 Authentication and authorization
+
+Public reads expose published content only. Public identity/recovery entry is abuse-limited; credential completion
+requires valid one-time proof. Customer session is opaque, hashed at rest, secure HttpOnly host-only cookie,
+SameSite=Lax with independent CSRF validation. Staff audience separate; appropriate MFA before privilege. Guest cart
+ownership is not guest order authorization. Guest order access uses matching order number/email with generic response,
+single-use proof and exact order-scoped session; initial guest checkout proof binding is unresolved (A08-21). An
+authenticated principal still needs current account status, appropriate audience, permission, resource scope and
+state/invariant guards. Providers use verified adapter identity and trusted independent evidence, not staff sessions;
+internal jobs have constrained command authority. CSRF mechanism, cookie names, allowed origin and provider callback
+exceptions belong to Security Design, SPIKE-006. No shared unrestricted reviewer super-admin.
+
+Staff action notation follows AUT permission matrix: E/R allow only approved scope; D requires validation before
+independent assignment; P and absent grants deny. Mixed GET/write rows are separated below; each method requires its
+own authorized scope. Any staff projection not yet specified stays restricted. No API design decision may turn a P
+action into an effective grant. AUT remains the authoritative role-cell register; access snapshots below are derived
+references, not independent grants.
+
+#### Authorization deployment gate
+
+The action names below are documentary mappings, not executable permission seeds. The per-operation snapshots
+summarize AUT permission matrix cells, not new grants. E/R allow only their existing approved scope; D is held from
+independent assignment until validation; P and absent grant deny by default. If a contract requires a candidate or
+unresolved scope, the affected slice is blocked until explicit approval (not dropped from MVP). Manage/write authority
+does not imply a read grant: GET settings, permission discovery and privileged approval list require explicit
+read-scope validation. A general role, action mapping or documented success response is never evidence of access. No
+customer, guest, provider or worker inherits staff authority. Recheck authorization on replay, read and mutation; role
+revocation must take effect on later requests. Security implementation and proof remain Security Design/SPIKE-006
+responsibilities.
+
+### 2.2 Data representations and input semantics
+
+Base path: `/api/v1`. register paths are relative to this base. Health endpoint exposure (API prefix vs deployment
+route) remains an implementation decision, not a silent rename.
 
 | Attribute | Decision |
 | ------------------- | ------------------------------------------------- |
@@ -119,15 +294,53 @@ deployment route) remains an implementation decision, not a silent rename.
 | Mutating operations | Server-side validation and applicable idempotency |
 
 **Design elaboration (exact wire choices pending):** Prefer consistent documented response shapes for resources and
-collections; decide exact pagination envelope, cursor encoding/expiry and error field schema before generating OpenAPI.
-Public default 24, bounded admin pagination; no arbitrary unbounded export. Use ISO 8601 instants; report date filters
-interpret Asia/Dhaka start-inclusive/end-exclusive periods. Money is string-encoded integer minor units (e.g.
-`"196000"`), not a decimal BDT amount or floating point. Parse and validate integer string range; no JSON BigInt. No
-client total is authoritative. Distinguish order number, resource UUID, provider reference and operation identity.
-Convert `:id` notation to `{id}` in OpenAPI, without changing route semantics. Document request correlation and
-redaction; exact header name/propagation remains open.
+collections; decide exact pagination envelope, cursor encoding/expiry and error field schema before generating
+OpenAPI. Public default 24, bounded admin pagination; no arbitrary unbounded export. Use ISO 8601 instants; report
+date filters interpret Asia/Dhaka start-inclusive/end-exclusive periods. Money is string-encoded integer minor units
+(e.g. `"196000"` ), not a decimal BDT amount or floating point. Parse and validate integer string range; no JSON
+BigInt. No client total is authoritative. Distinguish order number, resource UUID, provider reference and operation
+identity. Convert `:id` notation to `{id}` in OpenAPI, without changing route semantics. Document request correlation
+and redaction; exact header name/propagation remains open.
 
-### Error representation and HTTP status
+IDs are UUIDs unless an explicitly public slug, order number, external reference, operation identity or illustrative
+placeholder is intended. Quantity is an integer, money an integer minor-unit string, time an ISO 8601 instant, and
+enumerations allowlisted. Path IDs, query filters, cookie audience, CSRF proof and applicable operation identity are
+part of the input even when not repeated. No raw database entity serialization; response fields must be explicitly
+allowlisted. Request bodies are logical inputs (not approved JSON field names). GETs have no body or business side
+effects. For private responses use no shared cache; public caching must not make availability or policy version stale.
+Exact cursor envelope, request ID header, conditional-write schema, default errors per operation and DTO names must be
+decided and checked before implementing that slice.
+
+Each operation below lists method-specific logical input/output, candidate success status, access mapping, relevant
+required constraints and planned verification. Every operation inherits valid-input, malformed-input, authorization
+and foreign-resource-ID tests where relevant, safe redaction and rate-limit checks, plus replay/concurrency/rollback
+for applicable mutations. No listed status or response field expands an access grant. Where a row groups multiple
+actions, authorize the exact requested action and resource, not their union; ambiguous projections remain denied.
+
+Request contracts distinguish omitted, null and empty values explicitly. Omission must not clear a stored field unless
+the operation specifies that meaning; null is accepted only where the reviewed schema allows it. Required path, query,
+body, cookie and header inputs must be declared in OpenAPI. Reject invalid integer strings, quantity bounds, unknown
+enum values and forbidden fields. Examples illustrate business flow and are not complete schemas.
+
+### 2.3 Pagination, filtering and cache behavior
+
+- Validate DTOs and allowlisted fields server-side; reject unsupported or forbidden state/role/amount fields. No mass
+  assignment or generic status PATCH. Explicit commands for stateful operations. Route-level and resource-level access
+  required even on retries or list filters. Distinguish 401/403/404 concealment; define safe generic responses for
+  account and guest access.
+- Published product views can show zero stock but cannot sell unavailable variants.
+  Category/size/color/price/availability filters must match the same eligible variant. Public cursor stable with
+  deterministic ID tie-breaker. Preserve English UI/Bengali Unicode text and local address/contact validation. No
+  claim of verified Bengali stemming.
+- Public cache allowed for published content with invalidation; fresh availability; no shared cache for checkout,
+  order/payment status or private data. Search/catalog latency and checkout p95 are SRS targets, not verified results.
+  Conditional writes and concurrency use DBD; API version/cart version/preconditions to be designed, not invented.
+- Async processing may use 202 only when durable work accepted; acceptance does not mean successful payment, refund or
+  courier handover. Status polling or query resource to be specified. Keep external provider errors sanitized; use
+  structured problem codes for state, validation, idempotency and stock conflicts. Do not expose stack traces, PII,
+  tokens or credentials. Health routes return minimal status only.
+
+### 2.4 Responses, errors and asynchronous outcomes
 
 ```text
 {
@@ -164,901 +377,2943 @@ redaction; exact header name/propagation remains open.
 Production responses must not expose database errors, raw stack traces, provider credentials or another customer’s
 private data.
 
-### Interface-wide rules
+The problem example is illustrative. The final schema must define required/optional fields and a stable code catalog.
+An operation uses only applicable failure classes. Authentication/ownership failures apply to protected resources;
+stock conflicts apply to stock-dependent mutations; uniqueness and lifecycle conflicts apply only to their domains. A
+durable 202 acceptance is not verified payment, refund, delivery or notification success. Replayed responses must be
+reauthorized for the current caller.
 
-- Validate DTOs and allowlisted fields server-side; reject unsupported or forbidden state/role/amount fields. No mass
-  assignment or generic status PATCH. Explicit commands for stateful operations. Route-level and resource-level access
-  required even on retries or list filters. Distinguish 401/403/404 concealment; define safe generic responses for
-  account and guest access.
-- Published product views can show zero stock but cannot sell unavailable variants.
-  Category/size/color/price/availability filters must match the same eligible variant. Public cursor stable with
-  deterministic ID tie-breaker. Preserve English UI/Bengali Unicode text and local address/contact validation. No claim
-  of verified Bengali stemming.
-- Public cache allowed for published content with invalidation; fresh availability; no shared cache for checkout,
-  order/payment status or private data. Search/catalog latency and checkout p95 are SRS targets, not verified results.
-  Conditional writes and concurrency use DBD; API version/cart version/preconditions to be designed, not invented.
-- Async processing may use 202 only when durable work accepted; acceptance does not mean successful payment, refund or
-  courier handover. Status polling or query resource to be specified. Keep external provider errors sanitized; use
-  structured problem codes for state, validation, idempotency and stock conflicts. Do not expose stack traces, PII,
-  tokens or credentials. Health routes return minimal status only.
+### 2.5 Idempotency and transaction semantics
 
-### Logical schema and common testing convention
+Idempotency prevents repeated requests from creating duplicate business effects.
 
-IDs are UUIDs unless an explicitly public slug, order number, external reference, operation identity or source
-placeholder is intended. Quantity is an integer, money an integer minor-unit string, time an ISO 8601 instant, and
-enumerations allowlisted. Path IDs, query filters, cookie audience, CSRF proof and applicable operation identity are
-part of the input even when not repeated. No raw database entity serialization; response fields must be explicitly
-allowlisted. Request bodies are logical inputs (not approved JSON field names). GETs have no body or business side
-effects. For private responses use no shared cache; public caching must not make availability or policy version stale.
-Exact cursor envelope, request ID header, conditional-write schema, default errors per operation and DTO names must be
-decided and checked before implementing that slice.
+Customer submits order
 
-Each operation below lists method-specific logical input/output, candidate success status, access mapping, relevant
-source constraints and planned verification. Every operation inherits valid-input, malformed-input, authorization and
-foreign-resource-ID tests where relevant, safe redaction and rate-limit checks, plus replay/concurrency/rollback for
-applicable mutations. No listed status or response field expands an access grant. Where a row groups multiple actions,
-authorize the exact requested action and resource, not their union; ambiguous projections remain denied.
+Idempotency-Key: checkout-abc123
 
-<a id="section-03-authentication-and-authorization"></a>
+Principal + operation + key + canonical request hash
 
-## 03. Authentication and Authorization
+#### New operation
 
-Public reads expose published content only. Public identity/recovery entry is abuse-limited; credential completion
-requires valid one-time proof. Customer session is opaque, hashed at rest, secure HttpOnly host-only cookie,
-SameSite=Lax with independent CSRF validation. Staff audience separate; appropriate MFA before privilege. Guest cart
-ownership is not guest order authorization. Guest order access uses matching order number/email with generic response,
-single-use proof and exact order-scoped session; initial guest checkout proof binding is unresolved (A08-21). An
-authenticated principal still needs current account status, appropriate audience, permission, resource scope and
-state/invariant guards. Providers use verified adapter identity and trusted independent evidence, not staff sessions;
-internal jobs have constrained command authority. CSRF mechanism, cookie names, allowed origin and provider callback
-exceptions belong to Doc12, SPIKE-006. No shared unrestricted reviewer super-admin.
+Execute once and save result
 
-Staff action notation follows AUT §06: E/R allow only approved scope; D requires validation before independent
-assignment; P and absent grants deny. Mixed GET/write rows are separated below; each method requires its own authorized
-scope. Any staff projection not yet specified stays restricted. No API design decision may turn a P action into an
-effective grant. AUT remains the authoritative role-cell register; access snapshots below are derived references, not
-independent grants.
+##### Existing operation
 
-### Authorization deployment gate
+Return prior result or reject payload conflict
 
-The action names below are documentary mappings, not executable permission seeds. The per-operation snapshots summarize
-AUT §06 cells, not new grants. E/R allow only their existing approved scope; D is held from independent assignment until
-validation; P and absent grant deny by default. If a contract requires a candidate or unresolved scope, the affected
-slice is blocked until explicit approval (not dropped from MVP). Manage/write authority does not imply a read grant: GET
-settings, permission discovery and privileged approval list require explicit read-scope validation. A general role,
-action mapping or documented success response is never evidence of access. No customer, guest, provider or worker
-inherits staff authority. Recheck authorization on replay, read and mutation; role revocation must take effect on later
-requests. Security implementation and proof remain Doc12/SPIKE-006 responsibilities.
+| Operation | Idempotency scope |
+| ----------------- | --------------------------------------- |
+| Checkout | Customer/guest principal + checkout key |
+| Stock receiving | Receiving operation ID |
+| Payment attempt | Unique merchant reference |
+| Payment event | Provider + transaction/event identity |
+| Shipment creation | Shipment operation reference |
+| Refund execution | Refund operation reference |
+| Cart merging | Source cart conversion identity |
+| Notification | Business event + recipient + template |
 
-<a id="section-04-authentication-and-customer-api"></a>
+A different payload for the same key produces `409 Conflict`.
 
-## 04. Authentication and Customer API
+The idempotency record and associated local operation commit in the same transaction. If external provider idempotency
+is unavailable, reconcile unknown outcomes before retry.
 
-### API-001 — `POST /auth/register`
+Define operation identity by principal + operation + key + canonical request hash where applicable. Matching completed
+retry returns prior effect/result; mismatched payload returns 409. Recheck authorization when returning a prior
+result; no response to a revoked or different principal. Persistence of operation and business effects is atomic;
+external calls are outside the DB transaction, with durable intent and reconciliation. In-flight duplicate response,
+retention/TTL, canonical normalization, key length, and exact replay response status remain decisions (DB-A17). Do not
+claim all POST requests require a header; each command has its own approved operation identity and replay semantics.
 
-**Source:** APIR-001 / L6930 (original relative path; prefix `/api/v1`). **Requirements:** FR-001. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-001.
+Use SDD and DBD transaction boundaries and concurrency requirements for reservation, refund commitment, cart merge,
+stock receipt, state transitions and durable outbox. Do not keep database transactions open across provider calls.
+Preserve immutable order snapshots and independently recorded order, payment, attempt, reservation, shipment, return,
+refund and settlement facts. A verified provider result is evidence, not permission to overwrite a state. Exact global
+lock order, transaction context propagation, job lease identity, per-unit residual allocation and recovery schemas
+remain open. Tests for failure between local commit and provider response must verify that genuine financial facts
+survive and effects are not duplicated.
+
+## 3. Operation Catalog
+
+Each record preserves its operation ID and method/path. Inputs and outputs are logical until schema review; success
+statuses marked candidate need final contract selection. All operations inherit the contract requirements validation
+and security. Verification rows describe required checks, not executed tests. Business-rule associations identify
+relevant review areas and do not replace Business Rules, Workflows or Authorization.
+
+Staff access names below link conceptually to the Authorization matrix; E/R retain only their approved scopes, D
+requires validation before independent assignment, and P/absent grants deny. When a record names multiple actions,
+evaluate the exact action/field requested; the list is not an interchangeable grant union.
+
+### 3.1 Identity and customer accounts
+
+#### API-001
+
+**Purpose:** Register a customer.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /auth/register` |
+| Requirements | FR-001 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-001 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public; no implied staff grant |
+| Access | Public |
 | Logical input | Email (string), password (secret), applicable registration fields. |
-| Success | Uniform non-enumerating acknowledgement (candidate 200/202 only when appropriate); response status, body and timing must not reveal whether the account already exists. Verification-required indication only if safe. |
 | Validation and guards | Email/password registration; generic handling of existing identity; verification flow, no session assurance assumed. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | Uniform non-enumerating acknowledgement (candidate 200/202 only when appropriate); response status, body and timing must not reveal whether the account already exists. Verification-required indication only if safe. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 422 domain/input validation where applicable; Safe non-enumerating credential/proof failure; outward shape/status finalized with identity contract. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-002 — `POST /auth/verify-email`
+#### API-002
 
-**Source:** APIR-002 / L6931 (original relative path; prefix `/api/v1`). **Requirements:** FR-003. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-001.
+**Purpose:** Verify email.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /auth/verify-email` |
+| Requirements | FR-003 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-001 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public credential; no implied staff grant |
+| Access | Public credential |
 | Logical input | One-time verification proof (secret). |
-| Success | 200 permitted result (candidate). Verification result, no proof echoed. |
 | Validation and guards | Single-use email credential; expiry, consumption, verification result; no raw token returned. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 422 validation; 409 state, stock or identity conflict where applicable; generic safe credential errors (no enumeration). Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Consume single-use proof atomically where applicable; repeated/expired proof cannot grant access. |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Verification result, no proof echoed. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict; Safe non-enumerating credential/proof failure; outward shape/status finalized with identity contract. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Consume single-use proof atomically where applicable; repeated/expired proof cannot grant access. |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-003 — `POST /auth/resend-verification`
+#### API-003
 
-**Source:** APIR-003 / L6932 (original relative path; prefix `/api/v1`). **Requirements:** FR-003. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-001.
+**Purpose:** Resend email verification.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /auth/resend-verification` |
+| Requirements | FR-003 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-001 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public; no implied staff grant |
+| Access | Public |
 | Logical input | Email (string). |
-| Success | 200 result or 202 durable pending (candidate; never imply completion). Generic acknowledgement regardless of account existence. |
 | Validation and guards | Email verification resend; generic response and rate limit; no account enumeration. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 422 validation; 409 state, stock or identity conflict where applicable; generic safe credential errors (no enumeration). Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Rate-limited request and durable notification if eligible; no account/order existence disclosure; exact dedup policy open. |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 result or 202 durable pending (candidate; never imply completion). Generic acknowledgement regardless of account existence. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 422 domain/input validation where applicable; Safe non-enumerating credential/proof failure; outward shape/status finalized with identity contract. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Rate-limited request and durable notification if eligible; no account/order existence disclosure; exact dedup policy open. |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-004 — `POST /auth/login`
+#### API-004
 
-**Source:** APIR-004 / L6933 (original relative path; prefix `/api/v1`). **Requirements:** FR-002, FR-021, FR-022.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-002, UC-006.
+**Purpose:** Authenticate a customer.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /auth/login` |
+| Requirements | FR-002, FR-021, FR-022 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-002, UC-006 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public; no implied staff grant |
+| Access | Public |
 | Logical input | Email and password; optional existing guest cart identity bound to principal. |
-| Success | 200 permitted result (candidate). Customer session cookie, safe account summary and merge notices. |
 | Validation and guards | Credentials, cookie session, account state; merge guest cart safely; no token in JSON. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 422 validation; 409 state, stock or identity conflict where applicable; generic safe credential errors (no enumeration). Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Cart conversion identity when merge triggered (CR-006); authentication itself not checkout-key replay. |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | SA-TC-014; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Customer session cookie, safe account summary and merge notices. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 422 domain/input validation where applicable; Safe non-enumerating credential/proof failure; outward shape/status finalized with identity contract. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Cart conversion identity when merge triggered (CR-006); authentication itself not checkout-key replay. |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | SA-TC-014; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-005 — `POST /auth/logout`
+#### API-005
 
-**Source:** APIR-005 / L6934 (original relative path; prefix `/api/v1`). **Requirements:** FR-002, FR-082, FR-085.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-002, UC-016, UC-031.
+**Purpose:** Revoke the current session.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /auth/logout` |
+| Requirements | FR-002, FR-082, FR-085 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-002, UC-016, UC-031 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Session audience unresolved; no implied staff grant |
+| Access | Session audience unresolved |
 | Logical input | Current audience session and CSRF proof. |
-| Success | 204 no body or 200 permitted result (choose per DTO). Session revoked and matching cookie cleared. |
 | Validation and guards | Revoke current session and clear appropriate cookie; staff logout contract needs explicit audience decision. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 204 no body or 200 permitted result (choose per DTO). Session revoked and matching cookie cleared. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-006 — `GET /auth/session`
+#### API-006
 
-**Source:** APIR-006 / L6935 (original relative path; prefix `/api/v1`). **Requirements:** FR-002, FR-008, FR-082,
-FR-085. **Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links
-(derived):** UC-002, UC-016, UC-031.
+**Purpose:** Read current session context.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /auth/session` |
+| Requirements | FR-002, FR-008, FR-082, FR-085 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-002, UC-016, UC-031 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Session audience unresolved; no implied staff grant |
+| Access | Session audience unresolved |
 | Logical input | Current audience session cookie. |
-| Success | 200 permitted result (candidate). Minimal authentication status, account assurance and allowed capability summary. |
 | Validation and guards | Return minimal session/account assurance and capability projection; no session secret; audience separation. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Minimal authentication status, account assurance and allowed capability summary. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-007 — `POST /auth/forgot-password`
+#### API-007
 
-**Source:** APIR-007 / L6936 (original relative path; prefix `/api/v1`). **Requirements:** FR-004. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-002.
+**Purpose:** Request password recovery.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /auth/forgot-password` |
+| Requirements | FR-004 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-002 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public; no implied staff grant |
+| Access | Public |
 | Logical input | Email (string). |
-| Success | 200 result or 202 durable pending (candidate; never imply completion). Generic acknowledgement, eligible recovery delivery scheduled. |
 | Validation and guards | Recovery request generic response, rate limiting; no identity disclosure. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 422 validation; 409 state, stock or identity conflict where applicable; generic safe credential errors (no enumeration). Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Rate-limited request and durable notification if eligible; no account/order existence disclosure; exact dedup policy open. |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 result or 202 durable pending (candidate; never imply completion). Generic acknowledgement, eligible recovery delivery scheduled. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 422 domain/input validation where applicable; Safe non-enumerating credential/proof failure; outward shape/status finalized with identity contract. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Rate-limited request and durable notification if eligible; no account/order existence disclosure; exact dedup policy open. |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-008 — `POST /auth/reset-password`
+#### API-008
 
-**Source:** APIR-008 / L6937 (original relative path; prefix `/api/v1`). **Requirements:** FR-004, FR-008. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-002.
+**Purpose:** Reset a password.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /auth/reset-password` |
+| Requirements | FR-004, FR-008 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-002 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public credential; no implied staff grant |
+| Access | Public credential |
 | Logical input | One-time reset proof and new password (secrets). |
-| Success | 200 permitted result (candidate). Reset result, old sessions revoked. |
 | Validation and guards | Single-use reset credential and new password; revoke affected sessions; generic errors. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 422 validation; 409 state, stock or identity conflict where applicable; generic safe credential errors (no enumeration). Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Consume single-use proof atomically where applicable; repeated/expired proof cannot grant access. |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Reset result, old sessions revoked. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict; Safe non-enumerating credential/proof failure; outward shape/status finalized with identity contract. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Consume single-use proof atomically where applicable; repeated/expired proof cannot grant access. |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-009 — `POST /auth/change-password`
+#### API-009
 
-**Source:** APIR-009 / L6938 (original relative path; prefix `/api/v1`). **Requirements:** FR-008. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-002.
+**Purpose:** Change own password.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /auth/change-password` |
+| Requirements | FR-008 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-002 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Customer own; no implied staff grant |
+| Access | Customer own |
 | Logical input | Current and new passwords (secrets). |
-| Success | 200 permitted result (candidate). Password change result, affected sessions revoked. |
 | Validation and guards | Current/new password, revoke existing access; session rotation/re-authentication contract pending. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Password change result, affected sessions revoked. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-010 — `POST /auth/staff/login`
+#### API-010
 
-**Source:** APIR-010 / L6939 (original relative path; prefix `/api/v1`). **Requirements:** FR-082, FR-085. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-016, UC-031.
+**Purpose:** Start staff authentication.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /auth/staff/login` |
+| Requirements | FR-082, FR-085 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-016, UC-031 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Staff authentication entry; no implied staff grant |
+| Access | Staff authentication entry |
 | Logical input | Staff credentials. |
-| Success | 200 permitted result (candidate). Restricted MFA challenge or required enrollment indication, not full session. |
 | Validation and guards | Credentials; restricted pre-MFA challenge, not full staff session; generic failure. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 422 validation; 409 state, stock or identity conflict where applicable; generic safe credential errors (no enumeration). Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Restricted MFA challenge or required enrollment indication, not full session. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 422 domain/input validation where applicable; Safe non-enumerating credential/proof failure; outward shape/status finalized with identity contract. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-011 — `POST /auth/staff/mfa/verify`
+#### API-011
 
-**Source:** APIR-011 / L6940 (original relative path; prefix `/api/v1`). **Requirements:** FR-082, FR-085. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-016, UC-031.
+**Purpose:** Verify staff MFA.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /auth/staff/mfa/verify` |
+| Requirements | FR-082, FR-085 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-016, UC-031 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Staff MFA challenge; no implied staff grant |
+| Access | Staff MFA challenge |
 | Logical input | Challenge proof and TOTP/recovery factor. |
-| Success | 200 permitted result (candidate). Staff session cookie after valid MFA and minimal assurance summary. |
 | Validation and guards | Verify challenge and factor; consume challenge, issue correct staff session; replay protection. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 422 validation; 409 state, stock or identity conflict where applicable; generic safe credential errors (no enumeration). Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Consume single-use proof atomically where applicable; repeated/expired proof cannot grant access. |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Staff session cookie after valid MFA and minimal assurance summary. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict; Safe non-enumerating credential/proof failure; outward shape/status finalized with identity contract. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Consume single-use proof atomically where applicable; repeated/expired proof cannot grant access. |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-012 — `POST /auth/staff/mfa/enroll`
+#### API-012
 
-**Source:** APIR-012 / L6941 (original relative path; prefix `/api/v1`). **Requirements:** FR-082, FR-085. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-016, UC-031.
+**Purpose:** Enroll staff MFA.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /auth/staff/mfa/enroll` |
+| Requirements | FR-082, FR-085 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-016, UC-031 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Staff enrollment context; no implied staff grant |
+| Access | Staff enrollment context |
 | Logical input | Restricted enrollment context, factor setup/confirmation proof. |
-| Success | 200 permitted result (candidate). Enrollment challenge or confirmation and one-time recovery-code delivery as appropriate; exact sequence open. |
 | Validation and guards | Enrollment proof and recovery code handling; enrollment and reset authority separate; no unrestricted session. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 422 validation; 409 state, stock or identity conflict where applicable; generic safe credential errors (no enumeration). Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Consume single-use proof atomically where applicable; repeated/expired proof cannot grant access. |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Enrollment challenge or confirmation and one-time recovery-code delivery as appropriate; exact sequence open. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict; Safe non-enumerating credential/proof failure; outward shape/status finalized with identity contract. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Consume single-use proof atomically where applicable; repeated/expired proof cannot grant access. |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-013 — `GET /me/profile`
+#### API-013
 
-**Source:** APIR-013 / L6942 (original relative path; prefix `/api/v1`). **Requirements:** FR-005. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-003.
+**Purpose:** Read own profile.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /me/profile` |
+| Requirements | FR-005 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-003 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Customer own; no implied staff grant |
+| Access | Customer own |
 | Logical input | Current customer session. |
-| Success | 200 permitted result (candidate). Own profile projection. |
-| Validation and guards | GET scoped profile; PATCH allowlisted editable fields; no roles or ownership changes. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Validation and guards | Read the current customer profile through an explicit safe field projection; no role or credential fields. |
+| Success and output | 200 permitted result (candidate). Own profile projection. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-014 — `PATCH /me/profile`
+#### API-014
 
-**Source:** APIR-013 / L6942 (original relative path; prefix `/api/v1`). **Requirements:** FR-005. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-003.
+**Purpose:** Update own profile.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `PATCH /me/profile` |
+| Requirements | FR-005 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-003 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Customer own; no implied staff grant |
+| Access | Customer own |
 | Logical input | Allowlisted editable profile fields. |
-| Success | 200 permitted result (candidate). Updated own profile. |
-| Validation and guards | GET scoped profile; PATCH allowlisted editable fields; no roles or ownership changes. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Validation and guards | Update allowlisted fields on the current customer only; no ownership, role or credential assignment. |
+| Success and output | 200 permitted result (candidate). Updated own profile. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-015 — `GET /me/addresses`
+#### API-015
 
-**Source:** APIR-014 / L6943 (original relative path; prefix `/api/v1`). **Requirements:** FR-006. **Release:** S
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-003.
+**Purpose:** List own addresses.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /me/addresses` |
+| Requirements | FR-006 |
+| Release priority | S; follow each associated requirement |
+| Use cases | UC-003 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Customer own; no implied staff grant |
+| Access | Customer own |
 | Logical input | Current customer, bounded list parameters if needed. |
-| Success | 200 permitted result (candidate). Own saved addresses. |
-| Validation and guards | GET saved addresses; POST valid address; S only; checkout independent. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Validation and guards | Read only the current customer’s saved addresses; saved-address enhancement is independent of checkout. |
+| Success and output | 200 permitted result (candidate). Own saved addresses. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-016 — `POST /me/addresses`
+#### API-016
 
-**Source:** APIR-014 / L6943 (original relative path; prefix `/api/v1`). **Requirements:** FR-006. **Release:** S
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-003.
+**Purpose:** Create own saved address.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /me/addresses` |
+| Requirements | FR-006 |
+| Release priority | S; follow each associated requirement |
+| Use cases | UC-003 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Customer own; no implied staff grant |
+| Access | Customer own |
 | Logical input | Valid address fields. |
-| Success | 200 permitted result (candidate). New saved address. |
-| Validation and guards | GET saved addresses; POST valid address; S only; checkout independent. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Validation and guards | Validate and create an address owned by the current customer; saved-address enhancement only. |
+| Success and output | 200 permitted result (candidate). New saved address. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-017 — `PATCH /me/addresses/:id`
+#### API-017
 
-**Source:** APIR-015 / L6944 (original relative path; prefix `/api/v1`). **Requirements:** FR-006. **Release:** S
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-003.
+**Purpose:** Update own saved address.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `PATCH /me/addresses/:id` |
+| Requirements | FR-006 |
+| Release priority | S; follow each associated requirement |
+| Use cases | UC-003 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Customer own; no implied staff grant |
+| Access | Customer own |
 | Logical input | Address ID, allowlisted address fields. |
-| Success | 200 permitted result (candidate). Updated own address. |
-| Validation and guards | PATCH/DELETE own address; historical order snapshots unchanged; S only. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Validation and guards | Update an owned address; preserve historical order and shipment snapshots. |
+| Success and output | 200 permitted result (candidate). Updated own address. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-018 — `DELETE /me/addresses/:id`
+#### API-018
 
-**Source:** APIR-015 / L6944 (original relative path; prefix `/api/v1`). **Requirements:** FR-006. **Release:** S
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-003.
+**Purpose:** Remove own saved address.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `DELETE /me/addresses/:id` |
+| Requirements | FR-006 |
+| Release priority | S; follow each associated requirement |
+| Use cases | UC-003 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Customer own; no implied staff grant |
+| Access | Customer own |
 | Logical input | Address ID. |
-| Success | 204 no body or 200 permitted result (choose per DTO). Deletion acknowledgement, snapshots unchanged. |
-| Validation and guards | PATCH/DELETE own address; historical order snapshots unchanged; S only. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Validation and guards | Delete an owned saved address only; historical snapshots remain unchanged. |
+| Success and output | 204 no body or 200 permitted result (choose per DTO). Deletion acknowledgement, snapshots unchanged. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-016, BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-<a id="section-05-public-catalog-api"></a>
+### 3.2 Public catalog and content
 
-## 05. Public Catalog API
+#### API-019
 
-### API-019 — `GET /products`
+**Purpose:** List published products.
 
-**Source:** APIR-016 / L6950 (original relative path; prefix `/api/v1`). **Requirements:** FR-010, FR-013, FR-014.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-004.
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /products` |
+| Requirements | FR-010, FR-013, FR-014 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-004 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public; no implied staff grant |
+| Access | Public |
 | Logical input | Category, price, size, color, availability, sort and cursor/limit filters. |
-| Success | 200 permitted result (candidate). Published product summaries and next cursor. |
 | Validation and guards | Published products, category/price/size/color/availability filters, same variant intersection, stable cursor. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-002; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Published product summaries and next cursor. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-002; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-020 — `GET /products/:slug`
+#### API-020
 
-**Source:** APIR-017 / L6951 (original relative path; prefix `/api/v1`). **Requirements:** FR-015. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-005.
+**Purpose:** Read a published product.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /products/:slug` |
+| Requirements | FR-015 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-005 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public; no implied staff grant |
+| Access | Public |
 | Logical input | Product slug. |
-| Success | 200 permitted result (candidate). Published product detail, media, size guide, variant prices/availability. |
 | Validation and guards | Published detail, variants, fabric, size guide and images; zero-stock display allowed. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 404 missing/unpublished. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-002; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Published product detail, media, size guide, variant prices/availability. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 404 unavailable public resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-002; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-021 — `GET /products/:slug/availability`
+#### API-021
 
-**Source:** APIR-018 / L6952 (original relative path; prefix `/api/v1`). **Requirements:** FR-015, FR-074. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-005, UC-019.
+**Purpose:** Read public variant availability.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /products/:slug/availability` |
+| Requirements | FR-015, FR-074 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-005, UC-019 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public; no implied staff grant |
+| Access | Public |
 | Logical input | Product slug. |
-| Success | 200 permitted result (candidate). Eligible variant availability projection. |
 | Validation and guards | Purchasable variant availability projection only; no warehouse costs/reservations exposed. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 404 missing/unpublished. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-002; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Eligible variant availability projection. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 404 unavailable public resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-002; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-022 — `GET /categories`
+#### API-022
 
-**Source:** APIR-019 / L6953 (original relative path; prefix `/api/v1`). **Requirements:** FR-010. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-004.
+**Purpose:** List visible categories.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /categories` |
+| Requirements | FR-010 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-004 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public; no implied staff grant |
+| Access | Public |
 | Logical input | Optional navigation context. |
-| Success | 200 permitted result (candidate). Visible category hierarchy. |
 | Validation and guards | Published/visible category navigation; hierarchy representation pending. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Visible category hierarchy. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-023 — `GET /categories/:slug/products`
+#### API-023
 
-**Source:** APIR-020 / L6954 (original relative path; prefix `/api/v1`). **Requirements:** FR-010, FR-013, FR-014.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-004.
+**Purpose:** List category products.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /categories/:slug/products` |
+| Requirements | FR-010, FR-013, FR-014 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-004 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public; no implied staff grant |
+| Access | Public |
 | Logical input | Category slug, listing filters, sort and cursor/limit. |
-| Success | 200 permitted result (candidate). Published matching category product summaries and cursor. |
 | Validation and guards | Category-scoped listing, same listing rules and pagination. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 404 missing/unpublished. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-002; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Published matching category product summaries and cursor. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 404 unavailable public resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-002; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-024 — `GET /collections`
+#### API-024
 
-**Source:** APIR-021 / L6955 (original relative path; prefix `/api/v1`). **Requirements:** FR-011. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-004.
+**Purpose:** List visible collections.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /collections` |
+| Requirements | FR-011 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-004 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public; no implied staff grant |
+| Access | Public |
 | Logical input | Optional bounded navigation/list parameters. |
-| Success | 200 permitted result (candidate). Visible collection summaries. |
 | Validation and guards | Visible collections; no draft merchandising. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Visible collection summaries. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-025 — `GET /collections/:slug/products`
+#### API-025
 
-**Source:** APIR-022 / L6956 (original relative path; prefix `/api/v1`). **Requirements:** FR-011, FR-013, FR-014.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-004.
+**Purpose:** List collection products.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /collections/:slug/products` |
+| Requirements | FR-011, FR-013, FR-014 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-004 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public; no implied staff grant |
+| Access | Public |
 | Logical input | Collection slug, listing filters, sort and cursor/limit. |
-| Success | 200 permitted result (candidate). Published member product summaries and cursor. |
 | Validation and guards | Collection membership listing and filters; no duplicate products. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 404 missing/unpublished. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-002; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Published member product summaries and cursor. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 404 unavailable public resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-002; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-026 — `GET /search`
+#### API-026
 
-**Source:** APIR-023 / L6957 (original relative path; prefix `/api/v1`). **Requirements:** FR-012, FR-013, FR-014.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-004.
+**Purpose:** Search published products.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /search` |
+| Requirements | FR-012, FR-013, FR-014 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-004 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public; no implied staff grant |
+| Access | Public |
 | Logical input | Search term, listing filters, sort and cursor/limit. |
-| Success | 200 permitted result (candidate). Matching published product summaries and cursor. |
 | Validation and guards | Keyword search plus applicable filters, stable sort; search semantics and cursor TBD. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-002; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Matching published product summaries and cursor. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-002; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-027 — `GET /content/homepage`
+#### API-027
 
-**Source:** APIR-024 / L6958 (original relative path; prefix `/api/v1`). **Requirements:** FR-009. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-004.
+**Purpose:** Read published homepage content.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /content/homepage` |
+| Requirements | FR-009 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-004 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public; no implied staff grant |
+| Access | Public |
 | Logical input | Public request; optional supported locale context. |
-| Success | 200 permitted result (candidate). Published homepage composition with mandatory navigation and featured display. |
 | Validation and guards | Published homepage; mandatory navigation/featured display without mandatory CMS. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Published homepage composition with mandatory navigation and featured display. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-028 — `GET /content/pages/:slug`
+#### API-028
 
-**Source:** APIR-025 / L6959 (original relative path; prefix `/api/v1`). **Requirements:** FR-094. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-015, UC-029.
+**Purpose:** Read a published content page.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /content/pages/:slug` |
+| Requirements | FR-094 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-015, UC-029 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public; no implied staff grant |
+| Access | Public |
 | Logical input | Page slug. |
-| Success | 200 permitted result (candidate). Published page title/content/version. |
 | Validation and guards | Published policy/contact/terms content, version; no draft exposure. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 404 missing/unpublished. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Published page title/content/version. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 404 unavailable public resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-029 — `GET /delivery-zones`
+#### API-029
 
-**Source:** APIR-026 / L6960 (original relative path; prefix `/api/v1`). **Requirements:** FR-025, FR-049. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-007, UC-023.
+**Purpose:** Read serviceable delivery zones.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /delivery-zones` |
+| Requirements | FR-025, FR-049 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-007, UC-023 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public; no implied staff grant |
+| Access | Public |
 | Logical input | Optional area search/filter. |
-| Success | 200 permitted result (candidate). Serviceable delivery zone projection and applicable charge (minor units). |
 | Validation and guards | Serviceable area projection and applicable charges; exact zone dataset unresolved. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Serviceable delivery zone projection and applicable charge (minor units). |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-003–005/007/010. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-<a id="section-06-cart-and-checkout-api"></a>
+### 3.3 Cart, checkout and own orders
 
-## 06. Cart and Checkout API
+#### API-030
 
-### API-030 — `GET /cart`
+**Purpose:** Read own cart.
 
-**Source:** APIR-027 / L6976 (original relative path; prefix `/api/v1`). **Requirements:** FR-020, FR-021. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-006.
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /cart` |
+| Requirements | FR-020, FR-021 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-006 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Own cart; no implied staff grant |
+| Access | Own cart |
 | Logical input | Own customer or guest cart context. |
-| Success | 200 permitted result (candidate). Cart items, current eligibility/prices, subtotal and version. |
 | Validation and guards | Items, current subtotal, cart version and eligibility; no stock reservation. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-008–012/016; CR-006. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-004; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Cart items, current eligibility/prices, subtotal and version. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-008–012/016; CR-006. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-004; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-031 — `POST /cart/items`
+#### API-031
 
-**Source:** APIR-028 / L6977 (original relative path; prefix `/api/v1`). **Requirements:** FR-017, FR-020. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-006.
+**Purpose:** Add a cart item.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /cart/items` |
+| Requirements | FR-017, FR-020 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-006 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Own cart; no implied staff grant |
+| Access | Own cart |
 | Logical input | Variant ID, positive integer quantity, applicable cart version. |
-| Success | 201 created (candidate); replay status TBD if applicable. Updated cart/item and authoritative subtotal/version. |
 | Validation and guards | Variant and positive quantity; authoritative price/availability, version, new subtotal. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-008–012/016; CR-006. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-002; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 201 created (candidate); replay status TBD if applicable. Updated cart/item and authoritative subtotal/version. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict; 409 stock/eligibility conflict when allocating or validating quantity. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-008–012/016; CR-006. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-002; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-032 — `PATCH /cart/items/:id`
+#### API-032
 
-**Source:** APIR-029 / L6978 (original relative path; prefix `/api/v1`). **Requirements:** FR-018, FR-019, FR-020.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-006.
+**Purpose:** Change cart item quantity.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `PATCH /cart/items/:id` |
+| Requirements | FR-018, FR-019, FR-020 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-006 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Own cart; no implied staff grant |
+| Access | Own cart |
 | Logical input | Cart item ID, positive integer quantity, applicable cart version. |
-| Success | 200 permitted result (candidate). Updated cart and subtotal/version. |
-| Validation and guards | PATCH quantity; DELETE item; ownership, stock and version conflict checks. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-008–012/016; CR-006. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-002/004; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Validation and guards | Update an owned cart item quantity; positive integer, authoritative eligibility and cart-version checks. |
+| Success and output | 200 permitted result (candidate). Updated cart and subtotal/version. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict; 409 stock/eligibility conflict when allocating or validating quantity. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-008–012/016; CR-006. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-002/004; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-033 — `DELETE /cart/items/:id`
+#### API-033
 
-**Source:** APIR-029 / L6978 (original relative path; prefix `/api/v1`). **Requirements:** FR-018, FR-019, FR-020.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-006.
+**Purpose:** Remove one cart item.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `DELETE /cart/items/:id` |
+| Requirements | FR-018, FR-019, FR-020 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-006 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Own cart; no implied staff grant |
+| Access | Own cart |
 | Logical input | Cart item ID, applicable cart version. |
-| Success | 204 no body or 200 permitted result (choose per DTO). Updated cart or deletion acknowledgement; no reservation. |
-| Validation and guards | PATCH quantity; DELETE item; ownership, stock and version conflict checks. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-008–012/016; CR-006. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-002/004; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Validation and guards | Remove an owned cart item under the applicable cart-version guard; no stock allocation is released. |
+| Success and output | 204 no body or 200 permitted result (choose per DTO). Updated cart or deletion acknowledgement; no reservation. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-008–012/016; CR-006. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-002/004; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-034 — `DELETE /cart/items`
+#### API-034
 
-**Source:** APIR-030 / L6979 (original relative path; prefix `/api/v1`). **Requirements:** FR-019, FR-020. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-006.
+**Purpose:** Clear own cart.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `DELETE /cart/items` |
+| Requirements | FR-019, FR-020 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-006 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Own cart; no implied staff grant |
+| Access | Own cart |
 | Logical input | Own cart context, applicable version. |
-| Success | 204 no body or 200 permitted result (choose per DTO). Cleared cart or acknowledgement. |
 | Validation and guards | Clear own cart; no order or reservation change. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-008–012/016; CR-006. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 204 no body or 200 permitted result (choose per DTO). Cleared cart or acknowledgement. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-008–012/016; CR-006. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-035 — `POST /cart/merge`
+#### API-035
 
-**Source:** APIR-031 / L6980 (original relative path; prefix `/api/v1`). **Requirements:** FR-021, FR-022. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-006.
+**Purpose:** Merge a guest cart.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /cart/merge` |
+| Requirements | FR-021, FR-022 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-006 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Customer own + guest source; no implied staff grant |
+| Access | Customer own + guest source |
 | Logical input | Authenticated target cart, verified guest source cart, conversion identity. |
-| Success | 200 permitted result (candidate). Merged cart, adjusted quantities, current prices and notices. |
 | Validation and guards | Source conversion identity, target cart, CR-006 cap/current price/notices, atomic replay; originals retained on failure. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Source cart conversion identity; atomic merge and same result/no double count. |
-| Business constraints (association) | BR-008–012/016; CR-006. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | SA-TC-014; SA-TC-014; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Merged cart, adjusted quantities, current prices and notices. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict; 409 stock/eligibility conflict when allocating or validating quantity. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Source cart conversion identity; atomic merge and same result/no double count. |
+| Business-rule associations | BR-008–012/016; CR-006. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | SA-TC-014; SA-TC-014; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-036 — `POST /checkout/quote`
+#### API-036
 
-**Source:** APIR-032 / L6981 (original relative path; prefix `/api/v1`). **Requirements:** FR-023, FR-024, FR-025,
-FR-026, FR-027. **Release:** M/S (associated requirement priorities; mixed capabilities conditional). **Use case links
-(derived):** UC-007.
+**Purpose:** Calculate an authoritative quote.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /checkout/quote` |
+| Requirements | FR-023, FR-024, FR-025, FR-026, FR-027 |
+| Release priority | M/S; follow each associated requirement |
+| Use cases | UC-007 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Own cart; no implied staff grant |
+| Access | Own cart |
 | Logical input | Cart version, delivery area, payment method, optional enabled coupon. |
-| Success | 200 permitted result (candidate). Itemized authoritative quote, currency, version and total; no stock hold. |
-| Validation and guards | Original quote example; validate current cart/zone/payment; promotions conditional; not a reservation. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read/revalidate quote; no reservation; quote persistence and expiry open. |
-| Business constraints (association) | BR-008–012/016–020/024/034; INV-009–012/030. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-004/006/027/028; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Validation and guards | Validate current cart, delivery zone, payment method and enabled promotions; quote is not stock allocation. |
+| Success and output | 200 permitted result (candidate). Itemized authoritative quote, currency, version and total; no stock hold. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict; 409 stock/eligibility conflict when allocating or validating quantity. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read/revalidate quote; no reservation; quote persistence and expiry open. |
+| Business-rule associations | BR-008–012/016–020/024/034; INV-009–012/030. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-004/006/027/028; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-037 — `POST /checkout/orders`
+#### API-037
 
-**Source:** APIR-033 / L6982 (original relative path; prefix `/api/v1`). **Requirements:** FR-007, FR-023, FR-024,
-FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-033, FR-077. **Release:** M (associated requirement
-priorities; mixed capabilities conditional). **Use case links (derived):** UC-007, UC-008, UC-009, UC-020, UC-024.
+**Purpose:** Place an order.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /checkout/orders` |
+| Requirements | FR-007, FR-023, FR-024, FR-025, FR-027, FR-028, FR-029, FR-030, FR-031, FR-032, FR-033, FR-077 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-007, UC-008, UC-009, UC-020, UC-024 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Own cart; no implied staff grant |
+| Access | Own cart |
 | Logical input | Quote ID, cart version, customer contact/address, payment method, accepted terms version, checkout key. |
-| Success | 201 Created (source example); replay status TBD. 201 order ID/number, order/payment state, currency, total and next action. |
-| Validation and guards | Original order example; idempotency, quote reconfirmation, atomic snapshots/reservation; guest follow-up proof unresolved. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Principal + checkout key + canonical hash; atomic order/snapshots/reservations and stored result; changed payload 409. |
-| Business constraints (association) | BR-008–012/016–020/024/034; INV-009–012/030. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-003–007/017/030; SA-TC-001, SA-TC-002, SA-TC-003, SA-TC-017; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Validation and guards | Revalidate confirmed quote and cart; claim idempotency; atomically persist order, snapshots and all reservations. Guest follow-up proof remains EP-G09. |
+| Success and output | 201 Created; replay status TBD. 201 order ID/number, order/payment state, currency, total and next action. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict; 409 stock/eligibility conflict when allocating or validating quantity. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Principal + checkout key + canonical hash; atomic order/snapshots/reservations and stored result; changed payload 409. |
+| Business-rule associations | BR-008–012/016–020/024/034; INV-009–012/030. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-003–007/017/030; SA-TC-001, SA-TC-002, SA-TC-003, SA-TC-017; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-038 — `GET /me/orders`
+#### API-038
 
-**Source:** APIR-034 / L6983 (original relative path; prefix `/api/v1`). **Requirements:** FR-040, FR-047. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-010.
+**Purpose:** List own orders.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /me/orders` |
+| Requirements | FR-040, FR-047 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-010 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Customer own; no implied staff grant |
+| Access | Customer own |
 | Logical input | Customer session, bounded history filters/cursor. |
-| Success | 200 permitted result (candidate). Own order history and permitted receipt summary. |
 | Validation and guards | Account-scoped history and receipt projection; pagination; no guest account-wide list. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-017/019/020/045; INV-016/026. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-018; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Own order history and permitted receipt summary. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-017/019/020/045; INV-016/026. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-018; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-039 — `GET /me/orders/:id`
+#### API-039
 
-**Source:** APIR-035 / L6984 (original relative path; prefix `/api/v1`). **Requirements:** FR-040, FR-047, FR-053.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-010.
+**Purpose:** Read own order.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /me/orders/:id` |
+| Requirements | FR-040, FR-047, FR-053 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-010 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Customer own; no implied staff grant |
+| Access | Customer own |
 | Logical input | Order ID. |
-| Success | 200 permitted result (candidate). Own order detail, receipt and tracking projection. |
 | Validation and guards | Own detail, receipt and tracking; field-level privacy; receipt format unresolved. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-017/019/020/045; INV-016/026. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-017/018; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Own order detail, receipt and tracking projection. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-017/019/020/045; INV-016/026. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-017/018; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-040 — `POST /orders/:id/cancel`
+#### API-040
 
-**Source:** APIR-036 / L6985 (original relative path; prefix `/api/v1`). **Requirements:** FR-046, FR-078, FR-039.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-011, UC-027.
+**Purpose:** Request eligible cancellation.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /orders/:id/cancel` |
+| Requirements | FR-046, FR-078, FR-039 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-011, UC-027 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Own or verified exact order; no implied staff grant |
+| Access | Own or verified exact order |
 | Logical input | Order ID, cancellation reason if applicable, operation identity. |
-| Success | 200 result or 202 durable pending (candidate; never imply completion). Cancellation outcome or pending reconciliation; eligible release/refund obligation status. |
 | Validation and guards | Eligible pre-pack only, safe payment reconciliation and release, refund obligation if applicable; no manager exception. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Guarded cancellation transaction; release allocation at most once only after safe payment/booking resolution; obligation and audit preserved. |
-| Business constraints (association) | BR-013/022/028; CR-001/003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-014/018; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 result or 202 durable pending (candidate; never imply completion). Cancellation outcome or pending reconciliation; eligible release/refund obligation status. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Guarded cancellation transaction; release allocation at most once only after safe payment/booking resolution; obligation and audit preserved. |
+| Business-rule associations | BR-013/022/028; CR-001/003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-014/018; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-041 — `POST /orders/:id/payment-attempts`
+#### API-041
 
-**Source:** APIR-037 / L6986 (original relative path; prefix `/api/v1`). **Requirements:** FR-032, FR-033, FR-034,
-FR-035, FR-036, FR-037. **Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case
-links (derived):** UC-008, UC-024.
+**Purpose:** Initiate an eligible payment attempt.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /orders/:id/payment-attempts` |
+| Requirements | FR-032, FR-033, FR-034, FR-035, FR-036, FR-037 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-008, UC-024 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Own or verified exact order; no implied staff grant |
+| Access | Own or verified exact order |
 | Logical input | Order ID, eligible payment method/attempt context, operation identity. |
-| Success | 200 result or 202 durable pending (candidate; never imply completion). New eligible attempt reference, safe provider continuation or pending status. |
-| Validation and guards | Create eligible distinct attempt, remaining original 15m window, prior outcome safe; provider return data allowlist. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Unique merchant attempt reference; retry only when prior outcome safe and within original window. |
-| Business constraints (association) | BR-025–029; INV-013/017–019; CR-001. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-009–013/018; SA-TC-004, SA-TC-005; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Validation and guards | Create eligible distinct attempt, remaining 15m window, prior outcome safe; provider return data allowlist. |
+| Success and output | 200 result or 202 durable pending (candidate; never imply completion). New eligible attempt reference, safe provider continuation or pending status. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Unique merchant attempt reference; retry only when prior outcome safe and within original window. |
+| Business-rule associations | BR-025–029; INV-013/017–019; CR-001. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-009–013/018; SA-TC-004, SA-TC-005; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-042 — `GET /orders/:id/payment-status`
+#### API-042
 
-**Source:** APIR-038 / L6987 (original relative path; prefix `/api/v1`). **Requirements:** FR-033, FR-034, FR-037,
-FR-044. **Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links
-(derived):** UC-008, UC-021, UC-024.
+**Purpose:** Read authoritative payment status.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /orders/:id/payment-status` |
+| Requirements | FR-033, FR-034, FR-037, FR-044 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-008, UC-021, UC-024 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Own or verified exact order; no implied staff grant |
+| Access | Own or verified exact order |
 | Logical input | Order ID. |
-| Success | 200 permitted result (candidate). Authoritative overall payment position, permitted attempt status and next action. |
 | Validation and guards | Read authoritative payment position and recovery action, not browser redirect assertion; omit provider secrets. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-025–029; INV-013/017–019; CR-001. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-009–013/018; SA-TC-004, SA-TC-006; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Authoritative overall payment position, permitted attempt status and next action. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-025–029; INV-013/017–019; CR-001. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-009–013/018; SA-TC-004, SA-TC-006; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-043 — `POST /guest-orders/access-request`
+#### API-043
 
-**Source:** APIR-039 / L6988 (original relative path; prefix `/api/v1`). **Requirements:** FR-041. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-010.
+**Purpose:** Request guest order verification.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /guest-orders/access-request` |
+| Requirements | FR-041 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-010 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public credential entry; no implied staff grant |
+| Access | Public credential entry |
 | Logical input | Order number and email. |
-| Success | 200 result or 202 durable pending (candidate; never imply completion). Generic acknowledgement; matching order proof delivery only. |
 | Validation and guards | Order number + email, generic response, rate limit; send single-use credential only to matching email. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 422 validation; 409 state, stock or identity conflict where applicable; generic safe credential errors (no enumeration). Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Rate-limited request and durable notification if eligible; no account/order existence disclosure; exact dedup policy open. |
-| Business constraints (association) | BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-019; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 result or 202 durable pending (candidate; never imply completion). Generic acknowledgement; matching order proof delivery only. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 422 domain/input validation where applicable; Safe non-enumerating credential/proof failure; outward shape/status finalized with identity contract. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Rate-limited request and durable notification if eligible; no account/order existence disclosure; exact dedup policy open. |
+| Business-rule associations | BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-019; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-044 — `POST /guest-orders/verify-access`
+#### API-044
 
-**Source:** APIR-040 / L6989 (original relative path; prefix `/api/v1`). **Requirements:** FR-041. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-010.
+**Purpose:** Verify guest order access.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /guest-orders/verify-access` |
+| Requirements | FR-041 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-010 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Public credential; no implied staff grant |
+| Access | Public credential |
 | Logical input | Single-use order access proof. |
-| Success | 200 permitted result (candidate). Order-scoped session cookie and safe acknowledgement. |
 | Validation and guards | Consume valid credential, create order-scoped guest session; no cross-order access. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 422 validation; 409 state, stock or identity conflict where applicable; generic safe credential errors (no enumeration). Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Consume single-use proof atomically where applicable; repeated/expired proof cannot grant access. |
-| Business constraints (association) | BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-019; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Order-scoped session cookie and safe acknowledgement. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict; Safe non-enumerating credential/proof failure; outward shape/status finalized with identity contract. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Consume single-use proof atomically where applicable; repeated/expired proof cannot grant access. |
+| Business-rule associations | BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-019; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-045 — `GET /guest-orders/:orderNumber`
+#### API-045
 
-**Source:** APIR-041 / L6990 (original relative path; prefix `/api/v1`). **Requirements:** FR-041, FR-047, FR-053.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-010.
+**Purpose:** Read the verified guest order.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /guest-orders/:orderNumber` |
+| Requirements | FR-041, FR-047, FR-053 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-010 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Verified exact order; no implied staff grant |
+| Access | Verified exact order |
 | Logical input | Order number bound to verified session. |
-| Success | 200 permitted result (candidate). Exact order detail and permitted tracking/receipt. |
 | Validation and guards | Exact order number bound to session, receipt/tracking minimal projection. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-019; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Exact order detail and permitted tracking/receipt. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-045; INV-026/027. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-019; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-046 — `POST /orders/:id/return-requests`
+#### API-046
 
-**Source:** APIR-042 / L6991 (original relative path; prefix `/api/v1`). **Requirements:** FR-056, FR-057, FR-058.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-012.
+**Purpose:** Request a return or exchange.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /orders/:id/return-requests` |
+| Requirements | FR-056, FR-057, FR-058 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-012 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Own or verified exact order; no implied staff grant |
+| Access | Own or verified exact order |
 | Logical input | Order ID, eligible item IDs, positive quantities, request type/reason and permitted evidence references. |
-| Success | 201 created (candidate); replay status TBD if applicable. Recorded return request and review status. |
 | Validation and guards | Item/quantity/reason/evidence references; eligibility locking, exception review; evidence ownership. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Guarded quantity/financial or state transaction; prevent duplicate commitments/movements, audit; exact command replay contract open. |
-| Business constraints (association) | BR-036–040; INV-023–025. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-021/022; SA-TC-012; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 201 created (candidate); replay status TBD if applicable. Recorded return request and review status. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Guarded quantity/financial or state transaction; prevent duplicate commitments/movements, audit; exact command replay contract open. |
+| Business-rule associations | BR-036–040; INV-023–025. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-021/022; SA-TC-012; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### API-047 — `GET /orders/:id/return-requests`
+#### API-047
 
-**Source:** APIR-043 / L6992 (original relative path; prefix `/api/v1`). **Requirements:** FR-064. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-012, UC-025.
+**Purpose:** Read own after-sales progress.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /orders/:id/return-requests` |
+| Requirements | FR-064 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-012, UC-025 |
 
 | Contract element | Specification |
 | --- | --- |
-| Access | Own or verified exact order; no implied staff grant |
+| Access | Own or verified exact order |
 | Logical input | Order ID and bounded filters. |
-| Success | 200 permitted result (candidate). Own order's return requests and customer-visible progress. |
 | Validation and guards | Scoped request progress; no private staff notes or unrelated evidence. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-036–040; INV-023–025. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-018/019; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
+| Success and output | 200 permitted result (candidate). Own order's return requests and customer-visible progress. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-036–040; INV-023–025. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-018/019; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
 
-### Original checkout examples (illustrative, source §5.28)
+### 3.4 Staff catalog and inventory
+
+#### API-048
+
+**Purpose:** List staff catalog.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/products` |
+| Requirements | FR-065 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-017 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | catalog.read |
+| Logical input | Scoped catalog list filters, cursor/limit. |
+| Validation and guards | Read authorized draft/published catalog projection with bounded filters. |
+| Success and output | 200 permitted result (candidate). Authorized product summaries. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-049
+
+**Purpose:** Create a draft product.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/products` |
+| Requirements | FR-065 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-017 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | product.write |
+| Logical input | Product identity, category, descriptive fields and allowed pricing metadata. |
+| Validation and guards | Create a draft product with allowlisted descriptive fields and category; pricing belongs to the variant contract. |
+| Success and output | 201 created (candidate); replay status TBD if applicable. Created draft product. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-050
+
+**Purpose:** Read staff product detail.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/products/:id` |
+| Requirements | FR-065, FR-070, FR-071 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-017 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | catalog.read |
+| Logical input | Product ID. |
+| Validation and guards | Read authorized product detail; media and variant data require their permitted projection. |
+| Success and output | 200 permitted result (candidate). Authorized product detail. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-017; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-051
+
+**Purpose:** Update a product.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `PATCH /admin/products/:id` |
+| Requirements | FR-065, FR-070, FR-071 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-017 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | product.write |
+| Logical input | Product ID and allowlisted descriptive/product fields. |
+| Validation and guards | Update allowlisted product fields; media, price and variant changes require their own validated actions. |
+| Success and output | 200 permitted result (candidate). Updated product; no indirect variant/media write. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-017; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-052
+
+**Purpose:** Publish a product.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/products/:id/publish` |
+| Requirements | FR-072 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-017 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | product.publish |
+| Logical input | Product ID, publication command. |
+| Validation and guards | Explicit publish command, complete required data, valid variant, positive price; zero stock permitted. |
+| Success and output | 200 permitted result (candidate). Published product status and validation outcome. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-001; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-053
+
+**Purpose:** Unpublish a product.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/products/:id/unpublish` |
+| Requirements | FR-073 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-017 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | product.unpublish |
+| Logical input | Product ID, unpublication command. |
+| Validation and guards | D: validate decomposition; remove public visibility without historical deletion. |
+| Success and output | 200 permitted result (candidate). Updated visibility; historical snapshots retained. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-054
+
+**Purpose:** Archive a product.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/products/:id/archive` |
+| Requirements | FR-073 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-017 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | product.archive |
+| Logical input | Product ID, archive command. |
+| Validation and guards | Preserve historical references; explicit eligible archive. |
+| Success and output | 200 permitted result (candidate). Archived status and preserved references. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-017; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-055
+
+**Purpose:** List product variants.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/products/:id/variants` |
+| Requirements | FR-068, FR-069, FR-070 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-017 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | catalog.read |
+| Logical input | Product ID, bounded filters. |
+| Validation and guards | Read authorized variants belonging to the specified product; no cost or private inventory leakage. |
+| Success and output | 200 permitted result (candidate). Authorized variant list. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-056
+
+**Purpose:** Create a product variant.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/products/:id/variants` |
+| Requirements | FR-068, FR-069, FR-070 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-017 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | variant.write |
+| Logical input | Product ID, SKU, supported options, positive price and active eligibility. |
+| Validation and guards | Validate variant.write decomposition, unique SKU/option combination, supported attribute values and positive price. |
+| Success and output | 201 created (candidate); replay status TBD if applicable. Created variant. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-057
+
+**Purpose:** Update a variant.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `PATCH /admin/variants/:id` |
+| Requirements | FR-068, FR-069, FR-070 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-017 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | variant.write |
+| Logical input | Variant ID, allowlisted supported options/price/active fields. |
+| Validation and guards | D: validate narrower write; immutable historical facts; supported attributes. |
+| Success and output | 200 permitted result (candidate). Updated variant; no historical rewrite. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-017; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-058
+
+**Purpose:** List staff categories.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/categories` |
+| Requirements | FR-066 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-018 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | catalog.read |
+| Logical input | Bounded scoped category query. |
+| Validation and guards | Read scoped categories under catalog.read; category.write does not define this read scope. |
+| Success and output | 200 permitted result (candidate). Authorized category hierarchy. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-059
+
+**Purpose:** Create a category.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/categories` |
+| Requirements | FR-066 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-018 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | category.write |
+| Logical input | Category name, slug and optional parent ID. |
+| Validation and guards | Candidate category.write stays denied; if approved, validate hierarchy, unique identity and cycle protection. |
+| Success and output | 201 created (candidate); replay status TBD if applicable. Created category after cycle validation. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-060
+
+**Purpose:** Update a category.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `PATCH /admin/categories/:id` |
+| Requirements | FR-066 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-018 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | category.write |
+| Logical input | Category ID, allowlisted name/slug/parent fields. |
+| Validation and guards | Candidate category.write stays denied; if approved, validate hierarchy changes and historical references. |
+| Success and output | 200 permitted result (candidate). Updated category; hierarchy remains acyclic. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-061
+
+**Purpose:** List staff collections.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/collections` |
+| Requirements | FR-067 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-018 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | catalog.read |
+| Logical input | Bounded scoped collection query. |
+| Validation and guards | Read scoped collection metadata under catalog.read. |
+| Success and output | 200 permitted result (candidate). Authorized collections. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-062
+
+**Purpose:** Create a collection.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/collections` |
+| Requirements | FR-067 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-018 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | collection.write |
+| Logical input | Collection metadata and explicitly supported membership. |
+| Validation and guards | Candidate collection.write stays denied; general collection creation is separate from featured merchandising. |
+| Success and output | 201 created (candidate); replay status TBD if applicable. Created collection. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-063
+
+**Purpose:** Update a collection.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `PATCH /admin/collections/:id` |
+| Requirements | FR-067 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-018 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | collection.write |
+| Logical input | Collection ID, allowlisted metadata or authorized membership operation. |
+| Validation and guards | Candidate collection.write stays denied; preserve product associations and history. |
+| Success and output | 200 permitted result (candidate). Updated collection projection. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-064
+
+**Purpose:** Read scoped inventory.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/inventory` |
+| Requirements | FR-074, FR-081 |
+| Release priority | M/S; follow each associated requirement |
+| Use cases | UC-019, UC-020 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | inventory.read |
+| Logical input | Scoped variant/filter/cursor parameters. |
+| Validation and guards | Scoped quantities, no implicit cost access; low-stock threshold feature S. |
+| Success and output | 200 permitted result (candidate). Permitted inventory balances; low-stock information only when enabled. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-008–015; INV-001–008/029. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-065
+
+**Purpose:** Read SKU movement history.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/inventory/:variantId/movements` |
+| Requirements | FR-080 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-019, UC-020 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | inventory.movement.read |
+| Logical input | Variant ID, bounded period/cursor. |
+| Validation and guards | P: no effective grant; movement fields and scope need approval. |
+| Success and output | 200 permitted result (candidate). Authorized stock movement history; cost fields separately scoped. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-008–015; INV-001–008/029. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-066
+
+**Purpose:** Receive inventory.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/inventory/receipts` |
+| Requirements | FR-075, FR-080 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-019, UC-020 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | inventory.receive |
+| Logical input | Receiving operation ID, variant/quantity/cost lines, source references. |
+| Validation and guards | Unique receiving operation, positive quantity/cost, atomic movement and balance. |
+| Success and output | 201 created (candidate); replay status TBD if applicable. Recorded receipt and movement identifiers, resulting balances. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Receiving operation ID; atomic balance, movement and result. |
+| Business-rule associations | BR-008–015; INV-001–008/029. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-029; SA-TC-010; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-067
+
+**Purpose:** Adjust inventory.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/inventory/adjustments` |
+| Requirements | FR-076, FR-077, FR-080 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-019, UC-020 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | inventory.adjust |
+| Logical input | Variant ID, signed integer adjustment or supported adjustment type, reason, operation identity. |
+| Validation and guards | Reason and quantity, invariant guards; operation identity, reject reserved encroachment. |
+| Success and output | 200 permitted result (candidate). Committed adjustment and resulting balance/movement. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-008–015; INV-001–008/029. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-029; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-068
+
+**Purpose:** Create a product-media upload.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/media/uploads` |
+| Requirements | FR-071 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-017 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | product.media.manage |
+| Logical input | Product-scoped upload metadata (content type, size, intent). |
+| Validation and guards | P: no effective grant; product-only upload, private temporary validation; attach/reorder/remove unresolved. |
+| Success and output | 200 permitted result (candidate). Restricted upload intent or validated media reference; finalization unresolved. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-008–015; INV-001–008/029. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+### 3.5 Staff orders and finance
+
+#### API-069
+
+**Purpose:** List operational orders.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/orders` |
+| Requirements | FR-042 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-021 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | order.read |
+| Logical input | Scoped order queue filters, bounded pagination. |
+| Validation and guards | Scoped queues, filters, cursor/offset; role-specific projection. |
+| Success and output | 200 permitted result (candidate). Permitted order summaries and state. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-070
+
+**Purpose:** Read operational order detail.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/orders/:id` |
+| Requirements | FR-042, FR-048 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-021, UC-022 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | order.read |
+| Logical input | Order ID. |
+| Validation and guards | Scoped details and status history; restrict PII and finance fields. |
+| Success and output | 200 permitted result (candidate). Authorized order detail and history; restricted PII/financial fields. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-071
+
+**Purpose:** Confirm an eligible order.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/orders/:id/confirm` |
+| Requirements | FR-043 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-009, UC-021 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | order.confirm_cod |
+| Logical input | Order ID and COD contact/order verification evidence. |
+| Validation and guards | Verify contact/order, valid allocation, 24h unconfirmed expiry; no manual online paid override. |
+| Success and output | 200 permitted result (candidate). Confirmed order or expiry/rejection conflict; payment remains independent. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-008; SA-TC-007; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-072
+
+**Purpose:** Start order processing.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/orders/:id/process` |
+| Requirements | FR-045 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-022 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | order.process |
+| Logical input | Order ID and fulfillment-start command. |
+| Validation and guards | Eligible confirmed order, valid allocation/payment; audit transition. |
+| Success and output | 200 permitted result (candidate). Processing order status. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-016; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-073
+
+**Purpose:** Pack an order.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/orders/:id/pack` |
+| Requirements | FR-045 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-022 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | order.pack |
+| Logical input | Order ID and merchandise verification. |
+| Validation and guards | Verify required merchandise; no physical stock consumption. |
+| Success and output | 200 permitted result (candidate). Packed status without stock consumption. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-016; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-074
+
+**Purpose:** Cancel an eligible order.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/orders/:id/cancel` |
+| Requirements | FR-046, FR-078, FR-039 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-011, UC-027 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | order.cancel_normal |
+| Logical input | Order ID, cancellation reason and operation identity. |
+| Validation and guards | Eligible pre-pack, safe payment reconciliation, refund obligation, once-only release. |
+| Success and output | 200 result or 202 durable pending (candidate; never imply completion). Eligible cancellation or unresolved reconciliation outcome; once-only release. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Guarded cancellation transaction; release allocation at most once only after safe payment/booking resolution; obligation and audit preserved. |
+| Business-rule associations | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-014; SA-TC-008; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-075
+
+**Purpose:** Apply packed cancellation exception.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/orders/:id/exception-cancel` |
+| Requirements | FR-045, FR-046, FR-078 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-011, UC-022 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | order.cancel_packed |
+| Logical input | Order ID, exception reason, no-handover evidence and booking resolution reference. |
+| Validation and guards | Manager only, no physical handover, resolve booking; audit reason. |
+| Success and output | 200 result or 202 durable pending (candidate; never imply completion). Manager-authorized cancellation outcome; eligible release/refund obligations. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Guarded cancellation transaction; release allocation at most once only after safe payment/booking resolution; obligation and audit preserved. |
+| Business-rule associations | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | SA-TC-008/009; SA-TC-008, SA-TC-009; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-076
+
+**Purpose:** Create a shipment booking.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/orders/:id/shipments` |
+| Requirements | FR-050, FR-051 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-023 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | shipment.book |
+| Logical input | Order ID, shipment type/address snapshot and stable booking reference. |
+| Validation and guards | P: no effective grant; stable booking reference, timeout reconciliation; no dispatch. |
+| Success and output | 200 result or 202 durable pending (candidate; never imply completion). Shipment booking reference or durable pending operation, not dispatch. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Shipment operation reference; durable booking intent before provider call, reconcile unknown. |
+| Business-rule associations | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-033; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-077
+
+**Purpose:** Record actual handover.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/shipments/:id/handover` |
+| Requirements | FR-045, FR-079 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-022, UC-023 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | shipment.handover |
+| Logical input | Shipment ID, verified physical handover evidence and operation identity. |
+| Validation and guards | Actual handover evidence, valid shipment/allocation, one stock consumption and order transition. |
+| Success and output | 200 permitted result (candidate). Handover outcome, corresponding order or exchange state and stock movement. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Physical handover and allocation consumption at most once; atomic movement/state change; no effect for booking alone. |
+| Business-rule associations | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-015; SA-TC-008; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-078
+
+**Purpose:** Record tracking evidence.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/shipments/:id/tracking-events` |
+| Requirements | FR-052, FR-054 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-023 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | shipment.event.manual; shipment.reattempt_rto |
+| Logical input | Shipment ID, allowed event type/time, evidence and stable event reference. |
+| Validation and guards | P: no effective grant; evidence and dedup; stale events cannot regress; exact event types pending. |
+| Success and output | 200 permitted result (candidate). Recorded event and permitted resulting shipment/order status. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-032; SA-TC-011; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-079
+
+**Purpose:** List payment records.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/payments` |
+| Requirements | FR-033, FR-038 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-008, UC-024 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | payment.transaction.read |
+| Logical input | Scoped payment filters, date range and pagination. |
+| Validation and guards | P: no effective grant; scoped financial projection, no provider secrets. |
+| Success and output | 200 permitted result (candidate). Permitted attempt/transaction summary without secrets. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-080
+
+**Purpose:** Reconcile a payment.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/payments/:id/reconcile` |
+| Requirements | FR-034, FR-035, FR-037, FR-038, FR-044 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-008, UC-021, UC-024 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | payment.reconcile |
+| Logical input | Payment reference, reconciliation command/evidence. |
+| Validation and guards | Verify provider/evidence, preserve genuine late/excess, no unsafe retry; separate exception action. |
+| Success and output | 200 result or 202 durable pending (candidate; never imply completion). Verified financial outcome or pending exception; no direct mark-paid. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Reconciliation against trusted evidence; preserve original facts and adjustments; unknown outcomes remain unresolved. |
+| Business-rule associations | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-009–013; SA-TC-005; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-081
+
+**Purpose:** List settlement evidence.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/settlements` |
+| Requirements | FR-038 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-024 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | settlement.read_record; settlement.reconcile |
+| Logical input | Scoped settlement period/status and pagination. |
+| Validation and guards | D: scope read/record decomposition; verified collection vs settlement, allocated totals; no implied reconciliation from delivery. |
+| Success and output | 200 permitted result (candidate). Authorized settlement list. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-082
+
+**Purpose:** Record a settlement.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/settlements` |
+| Requirements | FR-038 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-024 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | settlement.read_record; settlement.reconcile |
+| Logical input | Verified settlement reference, amounts and eligible collection allocations. |
+| Validation and guards | D: scope read/record decomposition; verified collection vs settlement, allocated totals; no implied reconciliation from delivery. |
+| Success and output | 201 created (candidate); replay status TBD if applicable. Recorded settlement and reconciliation status; no inference from delivery. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-083
+
+**Purpose:** List reconciliation cases.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/reconciliation-cases` |
+| Requirements | FR-037, FR-038 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-008, UC-024 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | payment.exception.resolve (read scope unresolved) |
+| Logical input | Scoped reconciliation queue filters and cursor. |
+| Validation and guards | P: no effective grant for exception queue read; projection separate from resolve. |
+| Success and output | 200 permitted result (candidate). Permitted case summaries; exact read authority open. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-084
+
+**Purpose:** Resolve a reconciliation case.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/reconciliation-cases/:id/resolve` |
+| Requirements | FR-037, FR-038, FR-044 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-008, UC-021, UC-024 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | payment.exception.resolve |
+| Logical input | Case ID, allowed resolution, evidence and reason. |
+| Validation and guards | P: no effective grant; allowed resolutions and evidence, no arbitrary state patch. |
+| Success and output | 200 result or 202 durable pending (candidate; never imply completion). Recorded resolution or unresolved case; no arbitrary state overwrite. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Reconciliation against trusted evidence; preserve original facts and adjustments; unknown outcomes remain unresolved. |
+| Business-rule associations | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-085
+
+**Purpose:** List refund operations.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/refunds` |
+| Requirements | FR-039, FR-063 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-027 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | refund.read |
+| Logical input | Scoped refund/obligation filters and cursor. |
+| Validation and guards | P: no effective grant; scoped obligation/execution projection. |
+| Success and output | 200 permitted result (candidate). Permitted refund and obligation projections. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-086
+
+**Purpose:** Approve a refund commitment.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/refund-obligations/:id/approve` |
+| Requirements | FR-039, FR-063 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-027 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | refund.approve |
+| Logical input | Obligation ID, eligible approval amount/reason and operation identity. |
+| Validation and guards | Lock balance and item eligibility, pending commitments count; audit reason, approval not success. |
+| Success and output | 200 permitted result (candidate). Approved committed obligation or balance conflict; not completed refund. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Guarded quantity/financial or state transaction; prevent duplicate commitments/movements, audit; exact command replay contract open. |
+| Business-rule associations | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-020/025; SA-TC-012, SA-TC-013; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-087
+
+**Purpose:** Execute an approved refund.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/refunds/:id/execute` |
+| Requirements | FR-039, FR-063 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-027 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | refund.execute |
+| Logical input | Refund operation ID and approved obligation reference. |
+| Validation and guards | Approved obligation/operation, durable execution, verify result; no blind retry; retry decomposition pending. |
+| Success and output | 200 result or 202 durable pending (candidate; never imply completion). Durable execution accepted or verified existing result; unknown remains unresolved. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Refund operation reference; durable intent, committed obligation, reconcile unknown before retry. |
+| Business-rule associations | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-026; SA-TC-012; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+### 3.6 Staff after-sales and access management
+
+#### API-088
+
+**Purpose:** List return cases.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/return-requests` |
+| Requirements | FR-059, FR-064 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-012, UC-025 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | return.review |
+| Logical input | Scoped return filters and pagination. |
+| Validation and guards | Scoped return queue, eligibility and progress; sensitive evidence restricted. |
+| Success and output | 200 permitted result (candidate). Permitted return queue. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-014/036–040; INV-008/019/023–025; CR-004/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-089
+
+**Purpose:** Read a return case.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/return-requests/:id` |
+| Requirements | FR-059, FR-064 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-012, UC-025 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | return.review |
+| Logical input | Return request ID. |
+| Validation and guards | Scoped detail; inspection/evidence fields need separate scope. |
+| Success and output | 200 permitted result (candidate). Authorized return detail, restricted evidence references. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-014/036–040; INV-008/019/023–025; CR-004/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-090
+
+**Purpose:** Approve eligible return quantities.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/return-requests/:id/approve` |
+| Requirements | FR-059, FR-057 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-012, UC-025 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | return.approve |
+| Logical input | Return request ID, decision reason and eligible quantity. |
+| Validation and guards | Policy-eligible quantity, reason; conditional exchange approval, no stock hold. |
+| Success and output | 200 permitted result (candidate). Approved request or conditional exchange approval; no replacement hold yet. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Guarded quantity/financial or state transaction; prevent duplicate commitments/movements, audit; exact command replay contract open. |
+| Business-rule associations | BR-014/036–040; INV-008/019/023–025; CR-004/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-021/022; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-091
+
+**Purpose:** Reject a return request.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/return-requests/:id/reject` |
+| Requirements | FR-059 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-025 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | return.reject |
+| Logical input | Return request ID and rejection reason. |
+| Validation and guards | D: verify narrower grant; reason and safely release eligible request quantity. |
+| Success and output | 200 permitted result (candidate). Rejected request, eligible quantity release where safe. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Guarded quantity/financial or state transaction; prevent duplicate commitments/movements, audit; exact command replay contract open. |
+| Business-rule associations | BR-014/036–040; INV-008/019/023–025; CR-004/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-092
+
+**Purpose:** Record returned-item receipt.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/return-requests/:id/receive` |
+| Requirements | FR-060 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-026 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | return.receive |
+| Logical input | Return request ID, received item/quantity evidence and operation identity. |
+| Validation and guards | P: no effective grant; actual receipt, quantity and identity; no premature restock. |
+| Success and output | 200 permitted result (candidate). Receipt record and state, no premature restock. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Guarded quantity/financial or state transaction; prevent duplicate commitments/movements, audit; exact command replay contract open. |
+| Business-rule associations | BR-014/036–040; INV-008/019/023–025; CR-004/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-023; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-093
+
+**Purpose:** Inspect returned items.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/return-items/:id/inspect` |
+| Requirements | FR-060, FR-061 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-026 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | inventory.inspect_return; inventory.restock |
+| Logical input | Return item ID, inspection result/disposition, actual received quantity and reason. |
+| Validation and guards | Inspection E; restock D validate narrower scope; actual receipt, disposition and dedup; only sellable restore. |
+| Success and output | 200 permitted result (candidate). Recorded inspection; separate validated restock authority required where applicable. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Guarded quantity/financial or state transaction; prevent duplicate commitments/movements, audit; exact command replay contract open. |
+| Business-rule associations | BR-014/036–040; INV-008/019/023–025; CR-004/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-023; SA-TC-016; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-094
+
+**Purpose:** Allocate an eligible replacement.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/return-items/:id/exchanges` |
+| Requirements | FR-062 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-026 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | exchange.allocate_confirm |
+| Logical input | Return item ID, eligible same-product equal-value replacement variant, quantity and operation identity. |
+| Validation and guards | P: no effective grant; same product/equal value after successful inspection, availability; alternatives/refund. |
+| Success and output | 200 permitted result (candidate). Confirmed allocation or alternative/refund resolution; not dispatch. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict; 409 stock/eligibility conflict when allocating or validating quantity. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Guarded quantity/financial or state transaction; prevent duplicate commitments/movements, audit; exact command replay contract open. |
+| Business-rule associations | BR-014/036–040; INV-008/019/023–025; CR-004/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-024; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-095
+
+**Purpose:** Dispatch a replacement.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/exchanges/:id/dispatch` |
+| Requirements | FR-062, FR-079 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-023, UC-026 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | exchange.dispatch |
+| Logical input | Exchange ID, allocation and actual dispatch evidence, operation identity. |
+| Validation and guards | P: no effective grant; allocation and physical handover; clarify dispatch vs booking stages. |
+| Success and output | 200 result or 202 durable pending (candidate; never imply completion). Replacement shipment/dispatch result; booking vs handover unresolved. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict; 409 stock/eligibility conflict when allocating or validating quantity. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Physical handover and allocation consumption at most once; atomic movement/state change; no effect for booking alone. |
+| Business-rule associations | BR-014/036–040; INV-008/019/023–025; CR-004/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-015/024; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-096
+
+**Purpose:** Search scoped customer records.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/customers` |
+| Requirements | FR-086 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-028 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | customer.search |
+| Logical input | Purpose-scoped customer search term and bounded filters. |
+| Validation and guards | D for SUP, P for FIN; no unrestricted customer enumeration; limited projections. |
+| Success and output | 200 permitted result (candidate). Minimal permitted search results; no unrestricted enumeration. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-097
+
+**Purpose:** Read scoped customer details.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/customers/:id` |
+| Requirements | FR-086 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-028 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | customer.read |
+| Logical input | Customer ID and authorized purpose. |
+| Validation and guards | Purpose-scoped customer fields; no secret or account-wide financial records. |
+| Success and output | 200 permitted result (candidate). Scoped customer detail, no credentials/unrelated finance. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-098
+
+**Purpose:** List staff records.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/staff` |
+| Requirements | FR-083 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-031 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | staff.read |
+| Logical input | Scoped staff filters and bounded pagination. |
+| Validation and guards | Read staff fields only after staff.read scope is validated; no role-management or secret projection implied. |
+| Success and output | 200 permitted result (candidate). Permitted staff list. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-099
+
+**Purpose:** Create a staff identity.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/staff` |
+| Requirements | FR-083 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-031 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | staff.create_activate_deactivate |
+| Logical input | Staff identity and supported lifecycle fields. |
+| Validation and guards | Create an eligible staff identity under staff.create_activate_deactivate; do not implicitly assign business roles. |
+| Success and output | 201 created (candidate); replay status TBD if applicable. Created staff account without implicit role grant. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-100
+
+**Purpose:** Update staff lifecycle.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `PATCH /admin/staff/:id` |
+| Requirements | FR-083 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-031 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | staff.create_activate_deactivate |
+| Logical input | Staff ID and allowed lifecycle command/fields. |
+| Validation and guards | Allowlisted account lifecycle only; revoke on deactivation; profile write scope unresolved. |
+| Success and output | 200 permitted result (candidate). Updated lifecycle status, session revocation as applicable. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Audited restricted lifecycle/approval operation; revoke affected access as required; no implicit grant; exact replay/approval identity open. |
+| Business-rule associations | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-034; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-101
+
+**Purpose:** Apply an authorized role set.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `PUT /admin/staff/:id/roles` |
+| Requirements | FR-084, FR-085 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-016, UC-031 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | role.assignment.manage; role.assignment.apply |
+| Logical input | Staff ID, allowed role set and required approval reference. |
+| Validation and guards | D apply validation, separate privileged approval, no self-escalation; assignment/revocation audit. |
+| Success and output | 200 permitted result (candidate). Authorized audited assignment/revocation outcome, no self-escalation. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Audited restricted lifecycle/approval operation; revoke affected access as required; no implicit grant; exact replay/approval identity open. |
+| Business-rule associations | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-034/SA-TC-015; SA-TC-015, SA-TC-018; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-102
+
+**Purpose:** Read allowed permission vocabulary.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/permissions` |
+| Requirements | FR-084, FR-085 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-016, UC-031 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | Staff permission discovery scope unresolved |
+| Logical input | Staff context and allowed assignment scope. |
+| Validation and guards | Read only allowed assignment vocabulary after scope approval; not universal permission catalog grant. |
+| Success and output | 200 permitted result (candidate). Permitted permission vocabulary only after read scope confirmed. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-103
+
+**Purpose:** Read scoped settings.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/settings` |
+| Requirements | FR-049, FR-089 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-023, UC-031 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | Read scope unresolved; deny unvalidated projections. Related write actions (not a read grant): settings.delivery.manage; settings.business.manage; settings.security.manage |
+| Logical input | Explicit scoped setting keys/category. |
+| Validation and guards | Read only explicitly validated setting-key projections; related write actions do not confer a read grant. |
+| Success and output | 200 permitted result (candidate). Permitted settings projection. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-104
+
+**Purpose:** Change authorized setting keys.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `PATCH /admin/settings` |
+| Requirements | FR-049, FR-089 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-023, UC-031 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | settings.delivery.manage; settings.business.manage; settings.security.manage |
+| Logical input | Allowlisted setting keys/values under matching action. |
+| Validation and guards | Apply matching delivery, business or security action to each allowlisted key; prohibit arbitrary settings and secrets. |
+| Success and output | 200 permitted result (candidate). Updated supported settings and audit event, no arbitrary secret write. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-105
+
+**Purpose:** Read scoped audit history.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/audit-logs` |
+| Requirements | FR-088, FR-099 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-032 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | audit.operational.read; audit.financial.read; audit.security.read; audit.oversight.read |
+| Logical input | Authorized domain/resource/date filters and pagination. |
+| Validation and guards | Read scoped events/summary; no silent mutation, redaction and pagination. |
+| Success and output | 200 permitted result (candidate). Redacted scoped audit history or approved summary. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-106
+
+**Purpose:** List scoped privileged approvals.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/privileged-approvals` |
+| Requirements | FR-084, FR-085 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-016, UC-031 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | Approval list read scope unresolved; deny until explicitly validated. Related actions (not read grants): role.assignment.approval.request; role.assignment.approval.decide |
+| Logical input | Scoped approval filters. |
+| Validation and guards | Approval-list read scope is unresolved; deny unvalidated projections and unrelated approval data. |
+| Success and output | 200 permitted result (candidate). Permitted approval requests only after read scope approval. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | SA-TC-015; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-107
+
+**Purpose:** Request privileged role approval.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/privileged-approvals` |
+| Requirements | FR-084, FR-085 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-016, UC-031 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | role.assignment.approval.request; independent decision authority is not part of this operation |
+| Logical input | Bound target role set and approval request context. |
+| Validation and guards | Request a bound role approval only after request decomposition is validated; this route does not decide approval. |
+| Success and output | 201 created (candidate); replay status TBD if applicable. Recorded request only; decision/application not implicit. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Record request only, if the D decomposition is explicitly validated. No decision, role application or revocation follows from request creation alone; exact request identity and replay contract open. |
+| Business-rule associations | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | SA-TC-015; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+### 3.7 Marketing, content and reporting
+
+#### API-108
+
+**Purpose:** List coupons.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/coupons` |
+| Requirements | FR-090, FR-091 |
+| Release priority | S; follow each associated requirement |
+| Use cases | UC-029 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | promotion.manage |
+| Logical input | Scoped coupon filters and pagination. |
+| Validation and guards | S: coupon read/create; exact eligibility, usage and one coupon per order; activation rules. |
+| Success and output | 200 permitted result (candidate). Authorized coupon summaries. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-027/028; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-109
+
+**Purpose:** Create a coupon.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/coupons` |
+| Requirements | FR-090, FR-091 |
+| Release priority | S; follow each associated requirement |
+| Use cases | UC-029 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | promotion.manage |
+| Logical input | Code, eligibility, discount, validity and usage limits. |
+| Validation and guards | S: coupon read/create; exact eligibility, usage and one coupon per order; activation rules. |
+| Success and output | 201 created (candidate); replay status TBD if applicable. Created coupon with applicable constraints. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-027/028; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-110
+
+**Purpose:** Update a coupon.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `PATCH /admin/coupons/:id` |
+| Requirements | FR-090, FR-091 |
+| Release priority | S; follow each associated requirement |
+| Use cases | UC-029 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | promotion.manage |
+| Logical input | Coupon ID and allowlisted policy fields. |
+| Validation and guards | S: allowlisted coupon changes, active state and usage integrity. |
+| Success and output | 200 permitted result (candidate). Updated coupon, usage/history preserved. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-027/028; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-111
+
+**Purpose:** List merchandising campaigns.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/campaigns` |
+| Requirements | FR-092 |
+| Release priority | S; follow each associated requirement |
+| Use cases | UC-029 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | promotion.manage; campaign.banner.manage |
+| Logical input | Scoped campaign filters. |
+| Validation and guards | S: campaigns/featured collection scope only; no general collection grant. |
+| Success and output | 200 permitted result (candidate). Authorized campaign list. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-112
+
+**Purpose:** Create a campaign.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/campaigns` |
+| Requirements | FR-092 |
+| Release priority | S; follow each associated requirement |
+| Use cases | UC-029 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | promotion.manage; campaign.banner.manage |
+| Logical input | Campaign metadata, dates and allowed featured collection scope. |
+| Validation and guards | S: campaigns/featured collection scope only; no general collection grant. |
+| Success and output | 201 created (candidate); replay status TBD if applicable. Created campaign. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-113
+
+**Purpose:** Update a campaign.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `PATCH /admin/campaigns/:id` |
+| Requirements | FR-092 |
+| Release priority | S; follow each associated requirement |
+| Use cases | UC-029 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | promotion.manage; campaign.banner.manage |
+| Logical input | Campaign ID, allowlisted campaign fields. |
+| Validation and guards | S: campaign changes and dates; separate content scope. |
+| Success and output | 200 permitted result (candidate). Updated campaign; separate content scope. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-114
+
+**Purpose:** List content banners.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/content/banners` |
+| Requirements | FR-093 |
+| Release priority | S; follow each associated requirement |
+| Use cases | UC-029 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | campaign.banner.manage |
+| Logical input | Scoped banner filters. |
+| Validation and guards | S: banner read/create; media validation; not mandatory policy pages. |
+| Success and output | 200 permitted result (candidate). Authorized banner list. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-115
+
+**Purpose:** Create a banner.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /admin/content/banners` |
+| Requirements | FR-093 |
+| Release priority | S; follow each associated requirement |
+| Use cases | UC-029 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | campaign.banner.manage |
+| Logical input | Banner content, validated media reference and display rules. |
+| Validation and guards | S: banner read/create; media validation; not mandatory policy pages. |
+| Success and output | 201 created (candidate); replay status TBD if applicable. Created banner. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-116
+
+**Purpose:** Update a banner.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `PATCH /admin/content/banners/:id` |
+| Requirements | FR-093 |
+| Release priority | S; follow each associated requirement |
+| Use cases | UC-029 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | campaign.banner.manage |
+| Logical input | Banner ID and allowlisted content/media fields. |
+| Validation and guards | S: banner edit; featured product contract may need additional route. |
+| Success and output | 200 permitted result (candidate). Updated banner; no policy page write. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource; 422 domain/input validation where applicable; 409 applicable lifecycle, uniqueness or operation-identity conflict. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
+| Business-rule associations | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-117
+
+**Purpose:** Read sales reports.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/reports/sales` |
+| Requirements | FR-095, FR-096, FR-097 |
+| Release priority | S; follow each associated requirement |
+| Use cases | UC-030 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | report.business.read |
+| Logical input | Business period/status filters. |
+| Validation and guards | S: period/eligible event recognition; scoped sales summaries; distinguish collections. |
+| Success and output | 200 permitted result (candidate). Authorized recognized sales summary and applicable order metrics. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-024/044/045; INV-020–022; CR-008. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-118
+
+**Purpose:** Read inventory reports.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/reports/inventory` |
+| Requirements | FR-095, FR-096, FR-081 |
+| Release priority | S; follow each associated requirement |
+| Use cases | UC-020, UC-030 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | report.business.read |
+| Logical input | Business period/status and permitted inventory filters. |
+| Validation and guards | S: inventory report; no implied raw cost/stock movement access. |
+| Success and output | 200 permitted result (candidate). Authorized inventory report projection. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-024/044/045; INV-020–022; CR-008. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-119
+
+**Purpose:** Read finance reports.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/reports/finance` |
+| Requirements | FR-097, FR-096 |
+| Release priority | S; follow each associated requirement |
+| Use cases | UC-030 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | report.finance.read |
+| Logical input | Business period/status filters. |
+| Validation and guards | S: finance projection; owner/manager summary only where granted; exact BDT and event recognition. |
+| Success and output | 200 permitted result (candidate). Authorized financial report or permitted summary; separate collections/settlements. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-024/044/045; INV-020–022; CR-008. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-120
+
+**Purpose:** Export an authorized report.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /admin/reports/export` |
+| Requirements | FR-098 |
+| Release priority | C; follow each associated requirement |
+| Use cases | UC-030 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | report.export |
+| Logical input | Report type, bounded period/filters, allowed export scope. |
+| Validation and guards | C and P: no grant; scoped CSV allowlist and safe encoding; no unrestricted export. |
+| Success and output | 200 permitted result (candidate). Scoped CSV export or durable export reference; exact response TBD. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability; 401 invalid/missing audience proof; 403 insufficient scope; 404 missing or concealed resource. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | BR-024/044/045; INV-020–022; CR-008. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+### 3.8 Provider events and health probes
+
+#### API-121
+
+**Purpose:** Receive payment-provider events.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /integrations/payments/:provider/events` |
+| Requirements | FR-033, FR-034, FR-035, FR-037, FR-044 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-008, UC-021, UC-024 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | Provider boundary |
+| Logical input | Provider path identifier and adapter-specific verified event body/headers. |
+| Validation and guards | Authenticate/verify adapter event, independently verify exact amount/currency/order, dedup; no browser trust; acknowledgement provider-specific. |
+| Success and output | Adapter-specific ACK/status; 202 only if durable acceptance and provider contract allows. Provider-specific acknowledgement, verified deduplicated outcome or durable reconciliation. |
+| Applicable failure classes | Unverified, mismatched or conflicting event must not produce business success; provider-specific rejection/ACK contract remains pending. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Provider + transaction/event identity; verified dedup; preserve distinct genuine transactions. |
+| Business-rule associations | BR-025/026/029; INV-017/018; CR-001. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-009–013; SA-TC-004, SA-TC-005, SA-TC-006; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-122
+
+**Purpose:** Receive courier-provider events.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `POST /integrations/couriers/:provider/events` |
+| Requirements | FR-052, FR-054, FR-038 |
+| Release priority | M; follow each associated requirement |
+| Use cases | UC-023, UC-024 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | Provider boundary |
+| Logical input | Provider path identifier and adapter-specific verified event body/headers. |
+| Validation and guards | Verified courier adapter events, dedup, stale state guard, settlement only on evidence; mock/manual MVP, live disabled. |
+| Success and output | Adapter-specific ACK/status; 202 only if durable acceptance and provider contract allows. Provider-specific acknowledgement, verified deduplicated tracking/settlement evidence. |
+| Applicable failure classes | Unverified, mismatched or conflicting event must not produce business success; provider-specific rejection/ACK contract remains pending. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Provider-scoped event identity; duplicate/stale event guard; exact identity TBD. |
+| Business-rule associations | BR-029/044; INV-015/022. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-032; SA-TC-011; common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-123
+
+**Purpose:** Report process liveness.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /health/live` |
+| Requirements | NFR-041 |
+| Release priority | -; follow each associated requirement |
+| Use cases | UC-010 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | Infrastructure |
+| Logical input | Deployment liveness probe. |
+| Validation and guards | Minimal liveness, no environment/secrets; exposure via deployment policy. |
+| Success and output | 200 healthy; 503 unavailable (candidate exposure contract). Minimal live/unavailable status. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | NFR-041; EIR-006. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | Per-operation contract and authorization tests (planned); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+#### API-124
+
+**Purpose:** Report dependency readiness.
+
+| Operation metadata | Value |
+| --- | --- |
+| Method and path | `GET /health/ready` |
+| Requirements | NFR-041 |
+| Release priority | -; follow each associated requirement |
+| Use cases | UC-010 |
+
+| Contract element | Specification |
+| --- | --- |
+| Access | Infrastructure |
+| Logical input | Deployment readiness probe. |
+| Validation and guards | Minimal readiness, required dependencies, no sensitive diagnostics; exposure via deployment policy. |
+| Success and output | 200 healthy; 503 unavailable (candidate exposure contract). Minimal ready/unavailable status. |
+| Applicable failure classes | 400 malformed or unsupported input; 429 applicable rate limit; 503 temporary unavailability. Exact per-operation codes/statuses require schema review. |
+| Side effects and retry | Read-only safe projection; no business mutation. Retry remains subject to current authorization and bounded query limits. |
+| Business-rule associations | NFR-041; EIR-006. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
+| Verification required | AC-031 (recovery context only); common negative checks in Section 2. |
+| Contract status | Logical design approved; exact field names, requiredness/nullability, bounds, response schema and status/error selection pending slice review. No candidate permission enabled. |
+
+## 4. Critical Contract Examples
+
+### 4.1 Quote, checkout and conflict recovery
 
 The customer first requests an authoritative cart quote.
 
@@ -1118,7 +3373,7 @@ Idempotency-Key: checkout-example-001
 }
 ```
 
-Successful response — `201 Created`:
+Successful response — `201 Created` :
 
 ```text
 {
@@ -1134,1417 +3389,27 @@ Successful response — `201 Created`:
 
 A quote does not reserve stock. Independently revalidate prices, stock and delivery charge at order submission.
 
-IDs and phone are source placeholders; actual DTOs require UUIDs where applicable and a valid normalized phone.
+IDs and phone are illustrative placeholders; actual DTOs require UUIDs where applicable and a valid normalized phone.
 
 Mandatory email, phone, area, contact and accepted terms validation applies. Quote expiry/binding, address mapping and
-optional coupon/delivery instructions fields remain open. Quote is not a reservation. Source field names preserved; no
-claim of a complete wire contract.
-
-<a id="section-07-admin-catalog-and-inventory-api"></a>
-
-## 07. Admin Catalog and Inventory API
-
-### API-048 — `GET /admin/products`
-
-**Source:** APIR-044 / L7000 (original relative path; prefix `/api/v1`). **Requirements:** FR-065. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-017.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | catalog.read; AUT snapshot: catalog.read: E=OWN/MGR/CAT/INV/ORD/MKT/SUP/FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Scoped catalog list filters, cursor/limit. |
-| Success | 200 permitted result (candidate). Authorized product summaries. |
-| Validation and guards | GET authorized draft/published list; POST valid product, allowlisted fields, no premature publication. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-049 — `POST /admin/products`
-
-**Source:** APIR-044 / L7000 (original relative path; prefix `/api/v1`). **Requirements:** FR-065. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-017.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | product.write; AUT snapshot: product.write: E=MGR/CAT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Product identity, category, descriptive fields and allowed pricing metadata. |
-| Success | 201 created (candidate); replay status TBD if applicable. Created draft product. |
-| Validation and guards | GET authorized draft/published list; POST valid product, allowlisted fields, no premature publication. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-050 — `GET /admin/products/:id`
-
-**Source:** APIR-045 / L7001 (original relative path; prefix `/api/v1`). **Requirements:** FR-065, FR-070, FR-071.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-017.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | catalog.read; AUT snapshot: catalog.read: E=OWN/MGR/CAT/INV/ORD/MKT/SUP/FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Product ID. |
-| Success | 200 permitted result (candidate). Authorized product detail. |
-| Validation and guards | GET scoped details; PATCH allowed product fields only; media/variant writes need own permissions. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-017; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-051 — `PATCH /admin/products/:id`
-
-**Source:** APIR-045 / L7001 (original relative path; prefix `/api/v1`). **Requirements:** FR-065, FR-070, FR-071.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-017.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | product.write; AUT snapshot: product.write: E=MGR/CAT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Product ID and allowlisted descriptive/product fields. |
-| Success | 200 permitted result (candidate). Updated product; no indirect variant/media write. |
-| Validation and guards | GET scoped details; PATCH allowed product fields only; media/variant writes need own permissions. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-017; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-052 — `POST /admin/products/:id/publish`
-
-**Source:** APIR-046 / L7002 (original relative path; prefix `/api/v1`). **Requirements:** FR-072. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-017.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | product.publish; AUT snapshot: product.publish: E=MGR/CAT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Product ID, publication command. |
-| Success | 200 permitted result (candidate). Published product status and validation outcome. |
-| Validation and guards | Explicit publish command, complete required data, valid variant, positive price; zero stock permitted. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-001; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-053 — `POST /admin/products/:id/unpublish`
-
-**Source:** APIR-047 / L7003 (original relative path; prefix `/api/v1`). **Requirements:** FR-073. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-017.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | product.unpublish; AUT snapshot: product.unpublish: D=MGR/CAT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Product ID, unpublication command. |
-| Success | 200 permitted result (candidate). Updated visibility; historical snapshots retained. |
-| Validation and guards | D: validate decomposition; remove public visibility without historical deletion. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-054 — `POST /admin/products/:id/archive`
-
-**Source:** APIR-048 / L7004 (original relative path; prefix `/api/v1`). **Requirements:** FR-073. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-017.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | product.archive; AUT snapshot: product.archive: E=MGR/CAT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Product ID, archive command. |
-| Success | 200 permitted result (candidate). Archived status and preserved references. |
-| Validation and guards | Preserve historical references; explicit eligible archive. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-017; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-055 — `GET /admin/products/:id/variants`
-
-**Source:** APIR-049 / L7005 (original relative path; prefix `/api/v1`). **Requirements:** FR-068, FR-069, FR-070.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-017.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | catalog.read; AUT snapshot: catalog.read: E=OWN/MGR/CAT/INV/ORD/MKT/SUP/FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Product ID, bounded filters. |
-| Success | 200 permitted result (candidate). Authorized variant list. |
-| Validation and guards | GET scoped variants; POST D: validate decomposition, unique SKU/option combination; attributes/price scope. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-056 — `POST /admin/products/:id/variants`
-
-**Source:** APIR-049 / L7005 (original relative path; prefix `/api/v1`). **Requirements:** FR-068, FR-069, FR-070.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-017.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | variant.write; AUT snapshot: variant.write: D=MGR/CAT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Product ID, SKU, supported options, positive price and active eligibility. |
-| Success | 201 created (candidate); replay status TBD if applicable. Created variant. |
-| Validation and guards | GET scoped variants; POST D: validate decomposition, unique SKU/option combination; attributes/price scope. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-057 — `PATCH /admin/variants/:id`
-
-**Source:** APIR-050 / L7006 (original relative path; prefix `/api/v1`). **Requirements:** FR-068, FR-069, FR-070.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-017.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | variant.write; AUT snapshot: variant.write: D=MGR/CAT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Variant ID, allowlisted supported options/price/active fields. |
-| Success | 200 permitted result (candidate). Updated variant; no historical rewrite. |
-| Validation and guards | D: validate narrower write; immutable historical facts; supported attributes. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-017; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-058 — `GET /admin/categories`
-
-**Source:** APIR-051 / L7007 (original relative path; prefix `/api/v1`). **Requirements:** FR-066. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-018.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | catalog.read; AUT snapshot: catalog.read: E=OWN/MGR/CAT/INV/ORD/MKT/SUP/FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Bounded scoped category query. |
-| Success | 200 permitted result (candidate). Authorized category hierarchy. |
-| Validation and guards | POST P: no effective grant; hierarchy cycle prevention; read projection confirm. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-059 — `POST /admin/categories`
-
-**Source:** APIR-051 / L7007 (original relative path; prefix `/api/v1`). **Requirements:** FR-066. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-018.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | category.write; AUT snapshot: category.write: P=MGR/CAT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Category name, slug and optional parent ID. |
-| Success | 201 created (candidate); replay status TBD if applicable. Created category after cycle validation. |
-| Validation and guards | POST P: no effective grant; hierarchy cycle prevention; read projection confirm. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-060 — `PATCH /admin/categories/:id`
-
-**Source:** APIR-052 / L7008 (original relative path; prefix `/api/v1`). **Requirements:** FR-066. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-018.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | category.write; AUT snapshot: category.write: P=MGR/CAT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Category ID, allowlisted name/slug/parent fields. |
-| Success | 200 permitted result (candidate). Updated category; hierarchy remains acyclic. |
-| Validation and guards | P: no effective grant; serialized hierarchy changes, prevent cycles. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-061 — `GET /admin/collections`
-
-**Source:** APIR-053 / L7009 (original relative path; prefix `/api/v1`). **Requirements:** FR-067. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-018.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | catalog.read; AUT snapshot: catalog.read: E=OWN/MGR/CAT/INV/ORD/MKT/SUP/FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Bounded scoped collection query. |
-| Success | 200 permitted result (candidate). Authorized collections. |
-| Validation and guards | POST P: no effective grant; membership semantics and visibility distinct. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-062 — `POST /admin/collections`
-
-**Source:** APIR-053 / L7009 (original relative path; prefix `/api/v1`). **Requirements:** FR-067. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-018.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | collection.write; AUT snapshot: collection.write: P=MGR/CAT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Collection metadata and explicitly supported membership. |
-| Success | 201 created (candidate); replay status TBD if applicable. Created collection. |
-| Validation and guards | POST P: no effective grant; membership semantics and visibility distinct. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-063 — `PATCH /admin/collections/:id`
-
-**Source:** APIR-054 / L7010 (original relative path; prefix `/api/v1`). **Requirements:** FR-067. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-018.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | collection.write; AUT snapshot: collection.write: P=MGR/CAT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Collection ID, allowlisted metadata or authorized membership operation. |
-| Success | 200 permitted result (candidate). Updated collection projection. |
-| Validation and guards | P: no effective grant; membership assignment payload unresolved. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-001–007/019/020; INV-016. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-064 — `GET /admin/inventory`
-
-**Source:** APIR-055 / L7011 (original relative path; prefix `/api/v1`). **Requirements:** FR-074, FR-081. **Release:**
-M/S (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-019, UC-020.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | inventory.read; AUT snapshot: inventory.read: E=OWN/MGR/CAT/INV/ORD, R=SUP. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Scoped variant/filter/cursor parameters. |
-| Success | 200 permitted result (candidate). Permitted inventory balances; low-stock information only when enabled. |
-| Validation and guards | Scoped quantities, no implicit cost access; low-stock threshold feature S. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-008–015; INV-001–008/029. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-065 — `GET /admin/inventory/:variantId/movements`
-
-**Source:** APIR-056 / L7012 (original relative path; prefix `/api/v1`). **Requirements:** FR-080. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-019, UC-020.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | inventory.movement.read; AUT snapshot: inventory.movement.read: P=MGR/INV. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Variant ID, bounded period/cursor. |
-| Success | 200 permitted result (candidate). Authorized stock movement history; cost fields separately scoped. |
-| Validation and guards | P: no effective grant; movement fields and scope need approval. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-008–015; INV-001–008/029. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-066 — `POST /admin/inventory/receipts`
-
-**Source:** APIR-057 / L7013 (original relative path; prefix `/api/v1`). **Requirements:** FR-075, FR-080. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-019, UC-020.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | inventory.receive; AUT snapshot: inventory.receive: E=MGR/INV. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Receiving operation ID, variant/quantity/cost lines, source references. |
-| Success | 201 created (candidate); replay status TBD if applicable. Recorded receipt and movement identifiers, resulting balances. |
-| Validation and guards | Unique receiving operation, positive quantity/cost, atomic movement and balance. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Receiving operation ID; atomic balance, movement and result. |
-| Business constraints (association) | BR-008–015; INV-001–008/029. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-029; SA-TC-010; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-067 — `POST /admin/inventory/adjustments`
-
-**Source:** APIR-058 / L7014 (original relative path; prefix `/api/v1`). **Requirements:** FR-076, FR-077, FR-080.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-019, UC-020.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | inventory.adjust; AUT snapshot: inventory.adjust: E=MGR/INV. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Variant ID, signed integer adjustment or supported adjustment type, reason, operation identity. |
-| Success | 200 permitted result (candidate). Committed adjustment and resulting balance/movement. |
-| Validation and guards | Reason and quantity, invariant guards; operation identity, reject reserved encroachment. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-008–015; INV-001–008/029. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-029; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-068 — `POST /admin/media/uploads`
-
-**Source:** APIR-059 / L7015 (original relative path; prefix `/api/v1`). **Requirements:** FR-071. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-017.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | product.media.manage; AUT snapshot: product.media.manage: P=MGR/CAT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Product-scoped upload metadata (content type, size, intent). |
-| Success | 200 permitted result (candidate). Restricted upload intent or validated media reference; finalization unresolved. |
-| Validation and guards | P: no effective grant; product-only upload, private temporary validation; attach/reorder/remove unresolved. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-008–015; INV-001–008/029. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-<a id="section-08-admin-orders-and-finance-api"></a>
-
-## 08. Admin Orders and Finance API
-
-### API-069 — `GET /admin/orders`
-
-**Source:** APIR-060 / L7021 (original relative path; prefix `/api/v1`). **Requirements:** FR-042. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-021.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | order.read; AUT snapshot: order.read: E=OWN/MGR/ORD, R=INV/SUP/FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Scoped order queue filters, bounded pagination. |
-| Success | 200 permitted result (candidate). Permitted order summaries and state. |
-| Validation and guards | Scoped queues, filters, cursor/offset; role-specific projection. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-070 — `GET /admin/orders/:id`
-
-**Source:** APIR-061 / L7022 (original relative path; prefix `/api/v1`). **Requirements:** FR-042, FR-048. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-021, UC-022.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | order.read; AUT snapshot: order.read: E=OWN/MGR/ORD, R=INV/SUP/FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Order ID. |
-| Success | 200 permitted result (candidate). Authorized order detail and history; restricted PII/financial fields. |
-| Validation and guards | Scoped details and status history; restrict PII and finance fields. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-071 — `POST /admin/orders/:id/confirm`
-
-**Source:** APIR-062 / L7023 (original relative path; prefix `/api/v1`). **Requirements:** FR-043. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-009, UC-021.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | order.confirm_cod; AUT snapshot: order.confirm_cod: E=MGR/ORD. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Order ID and COD contact/order verification evidence. |
-| Success | 200 permitted result (candidate). Confirmed order or expiry/rejection conflict; payment remains independent. |
-| Validation and guards | Verify contact/order, valid allocation, 24h unconfirmed expiry; no manual online paid override. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-008; SA-TC-007; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-072 — `POST /admin/orders/:id/process`
-
-**Source:** APIR-063 / L7024 (original relative path; prefix `/api/v1`). **Requirements:** FR-045. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-022.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | order.process; AUT snapshot: order.process: E=MGR/ORD. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Order ID and fulfillment-start command. |
-| Success | 200 permitted result (candidate). Processing order status. |
-| Validation and guards | Eligible confirmed order, valid allocation/payment; audit transition. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-016; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-073 — `POST /admin/orders/:id/pack`
-
-**Source:** APIR-064 / L7025 (original relative path; prefix `/api/v1`). **Requirements:** FR-045. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-022.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | order.pack; AUT snapshot: order.pack: E=MGR/ORD. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Order ID and merchandise verification. |
-| Success | 200 permitted result (candidate). Packed status without stock consumption. |
-| Validation and guards | Verify required merchandise; no physical stock consumption. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-016; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-074 — `POST /admin/orders/:id/cancel`
-
-**Source:** APIR-065 / L7026 (original relative path; prefix `/api/v1`). **Requirements:** FR-046, FR-078, FR-039.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-011, UC-027.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | order.cancel_normal; AUT snapshot: order.cancel_normal: E=MGR/ORD. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Order ID, cancellation reason and operation identity. |
-| Success | 200 result or 202 durable pending (candidate; never imply completion). Eligible cancellation or unresolved reconciliation outcome; once-only release. |
-| Validation and guards | Eligible pre-pack, safe payment reconciliation, refund obligation, once-only release. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Guarded cancellation transaction; release allocation at most once only after safe payment/booking resolution; obligation and audit preserved. |
-| Business constraints (association) | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-014; SA-TC-008; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-075 — `POST /admin/orders/:id/exception-cancel`
-
-**Source:** APIR-066 / L7027 (original relative path; prefix `/api/v1`). **Requirements:** FR-045, FR-046, FR-078.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-011, UC-022.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | order.cancel_packed; AUT snapshot: order.cancel_packed: E=MGR. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Order ID, exception reason, no-handover evidence and booking resolution reference. |
-| Success | 200 result or 202 durable pending (candidate; never imply completion). Manager-authorized cancellation outcome; eligible release/refund obligations. |
-| Validation and guards | Manager only, no physical handover, resolve booking; audit reason. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Guarded cancellation transaction; release allocation at most once only after safe payment/booking resolution; obligation and audit preserved. |
-| Business constraints (association) | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | SA-TC-008/009; SA-TC-008, SA-TC-009; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-076 — `POST /admin/orders/:id/shipments`
-
-**Source:** APIR-067 / L7028 (original relative path; prefix `/api/v1`). **Requirements:** FR-050, FR-051. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-023.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | shipment.book; AUT snapshot: shipment.book: P=MGR/ORD. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Order ID, shipment type/address snapshot and stable booking reference. |
-| Success | 200 result or 202 durable pending (candidate; never imply completion). Shipment booking reference or durable pending operation, not dispatch. |
-| Validation and guards | P: no effective grant; stable booking reference, timeout reconciliation; no dispatch. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Shipment operation reference; durable booking intent before provider call, reconcile unknown. |
-| Business constraints (association) | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-033; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-077 — `POST /admin/shipments/:id/handover`
-
-**Source:** APIR-068 / L7029 (original relative path; prefix `/api/v1`). **Requirements:** FR-045, FR-079. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-022, UC-023.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | shipment.handover; AUT snapshot: shipment.handover: E=MGR/ORD. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Shipment ID, verified physical handover evidence and operation identity. |
-| Success | 200 permitted result (candidate). Handover outcome, corresponding order or exchange state and stock movement. |
-| Validation and guards | Actual handover evidence, valid shipment/allocation, one stock consumption and order transition. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Physical handover and allocation consumption at most once; atomic movement/state change; no effect for booking alone. |
-| Business constraints (association) | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-015; SA-TC-008; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-078 — `POST /admin/shipments/:id/tracking-events`
-
-**Source:** APIR-069 / L7030 (original relative path; prefix `/api/v1`). **Requirements:** FR-052, FR-054. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-023.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | shipment.event.manual; shipment.reattempt_rto; AUT snapshot: shipment.event.manual: P=MGR/ORD; shipment.reattempt_rto: P=MGR/ORD. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Shipment ID, allowed event type/time, evidence and stable event reference. |
-| Success | 200 permitted result (candidate). Recorded event and permitted resulting shipment/order status. |
-| Validation and guards | P: no effective grant; evidence and dedup; stale events cannot regress; exact event types pending. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-012/013/017–023/027/029; INV-013–016; CR-001–003. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-032; SA-TC-011; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-079 — `GET /admin/payments`
-
-**Source:** APIR-070 / L7031 (original relative path; prefix `/api/v1`). **Requirements:** FR-033, FR-038. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-008, UC-024.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | payment.transaction.read; AUT snapshot: payment.transaction.read: P=FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Scoped payment filters, date range and pagination. |
-| Success | 200 permitted result (candidate). Permitted attempt/transaction summary without secrets. |
-| Validation and guards | P: no effective grant; scoped financial projection, no provider secrets. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-080 — `POST /admin/payments/:id/reconcile`
-
-**Source:** APIR-071 / L7032 (original relative path; prefix `/api/v1`). **Requirements:** FR-034, FR-035, FR-037,
-FR-038, FR-044. **Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links
-(derived):** UC-008, UC-021, UC-024.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | payment.reconcile; AUT snapshot: payment.reconcile: E=FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Payment reference, reconciliation command/evidence. |
-| Success | 200 result or 202 durable pending (candidate; never imply completion). Verified financial outcome or pending exception; no direct mark-paid. |
-| Validation and guards | Verify provider/evidence, preserve genuine late/excess, no unsafe retry; separate exception action. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Reconciliation against trusted evidence; preserve original facts and adjustments; unknown outcomes remain unresolved. |
-| Business constraints (association) | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-009–013; SA-TC-005; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-081 — `GET /admin/settlements`
-
-**Source:** APIR-072 / L7033 (original relative path; prefix `/api/v1`). **Requirements:** FR-038. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-024.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | settlement.read_record; settlement.reconcile; AUT snapshot: settlement.reconcile: E=FIN; settlement.read_record: D=FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Scoped settlement period/status and pagination. |
-| Success | 200 permitted result (candidate). Authorized settlement list. |
-| Validation and guards | D: scope read/record decomposition; verified collection vs settlement, allocated totals; no implied reconciliation from delivery. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-082 — `POST /admin/settlements`
-
-**Source:** APIR-072 / L7033 (original relative path; prefix `/api/v1`). **Requirements:** FR-038. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-024.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | settlement.read_record; settlement.reconcile; AUT snapshot: settlement.reconcile: E=FIN; settlement.read_record: D=FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Verified settlement reference, amounts and eligible collection allocations. |
-| Success | 201 created (candidate); replay status TBD if applicable. Recorded settlement and reconciliation status; no inference from delivery. |
-| Validation and guards | D: scope read/record decomposition; verified collection vs settlement, allocated totals; no implied reconciliation from delivery. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-083 — `GET /admin/reconciliation-cases`
-
-**Source:** APIR-073 / L7034 (original relative path; prefix `/api/v1`). **Requirements:** FR-037, FR-038. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-008, UC-024.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | payment.exception.resolve (read scope unresolved); AUT snapshot: payment.exception.resolve: P=FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Scoped reconciliation queue filters and cursor. |
-| Success | 200 permitted result (candidate). Permitted case summaries; exact read authority open. |
-| Validation and guards | P: no effective grant for exception queue read; projection separate from resolve. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-084 — `POST /admin/reconciliation-cases/:id/resolve`
-
-**Source:** APIR-074 / L7035 (original relative path; prefix `/api/v1`). **Requirements:** FR-037, FR-038, FR-044.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-008, UC-021, UC-024.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | payment.exception.resolve; AUT snapshot: payment.exception.resolve: P=FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Case ID, allowed resolution, evidence and reason. |
-| Success | 200 result or 202 durable pending (candidate; never imply completion). Recorded resolution or unresolved case; no arbitrary state overwrite. |
-| Validation and guards | P: no effective grant; allowed resolutions and evidence, no arbitrary state patch. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Reconciliation against trusted evidence; preserve original facts and adjustments; unknown outcomes remain unresolved. |
-| Business constraints (association) | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-085 — `GET /admin/refunds`
-
-**Source:** APIR-075 / L7036 (original relative path; prefix `/api/v1`). **Requirements:** FR-039, FR-063. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-027.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | refund.read; AUT snapshot: refund.read: P=OWN/MGR/SUP/FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Scoped refund/obligation filters and cursor. |
-| Success | 200 permitted result (candidate). Permitted refund and obligation projections. |
-| Validation and guards | P: no effective grant; scoped obligation/execution projection. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-086 — `POST /admin/refund-obligations/:id/approve`
-
-**Source:** APIR-076 / L7037 (original relative path; prefix `/api/v1`). **Requirements:** FR-039, FR-063. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-027.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | refund.approve; AUT snapshot: refund.approve: E=FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Obligation ID, eligible approval amount/reason and operation identity. |
-| Success | 200 permitted result (candidate). Approved committed obligation or balance conflict; not completed refund. |
-| Validation and guards | Lock balance and item eligibility, pending commitments count; audit reason, approval not success. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Guarded quantity/financial or state transaction; prevent duplicate commitments/movements, audit; exact command replay contract open. |
-| Business constraints (association) | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-020/025; SA-TC-012, SA-TC-013; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-087 — `POST /admin/refunds/:id/execute`
-
-**Source:** APIR-077 / L7038 (original relative path; prefix `/api/v1`). **Requirements:** FR-039, FR-063. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-027.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | refund.execute; AUT snapshot: refund.execute: E=FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Refund operation ID and approved obligation reference. |
-| Success | 200 result or 202 durable pending (candidate; never imply completion). Durable execution accepted or verified existing result; unknown remains unresolved. |
-| Validation and guards | Approved obligation/operation, durable execution, verify result; no blind retry; retry decomposition pending. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Refund operation reference; durable intent, committed obligation, reconcile unknown before retry. |
-| Business constraints (association) | BR-024–030/044; INV-017–022/025; CR-001/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-026; SA-TC-012; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-<a id="section-09-admin-after-sales-and-management-api"></a>
-
-## 09. Admin After-sales and Management API
-
-### API-088 — `GET /admin/return-requests`
-
-**Source:** APIR-078 / L7044 (original relative path; prefix `/api/v1`). **Requirements:** FR-059, FR-064. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-012, UC-025.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | return.review; AUT snapshot: return.review: E=SUP. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Scoped return filters and pagination. |
-| Success | 200 permitted result (candidate). Permitted return queue. |
-| Validation and guards | Scoped return queue, eligibility and progress; sensitive evidence restricted. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-014/036–040; INV-008/019/023–025; CR-004/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-089 — `GET /admin/return-requests/:id`
-
-**Source:** APIR-079 / L7045 (original relative path; prefix `/api/v1`). **Requirements:** FR-059, FR-064. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-012, UC-025.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | return.review; AUT snapshot: return.review: E=SUP. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Return request ID. |
-| Success | 200 permitted result (candidate). Authorized return detail, restricted evidence references. |
-| Validation and guards | Scoped detail; inspection/evidence fields need separate scope. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-014/036–040; INV-008/019/023–025; CR-004/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-090 — `POST /admin/return-requests/:id/approve`
-
-**Source:** APIR-080 / L7046 (original relative path; prefix `/api/v1`). **Requirements:** FR-059, FR-057. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-012, UC-025.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | return.approve; AUT snapshot: return.approve: E=SUP. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Return request ID, decision reason and eligible quantity. |
-| Success | 200 permitted result (candidate). Approved request or conditional exchange approval; no replacement hold yet. |
-| Validation and guards | Policy-eligible quantity, reason; conditional exchange approval, no stock hold. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Guarded quantity/financial or state transaction; prevent duplicate commitments/movements, audit; exact command replay contract open. |
-| Business constraints (association) | BR-014/036–040; INV-008/019/023–025; CR-004/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-021/022; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-091 — `POST /admin/return-requests/:id/reject`
-
-**Source:** APIR-081 / L7047 (original relative path; prefix `/api/v1`). **Requirements:** FR-059. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-025.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | return.reject; AUT snapshot: return.reject: D=SUP. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Return request ID and rejection reason. |
-| Success | 200 permitted result (candidate). Rejected request, eligible quantity release where safe. |
-| Validation and guards | D: verify narrower grant; reason and safely release eligible request quantity. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Guarded quantity/financial or state transaction; prevent duplicate commitments/movements, audit; exact command replay contract open. |
-| Business constraints (association) | BR-014/036–040; INV-008/019/023–025; CR-004/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-092 — `POST /admin/return-requests/:id/receive`
-
-**Source:** APIR-082 / L7048 (original relative path; prefix `/api/v1`). **Requirements:** FR-060. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-026.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | return.receive; AUT snapshot: return.receive: P=MGR/INV. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Return request ID, received item/quantity evidence and operation identity. |
-| Success | 200 permitted result (candidate). Receipt record and state, no premature restock. |
-| Validation and guards | P: no effective grant; actual receipt, quantity and identity; no premature restock. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Guarded quantity/financial or state transaction; prevent duplicate commitments/movements, audit; exact command replay contract open. |
-| Business constraints (association) | BR-014/036–040; INV-008/019/023–025; CR-004/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-023; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-093 — `POST /admin/return-items/:id/inspect`
-
-**Source:** APIR-083 / L7049 (original relative path; prefix `/api/v1`). **Requirements:** FR-060, FR-061. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-026.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | inventory.inspect_return; inventory.restock; AUT snapshot: inventory.inspect_return: E=MGR/INV; inventory.restock: D=MGR/INV. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Return item ID, inspection result/disposition, actual received quantity and reason. |
-| Success | 200 permitted result (candidate). Recorded inspection; separate validated restock authority required where applicable. |
-| Validation and guards | Inspection E; restock D validate narrower scope; actual receipt, disposition and dedup; only sellable restore. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Guarded quantity/financial or state transaction; prevent duplicate commitments/movements, audit; exact command replay contract open. |
-| Business constraints (association) | BR-014/036–040; INV-008/019/023–025; CR-004/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-023; SA-TC-016; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-094 — `POST /admin/return-items/:id/exchanges`
-
-**Source:** APIR-084 / L7050 (original relative path; prefix `/api/v1`). **Requirements:** FR-062. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-026.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | exchange.allocate_confirm; AUT snapshot: exchange.allocate_confirm: P=MGR/INV. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Return item ID, eligible same-product equal-value replacement variant, quantity and operation identity. |
-| Success | 200 permitted result (candidate). Confirmed allocation or alternative/refund resolution; not dispatch. |
-| Validation and guards | P: no effective grant; same product/equal value after successful inspection, availability; alternatives/refund. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Guarded quantity/financial or state transaction; prevent duplicate commitments/movements, audit; exact command replay contract open. |
-| Business constraints (association) | BR-014/036–040; INV-008/019/023–025; CR-004/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-024; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-095 — `POST /admin/exchanges/:id/dispatch`
-
-**Source:** APIR-085 / L7051 (original relative path; prefix `/api/v1`). **Requirements:** FR-062, FR-079. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-023, UC-026.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | exchange.dispatch; AUT snapshot: exchange.dispatch: P=MGR/ORD. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Exchange ID, allocation and actual dispatch evidence, operation identity. |
-| Success | 200 result or 202 durable pending (candidate; never imply completion). Replacement shipment/dispatch result; booking vs handover unresolved. |
-| Validation and guards | P: no effective grant; allocation and physical handover; clarify dispatch vs booking stages. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Physical handover and allocation consumption at most once; atomic movement/state change; no effect for booking alone. |
-| Business constraints (association) | BR-014/036–040; INV-008/019/023–025; CR-004/005. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-015/024; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-096 — `GET /admin/customers`
-
-**Source:** APIR-086 / L7052 (original relative path; prefix `/api/v1`). **Requirements:** FR-086. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-028.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | customer.search; AUT snapshot: customer.search: D=SUP, P=FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Purpose-scoped customer search term and bounded filters. |
-| Success | 200 permitted result (candidate). Minimal permitted search results; no unrestricted enumeration. |
-| Validation and guards | D for SUP, P for FIN; no unrestricted customer enumeration; limited projections. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-097 — `GET /admin/customers/:id`
-
-**Source:** APIR-087 / L7053 (original relative path; prefix `/api/v1`). **Requirements:** FR-086. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-028.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | customer.read; AUT snapshot: customer.read: E=SUP, R=FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Customer ID and authorized purpose. |
-| Success | 200 permitted result (candidate). Scoped customer detail, no credentials/unrelated finance. |
-| Validation and guards | Purpose-scoped customer fields; no secret or account-wide financial records. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-098 — `GET /admin/staff`
-
-**Source:** APIR-088 / L7054 (original relative path; prefix `/api/v1`). **Requirements:** FR-083. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-031.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | staff.read; AUT snapshot: staff.read: D=ADM, P=OWN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Scoped staff filters and bounded pagination. |
-| Success | 200 permitted result (candidate). Permitted staff list. |
-| Validation and guards | GET D for ADM/P for OWN; POST explicit staff lifecycle; no implicit role grant. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-099 — `POST /admin/staff`
-
-**Source:** APIR-088 / L7054 (original relative path; prefix `/api/v1`). **Requirements:** FR-083. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-031.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | staff.create_activate_deactivate; AUT snapshot: staff.create_activate_deactivate: E=ADM. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Staff identity and supported lifecycle fields. |
-| Success | 201 created (candidate); replay status TBD if applicable. Created staff account without implicit role grant. |
-| Validation and guards | GET D for ADM/P for OWN; POST explicit staff lifecycle; no implicit role grant. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-100 — `PATCH /admin/staff/:id`
-
-**Source:** APIR-089 / L7055 (original relative path; prefix `/api/v1`). **Requirements:** FR-083. **Release:** M
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-031.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | staff.create_activate_deactivate; AUT snapshot: staff.create_activate_deactivate: E=ADM. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Staff ID and allowed lifecycle command/fields. |
-| Success | 200 permitted result (candidate). Updated lifecycle status, session revocation as applicable. |
-| Validation and guards | Allowlisted account lifecycle only; revoke on deactivation; profile write scope unresolved. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Audited restricted lifecycle/approval operation; revoke affected access as required; no implicit grant; exact replay/approval identity open. |
-| Business constraints (association) | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-034; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-101 — `PUT /admin/staff/:id/roles`
-
-**Source:** APIR-090 / L7056 (original relative path; prefix `/api/v1`). **Requirements:** FR-084, FR-085. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-016, UC-031.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | role.assignment.manage; role.assignment.apply; AUT snapshot: role.assignment.manage: E=ADM; role.assignment.apply: D=ADM. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Staff ID, allowed role set and required approval reference. |
-| Success | 200 permitted result (candidate). Authorized audited assignment/revocation outcome, no self-escalation. |
-| Validation and guards | D apply validation, separate privileged approval, no self-escalation; assignment/revocation audit. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Audited restricted lifecycle/approval operation; revoke affected access as required; no implicit grant; exact replay/approval identity open. |
-| Business constraints (association) | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-034/SA-TC-015; SA-TC-015, SA-TC-018; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-102 — `GET /admin/permissions`
-
-**Source:** APIR-091 / L7057 (original relative path; prefix `/api/v1`). **Requirements:** FR-084, FR-085. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-016, UC-031.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | Staff permission discovery scope unresolved; no implied staff grant |
-| Logical input | Staff context and allowed assignment scope. |
-| Success | 200 permitted result (candidate). Permitted permission vocabulary only after read scope confirmed. |
-| Validation and guards | Read only allowed assignment vocabulary after scope approval; not universal permission catalog grant. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-103 — `GET /admin/settings`
-
-**Source:** APIR-092 / L7058 (original relative path; prefix `/api/v1`). **Requirements:** FR-049, FR-089. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-023, UC-031.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | Read scope unresolved; deny unvalidated projections. Related write actions (not a read grant): settings.delivery.manage; settings.business.manage; settings.security.manage; AUT snapshot: settings.delivery.manage: E=MGR; settings.security.manage: E=ADM; settings.business.manage: E=MGR. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Explicit scoped setting keys/category. |
-| Success | 200 permitted result (candidate). Permitted settings projection. |
-| Validation and guards | GET/PATCH keys and projections scoped by action; never arbitrary settings or secrets; read scope validate. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-104 — `PATCH /admin/settings`
-
-**Source:** APIR-092 / L7058 (original relative path; prefix `/api/v1`). **Requirements:** FR-049, FR-089. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-023, UC-031.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | settings.delivery.manage; settings.business.manage; settings.security.manage; AUT snapshot: settings.delivery.manage: E=MGR; settings.security.manage: E=ADM; settings.business.manage: E=MGR. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Allowlisted setting keys/values under matching action. |
-| Success | 200 permitted result (candidate). Updated supported settings and audit event, no arbitrary secret write. |
-| Validation and guards | GET/PATCH keys and projections scoped by action; never arbitrary settings or secrets; read scope validate. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-105 — `GET /admin/audit-logs`
-
-**Source:** APIR-093 / L7059 (original relative path; prefix `/api/v1`). **Requirements:** FR-088, FR-099. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-032.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | audit.operational.read; audit.financial.read; audit.security.read; audit.oversight.read; AUT snapshot: audit.operational.read: E=MGR; audit.financial.read: E=FIN; audit.security.read: E=ADM; audit.oversight.read: E=OWN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Authorized domain/resource/date filters and pagination. |
-| Success | 200 permitted result (candidate). Redacted scoped audit history or approved summary. |
-| Validation and guards | Read scoped events/summary; no silent mutation, redaction and pagination. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-106 — `GET /admin/privileged-approvals`
-
-**Source:** APIR-094 / L7060 (original relative path; prefix `/api/v1`). **Requirements:** FR-084, FR-085. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-016, UC-031.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | Approval list read scope unresolved; deny until explicitly validated. Related actions (not read grants): role.assignment.approval.request; role.assignment.approval.decide; AUT snapshot: role.assignment.approval.request: D=ADM; role.assignment.approval.decide: no grant. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Scoped approval filters. |
-| Success | 200 permitted result (candidate). Permitted approval requests only after read scope approval. |
-| Validation and guards | GET read scope unresolved; POST request D only; decision authority absent, deny until approved. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | SA-TC-015; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-107 — `POST /admin/privileged-approvals`
-
-**Source:** APIR-094 / L7060 (original relative path; prefix `/api/v1`). **Requirements:** FR-084, FR-085. **Release:**
-M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-016, UC-031.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | role.assignment.approval.request; role.assignment.approval.decide; AUT snapshot: role.assignment.approval.request: D=ADM; role.assignment.approval.decide: no grant. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Bound target role set and approval request context. |
-| Success | 201 created (candidate); replay status TBD if applicable. Recorded request only; decision/application not implicit. |
-| Validation and guards | GET read scope unresolved; POST request D only; decision authority absent, deny until approved. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Record request only, if the D decomposition is explicitly validated. No decision, role application or revocation follows from request creation alone; exact request identity and replay contract open. |
-| Business constraints (association) | BR-041–045; INV-026–029; CR-007. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | SA-TC-015; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-<a id="section-10-marketing-content-and-reporting-api"></a>
-
-## 10. Marketing, Content and Reporting API
-
-These operations are enhancement scope (S/C). FR-094 policy management is mandatory independently of this CMS; see
-EP-G01. No new permissions activated.
-
-### API-108 — `GET /admin/coupons`
-
-**Source:** APIR-095 / L7066 (original relative path; prefix `/api/v1`). **Requirements:** FR-090, FR-091. **Release:**
-S (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-029.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | promotion.manage; AUT snapshot: promotion.manage: E=MKT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Scoped coupon filters and pagination. |
-| Success | 200 permitted result (candidate). Authorized coupon summaries. |
-| Validation and guards | S: coupon read/create; exact eligibility, usage and one coupon per order; activation rules. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-027/028; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-109 — `POST /admin/coupons`
-
-**Source:** APIR-095 / L7066 (original relative path; prefix `/api/v1`). **Requirements:** FR-090, FR-091. **Release:**
-S (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-029.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | promotion.manage; AUT snapshot: promotion.manage: E=MKT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Code, eligibility, discount, validity and usage limits. |
-| Success | 201 created (candidate); replay status TBD if applicable. Created coupon with applicable constraints. |
-| Validation and guards | S: coupon read/create; exact eligibility, usage and one coupon per order; activation rules. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-027/028; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-110 — `PATCH /admin/coupons/:id`
-
-**Source:** APIR-096 / L7067 (original relative path; prefix `/api/v1`). **Requirements:** FR-090, FR-091. **Release:**
-S (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-029.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | promotion.manage; AUT snapshot: promotion.manage: E=MKT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Coupon ID and allowlisted policy fields. |
-| Success | 200 permitted result (candidate). Updated coupon, usage/history preserved. |
-| Validation and guards | S: allowlisted coupon changes, active state and usage integrity. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-027/028; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-111 — `GET /admin/campaigns`
-
-**Source:** APIR-097 / L7068 (original relative path; prefix `/api/v1`). **Requirements:** FR-092. **Release:** S
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-029.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | promotion.manage; campaign.banner.manage; AUT snapshot: promotion.manage: E=MKT; campaign.banner.manage: E=MKT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Scoped campaign filters. |
-| Success | 200 permitted result (candidate). Authorized campaign list. |
-| Validation and guards | S: campaigns/featured collection scope only; no general collection grant. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-112 — `POST /admin/campaigns`
-
-**Source:** APIR-097 / L7068 (original relative path; prefix `/api/v1`). **Requirements:** FR-092. **Release:** S
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-029.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | promotion.manage; campaign.banner.manage; AUT snapshot: promotion.manage: E=MKT; campaign.banner.manage: E=MKT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Campaign metadata, dates and allowed featured collection scope. |
-| Success | 201 created (candidate); replay status TBD if applicable. Created campaign. |
-| Validation and guards | S: campaigns/featured collection scope only; no general collection grant. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-113 — `PATCH /admin/campaigns/:id`
-
-**Source:** APIR-098 / L7069 (original relative path; prefix `/api/v1`). **Requirements:** FR-092. **Release:** S
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-029.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | promotion.manage; campaign.banner.manage; AUT snapshot: promotion.manage: E=MKT; campaign.banner.manage: E=MKT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Campaign ID, allowlisted campaign fields. |
-| Success | 200 permitted result (candidate). Updated campaign; separate content scope. |
-| Validation and guards | S: campaign changes and dates; separate content scope. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-114 — `GET /admin/content/banners`
-
-**Source:** APIR-099 / L7070 (original relative path; prefix `/api/v1`). **Requirements:** FR-093. **Release:** S
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-029.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | campaign.banner.manage; AUT snapshot: campaign.banner.manage: E=MKT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Scoped banner filters. |
-| Success | 200 permitted result (candidate). Authorized banner list. |
-| Validation and guards | S: banner read/create; media validation; not mandatory policy pages. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-115 — `POST /admin/content/banners`
-
-**Source:** APIR-099 / L7070 (original relative path; prefix `/api/v1`). **Requirements:** FR-093. **Release:** S
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-029.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | campaign.banner.manage; AUT snapshot: campaign.banner.manage: E=MKT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Banner content, validated media reference and display rules. |
-| Success | 201 created (candidate); replay status TBD if applicable. Created banner. |
-| Validation and guards | S: banner read/create; media validation; not mandatory policy pages. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-116 — `PATCH /admin/content/banners/:id`
-
-**Source:** APIR-100 / L7071 (original relative path; prefix `/api/v1`). **Requirements:** FR-093. **Release:** S
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-029.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | campaign.banner.manage; AUT snapshot: campaign.banner.manage: E=MKT. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Banner ID and allowlisted content/media fields. |
-| Success | 200 permitted result (candidate). Updated banner; no policy page write. |
-| Validation and guards | S: banner edit; featured product contract may need additional route. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing; 422 validation; 409 state, stock or identity conflict where applicable. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Server-validated scoped mutation; atomic local effects and audit as applicable; exact conditional-write/replay semantics open (not universal idempotency header). |
-| Business constraints (association) | BR-031–035; CR-005 (when enabled). Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-117 — `GET /admin/reports/sales`
-
-**Source:** APIR-101 / L7072 (original relative path; prefix `/api/v1`). **Requirements:** FR-095, FR-096, FR-097.
-**Release:** S (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-030.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | report.business.read; AUT snapshot: report.business.read: E=OWN/MGR. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Business period/status filters. |
-| Success | 200 permitted result (candidate). Authorized recognized sales summary and applicable order metrics. |
-| Validation and guards | S: period/eligible event recognition; scoped sales summaries; distinguish collections. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-024/044/045; INV-020–022; CR-008. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-118 — `GET /admin/reports/inventory`
-
-**Source:** APIR-102 / L7073 (original relative path; prefix `/api/v1`). **Requirements:** FR-095, FR-096, FR-081.
-**Release:** S (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-020, UC-030.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | report.business.read; AUT snapshot: report.business.read: E=OWN/MGR. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Business period/status and permitted inventory filters. |
-| Success | 200 permitted result (candidate). Authorized inventory report projection. |
-| Validation and guards | S: inventory report; no implied raw cost/stock movement access. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-024/044/045; INV-020–022; CR-008. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-119 — `GET /admin/reports/finance`
-
-**Source:** APIR-103 / L7074 (original relative path; prefix `/api/v1`). **Requirements:** FR-097, FR-096. **Release:**
-S (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-030.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | report.finance.read; AUT snapshot: report.finance.read: E=FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Business period/status filters. |
-| Success | 200 permitted result (candidate). Authorized financial report or permitted summary; separate collections/settlements. |
-| Validation and guards | S: finance projection; owner/manager summary only where granted; exact BDT and event recognition. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-024/044/045; INV-020–022; CR-008. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-120 — `GET /admin/reports/export`
-
-**Source:** APIR-104 / L7075 (original relative path; prefix `/api/v1`). **Requirements:** FR-098. **Release:** C
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-030.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | report.export; AUT snapshot: report.export: P=OWN/MGR/FIN. All omitted roles denied; D validation required, P denied. Multiple actions are not interchangeable. |
-| Logical input | Report type, bounded period/filters, allowed export scope. |
-| Success | 200 permitted result (candidate). Scoped CSV export or durable export reference; exact response TBD. |
-| Validation and guards | C and P: no grant; scoped CSV allowlist and safe encoding; no unrestricted export. |
-| Failure contract | 400 malformed; 429 rate limit; 503 unavailable; 401 missing/wrong audience, 403 unauthorized, 404 concealed/missing. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | BR-024/044/045; INV-020–022; CR-008. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-<a id="section-11-integration-and-health-api"></a>
-
-## 11. Integration and Health API
-
-### API-121 — `POST /integrations/payments/:provider/events`
-
-**Source:** APIR-105 / L7083 (original relative path; prefix `/api/v1`). **Requirements:** FR-033, FR-034, FR-035,
-FR-037, FR-044. **Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links
-(derived):** UC-008, UC-021, UC-024.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | Provider boundary; no implied staff grant |
-| Logical input | Provider path identifier and adapter-specific verified event body/headers. |
-| Success | Adapter-specific ACK/status; 202 only if durable acceptance and provider contract allows. Provider-specific acknowledgement, verified deduplicated outcome or durable reconciliation. |
-| Validation and guards | Authenticate/verify adapter event, independently verify exact amount/currency/order, dedup; no browser trust; acknowledgement provider-specific. |
-| Failure contract | 400 invalid adapter payload; unauthorized/unverified event denied or quarantined per adapter; 409 conflicting identity; 503 transient failure; ACK policy open. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Provider + transaction/event identity; verified dedup; preserve distinct genuine transactions. |
-| Business constraints (association) | BR-025/026/029; INV-017/018; CR-001. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-009–013; SA-TC-004, SA-TC-005, SA-TC-006; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-122 — `POST /integrations/couriers/:provider/events`
-
-**Source:** APIR-106 / L7084 (original relative path; prefix `/api/v1`). **Requirements:** FR-052, FR-054, FR-038.
-**Release:** M (associated requirement priorities; mixed capabilities conditional). **Use case links (derived):**
-UC-023, UC-024.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | Provider boundary; no implied staff grant |
-| Logical input | Provider path identifier and adapter-specific verified event body/headers. |
-| Success | Adapter-specific ACK/status; 202 only if durable acceptance and provider contract allows. Provider-specific acknowledgement, verified deduplicated tracking/settlement evidence. |
-| Validation and guards | Verified courier adapter events, dedup, stale state guard, settlement only on evidence; mock/manual MVP, live disabled. |
-| Failure contract | 400 invalid adapter payload; unauthorized/unverified event denied or quarantined per adapter; 409 conflicting identity; 503 transient failure; ACK policy open. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Provider-scoped event identity; duplicate/stale event guard; exact identity TBD. |
-| Business constraints (association) | BR-029/044; INV-015/022. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-032; SA-TC-011; common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-123 — `GET /health/live`
-
-**Source:** APIR-107 / L7085 (original relative path; prefix `/api/v1`). **Requirements:** NFR-041. **Release:** -
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-010.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | Infrastructure; no implied staff grant |
-| Logical input | Deployment liveness probe. |
-| Success | 200 healthy; 503 unavailable (candidate exposure contract). Minimal live/unavailable status. |
-| Validation and guards | Minimal liveness, no environment/secrets; exposure via deployment policy. |
-| Failure contract | 503 unavailable; restrict diagnostics; exposure policy may deny access. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | NFR-041; EIR-006. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | Per-operation contract and authorization tests (planned); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-### API-124 — `GET /health/ready`
-
-**Source:** APIR-108 / L7086 (original relative path; prefix `/api/v1`). **Requirements:** NFR-041. **Release:** -
-(associated requirement priorities; mixed capabilities conditional). **Use case links (derived):** UC-010.
-
-| Contract element | Specification |
-| --- | --- |
-| Access | Infrastructure; no implied staff grant |
-| Logical input | Deployment readiness probe. |
-| Success | 200 healthy; 503 unavailable (candidate exposure contract). Minimal ready/unavailable status. |
-| Validation and guards | Minimal readiness, required dependencies, no sensitive diagnostics; exposure via deployment policy. |
-| Failure contract | 503 unavailable; restrict diagnostics; exposure policy may deny access. Use structured problem responses except where adapter ACK differs. |
-| Side effects / retry | Read only; no business mutation; scoped projection and cache rules apply. |
-| Business constraints (association) | NFR-041; EIR-006. Apply only relevant guards; BRP/WFS/AUT remain authoritative. |
-| Verification (planned) | AC-031 (recovery context only); common negative checks in §02. |
-| Contract gate | Exact DTO field names, types/requiredness, response envelope and applicable error codes are pending implementation-slice review unless shown in source example; no candidate grant is enabled. |
-
-<a id="section-12-critical-contract-and-idempotency-design"></a>
-
-## 12. Critical Contract and Idempotency Design
-
-Idempotency prevents repeated requests from creating duplicate business effects.
-
-Customer submits order
-
-Idempotency-Key: checkout-abc123
-
-### Check operation identity
-
-Principal + operation + key + canonical request hash
-
-#### New operation
-
-Execute once and save result
-
-##### Existing operation
-
-Return prior result or reject payload conflict
-
-| Operation | Idempotency scope |
-| ----------------- | --------------------------------------- |
-| Checkout | Customer/guest principal + checkout key |
-| Stock receiving | Receiving operation ID |
-| Payment attempt | Unique merchant reference |
-| Payment event | Provider + transaction/event identity |
-| Shipment creation | Shipment operation reference |
-| Refund execution | Refund operation reference |
-| Cart merging | Source cart conversion identity |
-| Notification | Business event + recipient + template |
-
-A different payload for the same key produces `409 Conflict`.
-
-The idempotency record and associated local operation commit in the same transaction. If external provider idempotency
-is unavailable, reconcile unknown outcomes before retry.
-
-Define operation identity by principal + operation + key + canonical request hash where applicable. Matching completed
-retry returns prior effect/result; mismatched payload returns 409. Recheck authorization when returning a prior result;
-no response to a revoked or different principal. Persistence of operation and business effects is atomic; external calls
-are outside the DB transaction, with durable intent and reconciliation. In-flight duplicate response, retention/TTL,
-canonical normalization, key length, and exact replay response status remain decisions (DB-A17). Do not claim all POST
-requests require a header; each command has its own approved operation identity and replay semantics.
-
-### Approved amendment reconciliation
-
-| Amendment | Source targets (SRS v1.1) | Interface-level enforcement / design acceptance |
-| --- | --- | --- |
-| CR-001 | FR-033–037, FR-044 | Payment attempt/status/event/reconcile endpoints: 15-minute original initiation deadline, 5-minute unresolved reconciliation, 60-minute escalation; no unsafe retry/release; verify references/amount/currency/order, preserve genuine late/excess, recover only eligible stock and order, cancelled terminal never reopened. |
-| CR-002 | FR-043, FR-078 | COD confirmation command requires verified contact/order, valid allocation and before 24 elapsed hours; pending unconfirmed rejection/expiry safely releases once; confirmed hold retained. Expiry worker not new public endpoint. |
-| CR-003 | FR-045, FR-046 | Separate normal and manager-only exception-cancel commands; no physical handover, resolved booking, safe payment and audit; no generic PATCH state, race with dispatch must have one winner. |
-| CR-004 | FR-057, FR-060–063 | Return request/receipt/inspect/exchange/refund contracts preserve eligible quantities, conditional approval, inspection before replacement allocation, equal-value same product, alternatives or refund, sellable-only restoration. |
-| CR-005 | FR-026, FR-027, FR-039, DR-010 | Quote/order/refund use server exact minor units, half-up percentage rounding, largest remainder item allocation, stable tie-break; original net per-unit eligibility and pending commitments count. Shipping separately governed, per-unit residual open (DB-A22). |
-| CR-006 | FR-021, FR-022 | Login and merge coordinate safe conversion, sum then cap, price/purchasability notices, originals retained on failure, replay no double count, no stock reservation. |
-| CR-007 | FR-084, FR-085 | Staff APIs verify audience/current grant, ownership/resource state, MFA and independent privileged approval; unresolved candidate actions denied; no self-escalation. |
-| CR-008 | FR-095–097, DR-015 | Reports use delivery-time recognition, later adjustments, purchase-time cost and sellable return restoration; collection/settlement separate; Asia/Dhaka inclusive/exclusive periods. |
-
-### External interface obligations
+optional coupon/delivery instructions fields remain open. Quote is not a reservation. Field names are illustrative;
+this is not a complete wire contract.
+
+### 4.2 Financial recovery and scoped data
+
+| Scenario | Request / observable outcome |
+| --- | --- |
+| Same-variant public filter | Example `GET /api/v1/products?category=panjabi&size=L&color=black&sort=price_asc&limit=24`; include only products with a matching eligible variant; never infer black/L from separate variants. |
+| Quote conflict / last unit | Two customers quote the final unit; quote does not hold stock. At submission only one atomic reservation succeeds; the other gets stock conflict. If price changes, return current total and require reconfirmation. |
+| Duplicate checkout | Same principal + key + canonical payload returns prior committed order; changed payload yields 409; no duplicate reserve. |
+| Unknown online attempt | Timeout is unresolved; hold allocation, reconcile every five minutes and escalate after sixty unresolved minutes; 15-minute initiation window not an automatic release. No new attempt after window absent safe recovery/fresh checkout. |
+| Late verified funds | Record actual transaction even if attempt expired; if order still recovery-eligible and allocation safely possible, recover; terminal Cancelled never reopened. Otherwise refund obligation; distinct excess funds retained. |
+| Packed exception | Customer cancel cannot cancel Packed. Manager exception requires no handover, resolved booking and safe payment reconciliation. Competing dispatch/cancel commits only a valid winner. |
+| Duplicate receipt | Same receiving operation cannot increment stock twice; check canonical identity and transaction result. |
+| Return evidence | Own verified order, eligible quantity, private evidence reference; candidate upload and retrieval routes remain EP-G03; no product media permission transfer. |
+| Refund | For BDT 2,770 collected, BDT 500 succeeded and BDT 300 committed pending, cap is BDT 1,970 before item constraints. Approval reserves commitment; execution accepted asynchronously is not success. Unknown execution reconciled first. |
+| Candidate grant | Category write route present, AUT P cells deny; no grant by controller listing or document approval. |
+| Settings and reports | Authorized business setting changes cannot modify security keys; reports scoped to role/domain and event periods, CSV optional and P export remains denied. |
 
 | EIR | Interface design plan | Open proof |
 | --- | --- | --- |
@@ -2555,82 +3420,243 @@ requests require a header; each command has its own approved operation identity 
 | EIR-005 | Timeout, safe recovery, operation identity, durable intent and sanitized errors; external work outside local transaction. | SPIKE-003/004/005; retry boundaries, event dedup and recovery evidence. |
 | EIR-006 | Demo/sandbox/mock environment isolation, no live payment or live courier actions, synthetic records. | Configuration tests, no live credentials, deployment isolation. |
 
-### Critical examples and cross-operation guards (derived, not exact wire fixtures)
+### 4.3 Webhook receipt and processing
 
-| Scenario | Request / observable outcome |
+| Stage | Payment and courier event requirement |
 | --- | --- |
-| Same-variant public filter | Source example `GET /api/v1/products?category=panjabi&size=L&color=black&sort=price_asc&limit=24`; include only products with a matching eligible variant; never infer black/L from separate variants. |
-| Quote conflict / last unit | Two customers quote the final unit; quote does not hold stock. At submission only one atomic reservation succeeds; the other gets stock conflict. If price changes, return current total and require reconfirmation. |
-| Duplicate checkout | Same principal + key + canonical payload returns prior committed order; changed payload yields 409; no duplicate reserve. |
-| Unknown online attempt | Timeout is unresolved; hold allocation, reconcile every five minutes and escalate after sixty unresolved minutes; 15-minute initiation window not an automatic release. No new attempt after window absent safe recovery/fresh checkout. |
-| Late verified funds | Record actual transaction even if attempt expired; if order still recovery-eligible and allocation safely possible, recover; terminal Cancelled never reopened. Otherwise refund obligation; distinct excess funds retained. |
-| Packed exception | Customer cancel cannot cancel Packed. Manager exception requires no handover, resolved booking and safe payment reconciliation. Competing dispatch/cancel commits only a valid winner. |
-| Duplicate receipt | Same receiving operation cannot increment stock twice; check canonical identity and transaction result. |
-| Return evidence | Own verified order, eligible quantity, private evidence reference; candidate upload and retrieval routes remain EP-G03; no product media permission transfer. |
-| Refund | For BDT 2,770 collected, BDT 500 succeeded and BDT 300 committed pending, cap is BDT 1,970 before item constraints. Approval reserves commitment; execution accepted asynchronously is not success. Unknown execution reconciled first. |
-| Candidate grant | Category write route present, AUT P cells deny; no grant by controller listing or blueprint approval. |
-| Settings and reports | Authorized business setting changes cannot modify security keys; reports scoped to role/domain and event periods, CSV optional and P export remains denied. |
+| Event identity | Adapter, environment and stable provider event/transaction identity; final key representation pending |
+| Verification | Authenticate or independently verify provider result; correlate business resource, reference, amount and currency where applicable |
+| Payload | Validate adapter-specific body/headers; support raw/form payload only where the verified provider contract requires it |
+| Receipt | Persist minimal durable inbox identity and receipt status; receipt is not verified payment or shipment success |
+| Deduplication | Repeated equivalent event causes no repeated effect; conflicting content creates a reconciliation case |
+| Acknowledgement | Provider-specific status/body and timing are pending SPIKE-004; never acknowledge before the promised durable acceptance condition |
+| Processing | Apply verified facts and guarded transitions with atomic history/outbox; reject state regression |
+| Recovery | Reconcile unknown results using stable references; no blind duplicate charge, booking, refund or stock effect |
+| Evidence | Forged, duplicate, reordered, mismatched and lost-response tests; callback/ACK contract evidence required before enabling adapter |
 
-### Transaction boundaries
+## 5. Contract Delivery and Assurance
 
-Use SDD and DBD transaction boundaries and concurrency requirements for reservation, refund commitment, cart merge,
-stock receipt, state transitions and durable outbox. Do not keep database transactions open across provider calls.
-Preserve immutable order snapshots and independently recorded order, payment, attempt, reservation, shipment, return,
-refund and settlement facts. A verified provider result is evidence, not permission to overwrite a state. Exact global
-lock order, transaction context propagation, job lease identity, per-unit residual allocation and recovery schemas
-remain open. Tests for failure between local commit and provider response must verify that genuine financial facts
-survive and effects are not duplicated.
+### 5.1 OpenAPI, clients and compatibility
 
-<a id="section-13-endpoint-gap-and-reconciliation-register"></a>
+Generate versioned OpenAPI from implemented and reviewed NestJS DTOs/controllers per vertical slice; define explicit
+path/query/body/header schemas, operation IDs, auth context, examples, status/problem codes and conditional release
+coverage. Convert catalog `:id` paths to OpenAPI `{id}` syntax without changing semantics. Use generated client
+contracts under `packages/contracts`; avoid handwritten duplicate wire models. Pin tooling after SPIKE-001. Review
+schema lint, JSON example validation, client generation and type checks in CI; compare changes against previous
+contract, reject unreviewed breaking changes. Document compatible additive changes and require change impact
+review/versioning for incompatible semantics. Use URI `/api/v1`; exact health exposure remains deployment decision.
+Never publish sensitive example credentials or private evidence. Executable OpenAPI, generated clients and contract
+test results do not yet exist. Exact DTOs and security scheme need implementation and owner review, with candidate
+endpoints and grants disabled until approved.
 
-## 13. Endpoint Gap and Reconciliation Register
+Document deprecations with affected operation IDs, replacement contract, consumers and removal condition before
+changing a published interface. Breaking semantics require reviewed version/change impact; additive fields still
+require privacy and client-compatibility review. No deprecation schedule is invented for unpublished operations.
 
-The following remain proposed design routes/operations or explicit behavior gaps; none is an approved additional
-endpoint or permission assignment. Existing endpoint families may absorb them if the contract remains clear, atomic and
-appropriately scoped. Resolve MVP gaps before affected slice implementation; defer S/C operations until their approved
-release. Exact method/path names are illustrative candidates for review, not a mandate. Avoid adding a route merely for
-every FR: internal jobs, UI rendering, storage and audit behavior can satisfy requirements without separate public
-operations.
+### 5.2 Contract verification and requirement coverage
 
-| Gap | Existing source / requirement | Proposed route or contract decision | Release / approval gate |
+This reverse index links all 100 functional requirements to catalog operations or explicit contract gaps. An
+association does not establish complete behavior, approved authority or executed acceptance. The SRS owns exact
+requirements and priorities; the Traceability Matrix owns project-wide implementation/test relationships. Several
+associated operations remain partial until EP-G decisions are resolved.
+
+| Requirement | Priority | Operations or contract gap |
+| --- | --- | --- |
+| FR-001 | M | [API-001](#api-001) |
+| FR-002 | M | [API-004](#api-004), [API-005](#api-005), [API-006](#api-006) |
+| FR-003 | M | [API-002](#api-002), [API-003](#api-003) |
+| FR-004 | M | [API-007](#api-007), [API-008](#api-008) |
+| FR-005 | M | [API-013](#api-013), [API-014](#api-014) |
+| FR-006 | S | [API-015](#api-015), [API-016](#api-016), [API-017](#api-017), [API-018](#api-018) |
+| FR-007 | M | [API-037](#api-037) |
+| FR-008 | M | [API-006](#api-006), [API-008](#api-008), [API-009](#api-009) |
+| FR-009 | M | [API-027](#api-027) |
+| FR-010 | M | [API-019](#api-019), [API-022](#api-022), [API-023](#api-023) |
+| FR-011 | M | [API-024](#api-024), [API-025](#api-025) |
+| FR-012 | M | [API-026](#api-026) |
+| FR-013 | M | [API-019](#api-019), [API-023](#api-023), [API-025](#api-025), [API-026](#api-026) |
+| FR-014 | M | [API-019](#api-019), [API-023](#api-023), [API-025](#api-025), [API-026](#api-026) |
+| FR-015 | M | [API-020](#api-020), [API-021](#api-021) |
+| FR-016 | C | EP-G14 — wishlist enhancement |
+| FR-017 | M | [API-031](#api-031) |
+| FR-018 | M | [API-032](#api-032), [API-033](#api-033) |
+| FR-019 | M | [API-032](#api-032), [API-033](#api-033), [API-034](#api-034) |
+| FR-020 | M | [API-030](#api-030), [API-031](#api-031), [API-032](#api-032), [API-033](#api-033), [API-034](#api-034) |
+| FR-021 | M | [API-004](#api-004), [API-030](#api-030), [API-035](#api-035) |
+| FR-022 | M | [API-004](#api-004), [API-035](#api-035) |
+| FR-023 | M | [API-036](#api-036), [API-037](#api-037) |
+| FR-024 | M | [API-036](#api-036), [API-037](#api-037) |
+| FR-025 | M | [API-029](#api-029), [API-036](#api-036), [API-037](#api-037) |
+| FR-026 | S | [API-036](#api-036) |
+| FR-027 | M | [API-036](#api-036), [API-037](#api-037) |
+| FR-028 | M | [API-037](#api-037) |
+| FR-029 | M | [API-037](#api-037) |
+| FR-030 | M | [API-037](#api-037) |
+| FR-031 | M | [API-037](#api-037) |
+| FR-032 | M | [API-037](#api-037), [API-041](#api-041) |
+| FR-033 | M | [API-037](#api-037), [API-041](#api-041), [API-042](#api-042), [API-079](#api-079), [API-121](#api-121) |
+| FR-034 | M | [API-041](#api-041), [API-042](#api-042), [API-080](#api-080), [API-121](#api-121) |
+| FR-035 | M | [API-041](#api-041), [API-080](#api-080), [API-121](#api-121) |
+| FR-036 | M | [API-041](#api-041) |
+| FR-037 | M | [API-041](#api-041), [API-042](#api-042), [API-080](#api-080), [API-083](#api-083), [API-084](#api-084), [API-121](#api-121) |
+| FR-038 | M | [API-079](#api-079), [API-080](#api-080), [API-081](#api-081), [API-082](#api-082), [API-083](#api-083), [API-084](#api-084), [API-122](#api-122) |
+| FR-039 | M | [API-040](#api-040), [API-074](#api-074), [API-085](#api-085), [API-086](#api-086), [API-087](#api-087) |
+| FR-040 | M | [API-038](#api-038), [API-039](#api-039) |
+| FR-041 | M | [API-043](#api-043), [API-044](#api-044), [API-045](#api-045), [API-123](#api-123), [API-124](#api-124) |
+| FR-042 | M | [API-069](#api-069), [API-070](#api-070) |
+| FR-043 | M | [API-071](#api-071) |
+| FR-044 | M | [API-042](#api-042), [API-080](#api-080), [API-084](#api-084), [API-121](#api-121) |
+| FR-045 | M | [API-072](#api-072), [API-073](#api-073), [API-075](#api-075), [API-077](#api-077) |
+| FR-046 | M | [API-040](#api-040), [API-074](#api-074), [API-075](#api-075) |
+| FR-047 | M | [API-038](#api-038), [API-039](#api-039), [API-045](#api-045) |
+| FR-048 | M | [API-070](#api-070) |
+| FR-049 | M | [API-029](#api-029), [API-103](#api-103), [API-104](#api-104) |
+| FR-050 | M | [API-076](#api-076) |
+| FR-051 | M | [API-076](#api-076) |
+| FR-052 | M | [API-078](#api-078), [API-122](#api-122) |
+| FR-053 | M | [API-039](#api-039), [API-045](#api-045) |
+| FR-054 | M | [API-078](#api-078), [API-122](#api-122) |
+| FR-055 | M | EP-G17 — internal durable notifications |
+| FR-056 | M | [API-046](#api-046) |
+| FR-057 | M | [API-046](#api-046), [API-090](#api-090) |
+| FR-058 | M | [API-046](#api-046) |
+| FR-059 | M | [API-088](#api-088), [API-089](#api-089), [API-090](#api-090), [API-091](#api-091) |
+| FR-060 | M | [API-092](#api-092), [API-093](#api-093) |
+| FR-061 | M | [API-093](#api-093) |
+| FR-062 | M | [API-094](#api-094), [API-095](#api-095) |
+| FR-063 | M | [API-085](#api-085), [API-086](#api-086), [API-087](#api-087) |
+| FR-064 | M | [API-047](#api-047), [API-088](#api-088), [API-089](#api-089) |
+| FR-065 | M | [API-048](#api-048), [API-049](#api-049), [API-050](#api-050), [API-051](#api-051) |
+| FR-066 | M | [API-058](#api-058), [API-059](#api-059), [API-060](#api-060) |
+| FR-067 | M | [API-061](#api-061), [API-062](#api-062), [API-063](#api-063) |
+| FR-068 | M | [API-055](#api-055), [API-056](#api-056), [API-057](#api-057) |
+| FR-069 | M | [API-055](#api-055), [API-056](#api-056), [API-057](#api-057) |
+| FR-070 | M | [API-050](#api-050), [API-051](#api-051), [API-055](#api-055), [API-056](#api-056), [API-057](#api-057) |
+| FR-071 | M | [API-050](#api-050), [API-051](#api-051), [API-068](#api-068) |
+| FR-072 | M | [API-052](#api-052) |
+| FR-073 | M | [API-053](#api-053), [API-054](#api-054) |
+| FR-074 | M | [API-021](#api-021), [API-064](#api-064) |
+| FR-075 | M | [API-066](#api-066) |
+| FR-076 | M | [API-067](#api-067) |
+| FR-077 | M | [API-037](#api-037), [API-067](#api-067) |
+| FR-078 | M | [API-040](#api-040), [API-074](#api-074), [API-075](#api-075) |
+| FR-079 | M | [API-077](#api-077), [API-095](#api-095) |
+| FR-080 | M | [API-065](#api-065), [API-066](#api-066), [API-067](#api-067) |
+| FR-081 | S | [API-064](#api-064), [API-118](#api-118) |
+| FR-082 | M | [API-005](#api-005), [API-006](#api-006), [API-010](#api-010), [API-011](#api-011), [API-012](#api-012) |
+| FR-083 | M | [API-098](#api-098), [API-099](#api-099), [API-100](#api-100) |
+| FR-084 | M | [API-101](#api-101), [API-102](#api-102), [API-106](#api-106), [API-107](#api-107) |
+| FR-085 | M | [API-005](#api-005), [API-006](#api-006), [API-010](#api-010), [API-011](#api-011), [API-012](#api-012), [API-101](#api-101), [API-102](#api-102), [API-106](#api-106), [API-107](#api-107) |
+| FR-086 | M | [API-096](#api-096), [API-097](#api-097) |
+| FR-087 | S | EP-G15 — support notes enhancement |
+| FR-088 | M | [API-105](#api-105) |
+| FR-089 | M | [API-103](#api-103), [API-104](#api-104) |
+| FR-090 | S | [API-108](#api-108), [API-109](#api-109), [API-110](#api-110) |
+| FR-091 | S | [API-108](#api-108), [API-109](#api-109), [API-110](#api-110) |
+| FR-092 | S | [API-111](#api-111), [API-112](#api-112), [API-113](#api-113) |
+| FR-093 | S | [API-114](#api-114), [API-115](#api-115), [API-116](#api-116) |
+| FR-094 | M | [API-028](#api-028) |
+| FR-095 | S | [API-117](#api-117), [API-118](#api-118) |
+| FR-096 | S | [API-117](#api-117), [API-118](#api-118), [API-119](#api-119) |
+| FR-097 | S | [API-117](#api-117), [API-119](#api-119) |
+| FR-098 | C | [API-120](#api-120) |
+| FR-099 | M | [API-105](#api-105) |
+| FR-100 | C | EP-G16 — reviews enhancement |
+
+#### Design verification scenarios
+
+| Design capability | Verification scenario |
+| ---------------------- | ------------------------------------------ |
+| Atomic reservation | Two parallel orders for last available SKU |
+| Multi-item transaction | One unavailable SKU causes full rollback |
+| Idempotency | Concurrent identical checkout submissions |
+| Order state locking | Cancellation and dispatch race |
+| Refund consistency | Concurrent refund approvals exceed balance |
+| Payment reconciliation | Gateway succeeds but response is lost |
+| Durable jobs | Worker terminates after external operation |
+| Audit integrity | Unauthorized attempt to edit history |
+| Authorization | Customer accesses another order |
+| Role revocation | Logged-in staff loses permission |
+| Cart merging | Same guest cart merged twice |
+| Return eligibility | Overlapping item-level requests |
+| Historical data | Product edited after successful purchase |
+| Backup recovery | Restore and compare business invariants |
+
+#### Critical analysis acceptance associations
+
+| Test ID | API entrypoint(s) or operation | Required observation |
+| --- | --- | --- |
+| SA-TC-001 | [API-037](#api-037) | Parallel last-unit purchases: one committed order/reservation only. |
+| SA-TC-002 | [API-037](#api-037) | Identical submission returns original order. |
+| SA-TC-003 | [API-037](#api-037) | Same operation key, changed payload rejected. |
+| SA-TC-004 | [API-041](#api-041), [API-042](#api-042), [API-121](#api-121); worker recovery/expiry checks | Verified payment after browser close recovered independently. |
+| SA-TC-005 | [API-041](#api-041), [API-121](#api-121), [API-080](#api-080) | Distinct successful attempts preserved; excess obligation. |
+| SA-TC-006 | [API-042](#api-042), [API-121](#api-121); worker recovery/expiry checks | Unknown past deadline does not release stock. |
+| SA-TC-007 | [API-071](#api-071); worker recovery/expiry checks | Unconfirmed COD expires and releases eligible allocation once. |
+| SA-TC-008 | [API-074](#api-074), [API-075](#api-075), [API-077](#api-077) | Cancel vs handover race, one valid committed effect. |
+| SA-TC-009 | [API-075](#api-075) | Non-manager denied packed exception. |
+| SA-TC-010 | [API-066](#api-066) | Repeated stock receipt increments once. |
+| SA-TC-011 | [API-078](#api-078), [API-122](#api-122) | Stale courier event cannot regress delivery. |
+| SA-TC-012 | [API-046](#api-046), [API-086](#api-086), [API-087](#api-087) | Original net partial refund, conditional coupon scenario. |
+| SA-TC-013 | [API-086](#api-086) | Concurrent commitments cannot exceed refundable funds. |
+| SA-TC-014 | [API-004](#api-004), [API-035](#api-035) | Repeated guest merge no duplicate quantities. |
+| SA-TC-015 | [API-101](#api-101), [API-106](#api-106), [API-107](#api-107) | Unauthorized self-escalation denied. |
+| SA-TC-016 | [API-093](#api-093) | Failed inspection cannot increase available stock. |
+| SA-TC-017 | [API-037](#api-037); worker recovery/expiry checks | Notification failure does not invalidate committed purchase. |
+| SA-TC-018 | [API-101](#api-101); subsequent protected operation | Revocation denies subsequent unauthorized request. |
+
+#### Technical validation dependencies
+
+| Spike ID | Experiment | Success condition |
+| --------- | ------------------------------------------- | --------------------------------------------------------- |
+| SPIKE-001 | Node, Next.js, NestJS, Prisma compatibility | All packages build and run together |
+| SPIKE-002 | PostgreSQL concurrent reservations | No overselling in concurrent test |
+| SPIKE-003 | Shared transaction context | Order and inventory roll back together |
+| SPIKE-004 | SSLCOMMERZ sandbox | Initiation, validation and applicable refund queries work |
+| SPIKE-005 | Durable job recovery | Safe worker restart after interrupted operation |
+| SPIKE-006 | Authentication and MFA | Secure login, revocation and role enforcement |
+| SPIKE-007 | Object storage | Validated public/private media workflow |
+| SPIKE-008 | Docker deployment | All containers start, communicate and pass health checks |
+
+### 5.3 Pending operations and design decisions
+
+Project Owner is accountable for EP-G01–020 and API-A01–044. Resolve the owning contract, permission and evidence
+before its affected release slice. Existing operation families may satisfy a gap without adding another public
+endpoint. Candidate paths below are proposals; permission approval and exact method/path review remain separate.
+
+| Gap | Requirement and contract area | Proposed route or contract decision | Release / approval gate |
 | --- | --- | --- | --- |
-| EP-G01 | FR-094; §5.27 prose; APIR-025/099–100 | Mandatory policy page list/read/update and publication under `/admin/content/pages` and `/admin/content/pages/:id` or equivalent; version, preview/publication, accepted terms references. Do not attach to deferred banners. `policy.content.manage` E; publish D validation. | M / content, A08-23 |
-| EP-G02 | FR-038; APIR-069/072 | Separate COD collection recording/verification from settlement; candidate `/admin/orders/:id/cod-collections` or scoped financial command. Evidence, amount, operation identity; exact collection authority unresolved. | M / finance, A08-09 |
-| EP-G03 | FR-058, EIR-004; APIR-042/059 | Order-scoped return evidence upload intent/attachment and authorized retrieval; candidate `/orders/:id/return-evidence/uploads`; private signed URL issued only after ownership checks. Staff product upload not customer evidence grant. | M / after-sales, SPIKE-007 |
-| EP-G04 | FR-071; APIR-059 | Upload validation/finalization plus attach/reorder/remove and size guide management, via product-specific commands or explicit safe field contract. Product media permission P. | M / catalog, A08-04 |
-| EP-G05 | FR-068/070; APIR-049/050 | Attribute/option and price management may require separate endpoints; define supported attributes, canonical variant key and per-variant price update scope. | M / catalog, D validation |
-| EP-G06 | FR-049; APIR-026/092 | Staff delivery zone CRUD/charge configuration under scoped settings or dedicated delivery-zone resources; no arbitrary key writes. Dataset/calendar open. | M / shipping, DB-A43 |
-| EP-G07 | FR-084/085; APIR-090/094 | Privileged approval read/request/decision/application/revoke contract with bound target, role set, actor and one-time use. Candidate decision endpoint only after approver identity and lifecycle resolved. | M / identity, A08-15–17 |
-| EP-G08 | FR-082/085; APIR-005/006/010–012 | Distinct staff logout/session endpoints or explicit audience selection; safe MFA enrollment/verification/recovery and reset. No public full-session bypass. | M / SPIKE-006 |
-| EP-G09 | FR-041/032/046/056; APIR-033/037/040 | Newly placed guest order proof and conversion into order-scoped session before protected follow-up, no guessed order UUID access. | M / identity/checkout, A08-21 |
-| EP-G10 | FR-047/053; APIR-034/035/041 | Include receipt and progress projections or explicit own-order receipt endpoint; receipt not statutory invoice; no public order lookup. | M / orders |
-| EP-G11 | FR-054/045; APIR-069 | Explicit reattempt, RTO receipt and order closure command or tightly constrained evidence events; define actor/action and state guards. | M / fulfillment, A08-08 |
-| EP-G12 | FR-057/060/062/064; APIR-078–085 | Return exception review, rejected inspection, alternatives, replacement cancellation and resolution closure; exact state and authority still open. | M / after-sales, A08-11–13 |
-| EP-G13 | FR-039/063; APIR-075–077 | Refund obligation/execution/status/reconcile/retry contracts; no blind duplicate refund, no arbitrary cancellation/release. Define reference relationships and retry representation. | M / finance, DB-A21 |
-| EP-G14 | FR-016; no original route | Candidate wishlist GET/add/remove under `/me/wishlist`; authenticated own items only. | C / v1.2 |
-| EP-G15 | FR-087; no original route | Candidate scoped support notes create/read under customer support resource; not public and not mandatory return reasons. | S / v1.1 |
-| EP-G16 | FR-100; no original route | Candidate verified-purchase review submission and separate moderation; preserve review priority and distinct permissions. | C / v1.2 |
+| EP-G01 | FR-094 | Mandatory policy page list/read/update and publication under `/admin/content/pages` and `/admin/content/pages/:id` or equivalent; version, preview/publication, accepted terms references. Do not attach to deferred banners. `policy.content.manage` E; publish D validation. | M / content, A08-23 |
+| EP-G02 | FR-038 | Separate COD collection recording/verification from settlement; candidate `/admin/orders/:id/cod-collections` or scoped financial command. Evidence, amount, operation identity; exact collection authority unresolved. | M / finance, A08-09 |
+| EP-G03 | FR-058, EIR-004 | Order-scoped return evidence upload intent/attachment and authorized retrieval; candidate `/orders/:id/return-evidence/uploads`; private signed URL issued only after ownership checks. Staff product upload not customer evidence grant. | M / after-sales, SPIKE-007 |
+| EP-G04 | FR-071 | Upload validation/finalization plus attach/reorder/remove and size guide management, via product-specific commands or explicit safe field contract. Product media permission P. | M / catalog, A08-04 |
+| EP-G05 | FR-068/070 | Attribute/option and price management may require separate endpoints; define supported attributes, canonical variant key and per-variant price update scope. | M / catalog, D validation |
+| EP-G06 | FR-049 | Staff delivery zone CRUD/charge configuration under scoped settings or dedicated delivery-zone resources; no arbitrary key writes. Dataset/calendar open. | M / shipping, DB-A43 |
+| EP-G07 | FR-084/085 | Privileged approval read/request/decision/application/revoke contract with bound target, role set, actor and one-time use. Candidate decision endpoint only after approver identity and lifecycle resolved. | M / identity, A08-15–17 |
+| EP-G08 | FR-082/085 | Distinct staff logout/session endpoints or explicit audience selection; safe MFA enrollment/verification/recovery and reset. No public full-session bypass. | M / SPIKE-006 |
+| EP-G09 | FR-041/032/046/056 | Newly placed guest order proof and conversion into order-scoped session before protected follow-up, no guessed order UUID access. | M / identity/checkout, A08-21 |
+| EP-G10 | FR-047/053 | Include receipt and progress projections or explicit own-order receipt endpoint; receipt not statutory invoice; no public order lookup. | M / orders |
+| EP-G11 | FR-054/045 | Explicit reattempt, RTO receipt and order closure command or tightly constrained evidence events; define actor/action and state guards. | M / fulfillment, A08-08 |
+| EP-G12 | FR-057/060/062/064 | Return exception review, rejected inspection, alternatives, replacement cancellation and resolution closure; exact state and authority still open. | M / after-sales, A08-11–13 |
+| EP-G13 | FR-039/063 | Refund obligation/execution/status/reconcile/retry contracts; no blind duplicate refund, no arbitrary cancellation/release. Define reference relationships and retry representation. | M / finance, DB-A21 |
+| EP-G14 | FR-016; no catalog operation | Candidate wishlist GET/add/remove under `/me/wishlist`; authenticated own items only. | C / v1.2 |
+| EP-G15 | FR-087; no catalog operation | Candidate scoped support notes create/read under customer support resource; not public and not mandatory return reasons. | S / v1.1 |
+| EP-G16 | FR-100; no catalog operation | Candidate verified-purchase review submission and separate moderation; preserve review priority and distinct permissions. | C / v1.2 |
 | EP-G17 | FR-055, EIR-003; no public route needed | Internal durable notification delivery and recovery from business events; authorized status only if justified. No new public send endpoint. | M / worker, SPIKE-005 |
-| EP-G18 | FR-095–098; APIR-101–104 | Sales/order/inventory summary coverage, event periods, export scope; optional dashboard not required for MVP operational queues. | S/C / enhancement, A08-25 |
-| EP-G19 | FR-093; APIR-099/100 | Featured product assignment and homepage configuration when CMS enabled; public homepage M independent of this. | S / enhancement |
-| EP-G20 | FR-033–037/044; APIR-037/038/105 | Browser-return and provider notification adapters, verification and async recovery; exact callback verbs, raw/form body, ACK protocol TBD in spike. No new success endpoint that marks paid. | M / SPIKE-004 |
-
-### Consolidated audit findings and resolution gates
-
-All findings below are analysis-derived; severity refers to impact on the affected operation, not a claim of a detected
-runtime vulnerability. Open means an unresolved design or verification decision. No new grant follows from this
-register.
+| EP-G18 | FR-095–098 | Sales/order/inventory summary coverage, event periods, export scope; optional dashboard not required for MVP operational queues. | S/C / enhancement, A08-25 |
+| EP-G19 | FR-093 | Featured product assignment and homepage configuration when CMS enabled; public homepage M independent of this. | S / enhancement |
+| EP-G20 | FR-033–037/044 | Browser-return and provider notification adapters, verification and async recovery; exact callback verbs, raw/form body, ACK protocol TBD in spike. No new success endpoint that marks paid. | M / SPIKE-004 |
 
 | ID | Severity | Finding / risk | Proposed resolution and acceptance gate |
 | --- | --- | --- | --- |
-| API-A01 | High | Original register combines methods in one row | Preserve 108 rows, split into 124 unique operations for final document; no silent deletion. |
+| API-A01 | High | Grouped path entries require method-specific contracts | The catalog retains 124 distinct method/path operations from 108 grouped path entries; verify route coverage during implementation. |
 | API-A02 | High | Most endpoints lack full wire contract | Use logical DTO/response fields with candidate flags, schema review and OpenAPI generation per slice. |
 | API-A03 | High | Request/response envelopes and paging unspecified | Agree bounded limits, stable cursor with tie-break, empty pages, invalid cursor errors; verify catalog query plans. |
 | API-A04 | Critical | Route existence confused with authorization | Map each method to AUT action and projection; candidate grants denied, validate D decompositions first. |
 | API-A05 | Critical | Guest order after checkout proof undefined | Resolve order-scoped proof/session, no access from guessed ID; SPIKE-006/checkout. |
 | API-A06 | Critical | Staff/customer session endpoints ambiguous | Separate audience and MFA assurance; staff logout/current session contract; SPIKE-006. |
-| API-A07 | High | MFA enrollment/recovery/reset authority incomplete | Doc12 and SPIKE-006; restrict challenge scope and never elevate before verified MFA. |
-| API-A08 | Critical | Cookie authentication requires CSRF contract | Independent CSRF validation, origin rules and appropriate callback exception design; Doc12. |
+| API-A07 | High | MFA enrollment/recovery/reset authority incomplete | Security Design and SPIKE-006; restrict challenge scope and never elevate before verified MFA. |
+| API-A08 | Critical | Cookie authentication requires CSRF contract | Independent CSRF validation, origin rules and appropriate callback exception design; Security Design. |
 | API-A09 | High | Identity enumeration and unbounded recovery abuse | Generic responses, single-use credentials, rate limits; verify negative cases. |
 | API-A10 | High | Public listing may leak draft or mis-match variants | Published-only projection, combined filters on same eligible variant, invalidation; catalog slice. |
 | API-A11 | High | Price ranges and availability cache semantics | Fresh quote/availability, server-side authoritative revalidation, stable pagination; no shared private cache. |
@@ -2653,7 +3679,7 @@ register.
 | API-A28 | Critical | Concurrent return quantity requests | Lock original item/eligibility, no double active allocation; CR-004. |
 | API-A29 | Critical | Exchange receipt/inspect/allocation/disposition and grant gaps | EP-G12, no early replacement hold, equal value same product, P deny. |
 | API-A30 | Critical | Refund approval and external execution conflated | Commit obligation and cap including pending, 202 only durable, verify outcome, retain unresolved funds; CR-005. |
-| API-A31 | Critical | Financial per-unit residual and shipping policy gaps | Original net paid values, no invented rounding rule; DB-A22 and BRP outstanding items. |
+| API-A31 | Critical | Financial per-unit residual and shipping policy gaps | net paid values, no invented rounding rule; DB-A22 and BRP outstanding items. |
 | API-A32 | High | Financial/list/return/stock projections not fully scoped | Default deny ambiguous fields, restrict searches and evidence links; A08-05/09/26. |
 | API-A33 | Critical | Privileged approval decision route/identity missing | EP-G07; independent owner-authorized approver, bind request/application, prevent self-escalation; A08-15–17. |
 | API-A34 | Critical | Shared settings path can allow key swapping | Action/key allowlists, appropriate read projection, security/business split; no arbitrary settings updates. |
@@ -2662,475 +3688,34 @@ register.
 | API-A37 | High | Notification delivery mistaken for synchronous checkout success | EP-G17; durable event/job, recovery, no public send route. |
 | API-A38 | High | Reports mix sales and cash and unbounded exports | CR-008, event timestamps, Asia/Dhaka period, explicit export permission, CSV safe fields; S/C. |
 | API-A39 | High | HTTP problem code catalog and async semantics incomplete | Define per-operation status and codes, field errors, correlation, sanitized provider error, no misleading accepted-as-complete. |
-| API-A40 | High | Health/readiness disclosure and rate limits not finalized | Minimal health response and deployment access policy, no internal diagnostics to public; Doc12/operations. |
+| API-A40 | High | Health/readiness disclosure and rate limits not finalized | Minimal health response and deployment access policy, no internal diagnostics to public; Security Design/operations. |
 | API-A41 | High | No executable OpenAPI or compatibility/contract evidence | SPIKE-001, generate versioned spec from implemented DTOs, lint and contract tests; no fake generated clients. |
 | API-A42 | High | Audit and history can be exposed or rewritten via generic CRUD | Scoped immutable business event history, redaction, no silent delete/edit; explicit commands only. |
 | API-A43 | High | Delivery serviceability and working-day calendar incomplete | EP-G06, DB-A43; use approved configurable defaults, no invented zone or commercial rules. |
 | API-A44 | High | Error-rate/latency targets and deployment contracts untested | Verify SRS workload and NFR-002/003/004/005, SPIKE-008, no performance claim. |
 
-<a id="section-14-openapi-client-and-version-management"></a>
+## References
 
-## 14. OpenAPI, Client and Version Management
-
-Generate versioned OpenAPI from implemented and reviewed NestJS DTOs/controllers per vertical slice; define explicit
-path/query/body/header schemas, operation IDs, auth context, examples, status/problem codes and conditional release
-coverage. Convert original `:id` paths to OpenAPI `{id}` syntax without changing semantics. Use generated client
-contracts under `packages/contracts`; avoid handwritten duplicate wire models. Pin tooling after SPIKE-001. Review
-schema lint, JSON example validation, client generation and type checks in CI; compare changes against previous
-contract, reject unreviewed breaking changes. Document compatible additive changes and require change impact
-review/versioning for incompatible semantics. Use URI `/api/v1`; exact health exposure remains deployment decision.
-Never publish sensitive example credentials or private evidence. Executable OpenAPI, generated clients and contract test
-results do not yet exist. Exact DTOs and security scheme need implementation and owner review, with candidate endpoints
-and grants disabled until approved.
-
-<a id="section-15-verification-and-traceability"></a>
-
-## 15. Verification and Traceability
-
-### Requirement coverage index
-
-The following reverse index is generated from original blueprint associations (not original RTM). A mapped FR is **not**
-proof of full endpoint coverage, authorization, implementation, or acceptance. All 100 FRs are accounted for: 96 have at
-least one associated source row and 4 are absent from the original route associations. Several of the 96 are partial,
-see gap register. FR-055 is intentionally internal/cross-cutting; FR-016, FR-087, FR-100 require enhancement contract
-design. Use cases and requirements remain authoritative in UCS and SRS; full living traceability goes to Document 20.
-
-| FR | Priority | Original route row association | Disposition |
-| --- | --- | --- | --- |
-| FR-001 | M | APIR-001 | Associated; completeness and authority subject to §§04–13 |
-| FR-002 | M | APIR-004, APIR-005, APIR-006 | Associated; completeness and authority subject to §§04–13 |
-| FR-003 | M | APIR-002, APIR-003 | Associated; completeness and authority subject to §§04–13 |
-| FR-004 | M | APIR-007, APIR-008 | Associated; completeness and authority subject to §§04–13 |
-| FR-005 | M | APIR-013 | Associated; completeness and authority subject to §§04–13 |
-| FR-006 | S | APIR-014, APIR-015 | Associated; completeness and authority subject to §§04–13 |
-| FR-007 | M | APIR-033 | Associated; completeness and authority subject to §§04–13 |
-| FR-008 | M | APIR-006, APIR-008, APIR-009 | Associated; completeness and authority subject to §§04–13 |
-| FR-009 | M | APIR-024 | Associated; completeness and authority subject to §§04–13 |
-| FR-010 | M | APIR-016, APIR-019, APIR-020 | Associated; completeness and authority subject to §§04–13 |
-| FR-011 | M | APIR-021, APIR-022 | Associated; completeness and authority subject to §§04–13 |
-| FR-012 | M | APIR-023 | Associated; completeness and authority subject to §§04–13 |
-| FR-013 | M | APIR-016, APIR-020, APIR-022, APIR-023 | Associated; completeness and authority subject to §§04–13 |
-| FR-014 | M | APIR-016, APIR-020, APIR-022, APIR-023 | Associated; completeness and authority subject to §§04–13 |
-| FR-015 | M | APIR-017, APIR-018 | Associated; completeness and authority subject to §§04–13 |
-| FR-016 | C | None | EP-G14: deferred wishlist contract |
-| FR-017 | M | APIR-028 | Associated; completeness and authority subject to §§04–13 |
-| FR-018 | M | APIR-029 | Associated; completeness and authority subject to §§04–13 |
-| FR-019 | M | APIR-029, APIR-030 | Associated; completeness and authority subject to §§04–13 |
-| FR-020 | M | APIR-027, APIR-028, APIR-029, APIR-030 | Associated; completeness and authority subject to §§04–13 |
-| FR-021 | M | APIR-004, APIR-027, APIR-031 | Associated; completeness and authority subject to §§04–13 |
-| FR-022 | M | APIR-004, APIR-031 | Associated; completeness and authority subject to §§04–13 |
-| FR-023 | M | APIR-032, APIR-033 | Associated; completeness and authority subject to §§04–13 |
-| FR-024 | M | APIR-032, APIR-033 | Associated; completeness and authority subject to §§04–13 |
-| FR-025 | M | APIR-026, APIR-032, APIR-033 | Associated; completeness and authority subject to §§04–13 |
-| FR-026 | S | APIR-032 | Associated; completeness and authority subject to §§04–13 |
-| FR-027 | M | APIR-032, APIR-033 | Associated; completeness and authority subject to §§04–13 |
-| FR-028 | M | APIR-033 | Associated; completeness and authority subject to §§04–13 |
-| FR-029 | M | APIR-033 | Associated; completeness and authority subject to §§04–13 |
-| FR-030 | M | APIR-033 | Associated; completeness and authority subject to §§04–13 |
-| FR-031 | M | APIR-033 | Associated; completeness and authority subject to §§04–13 |
-| FR-032 | M | APIR-033, APIR-037 | Associated; completeness and authority subject to §§04–13 |
-| FR-033 | M | APIR-033, APIR-037, APIR-038, APIR-070, APIR-105 | Associated; completeness and authority subject to §§04–13 |
-| FR-034 | M | APIR-037, APIR-038, APIR-071, APIR-105 | Associated; completeness and authority subject to §§04–13 |
-| FR-035 | M | APIR-037, APIR-071, APIR-105 | Associated; completeness and authority subject to §§04–13 |
-| FR-036 | M | APIR-037 | Associated; completeness and authority subject to §§04–13 |
-| FR-037 | M | APIR-037, APIR-038, APIR-071, APIR-073, APIR-074, APIR-105 | Associated; completeness and authority subject to §§04–13 |
-| FR-038 | M | APIR-070, APIR-071, APIR-072, APIR-073, APIR-074, APIR-106 | Associated; completeness and authority subject to §§04–13 |
-| FR-039 | M | APIR-036, APIR-065, APIR-075, APIR-076, APIR-077 | Associated; completeness and authority subject to §§04–13 |
-| FR-040 | M | APIR-034, APIR-035 | Associated; completeness and authority subject to §§04–13 |
-| FR-041 | M | APIR-039, APIR-040, APIR-041 | Associated; completeness and authority subject to §§04–13 |
-| FR-042 | M | APIR-060, APIR-061 | Associated; completeness and authority subject to §§04–13 |
-| FR-043 | M | APIR-062 | Associated; completeness and authority subject to §§04–13 |
-| FR-044 | M | APIR-038, APIR-071, APIR-074, APIR-105 | Associated; completeness and authority subject to §§04–13 |
-| FR-045 | M | APIR-063, APIR-064, APIR-066, APIR-068 | Associated; completeness and authority subject to §§04–13 |
-| FR-046 | M | APIR-036, APIR-065, APIR-066 | Associated; completeness and authority subject to §§04–13 |
-| FR-047 | M | APIR-034, APIR-035, APIR-041 | Associated; completeness and authority subject to §§04–13 |
-| FR-048 | M | APIR-061 | Associated; completeness and authority subject to §§04–13 |
-| FR-049 | M | APIR-026, APIR-092 | Associated; completeness and authority subject to §§04–13 |
-| FR-050 | M | APIR-067 | Associated; completeness and authority subject to §§04–13 |
-| FR-051 | M | APIR-067 | Associated; completeness and authority subject to §§04–13 |
-| FR-052 | M | APIR-069, APIR-106 | Associated; completeness and authority subject to §§04–13 |
-| FR-053 | M | APIR-035, APIR-041 | Associated; completeness and authority subject to §§04–13 |
-| FR-054 | M | APIR-069, APIR-106 | Associated; completeness and authority subject to §§04–13 |
-| FR-055 | M | None | EP-G17: internal notification delivery, no public send route |
-| FR-056 | M | APIR-042 | Associated; completeness and authority subject to §§04–13 |
-| FR-057 | M | APIR-042, APIR-080 | Associated; completeness and authority subject to §§04–13 |
-| FR-058 | M | APIR-042 | Associated; completeness and authority subject to §§04–13 |
-| FR-059 | M | APIR-078, APIR-079, APIR-080, APIR-081 | Associated; completeness and authority subject to §§04–13 |
-| FR-060 | M | APIR-082, APIR-083 | Associated; completeness and authority subject to §§04–13 |
-| FR-061 | M | APIR-083 | Associated; completeness and authority subject to §§04–13 |
-| FR-062 | M | APIR-084, APIR-085 | Associated; completeness and authority subject to §§04–13 |
-| FR-063 | M | APIR-075, APIR-076, APIR-077 | Associated; completeness and authority subject to §§04–13 |
-| FR-064 | M | APIR-043, APIR-078, APIR-079 | Associated; completeness and authority subject to §§04–13 |
-| FR-065 | M | APIR-044, APIR-045 | Associated; completeness and authority subject to §§04–13 |
-| FR-066 | M | APIR-051, APIR-052 | Associated; completeness and authority subject to §§04–13 |
-| FR-067 | M | APIR-053, APIR-054 | Associated; completeness and authority subject to §§04–13 |
-| FR-068 | M | APIR-049, APIR-050 | Associated; completeness and authority subject to §§04–13 |
-| FR-069 | M | APIR-049, APIR-050 | Associated; completeness and authority subject to §§04–13 |
-| FR-070 | M | APIR-045, APIR-049, APIR-050 | Associated; completeness and authority subject to §§04–13 |
-| FR-071 | M | APIR-045, APIR-059 | Associated; completeness and authority subject to §§04–13 |
-| FR-072 | M | APIR-046 | Associated; completeness and authority subject to §§04–13 |
-| FR-073 | M | APIR-047, APIR-048 | Associated; completeness and authority subject to §§04–13 |
-| FR-074 | M | APIR-018, APIR-055 | Associated; completeness and authority subject to §§04–13 |
-| FR-075 | M | APIR-057 | Associated; completeness and authority subject to §§04–13 |
-| FR-076 | M | APIR-058 | Associated; completeness and authority subject to §§04–13 |
-| FR-077 | M | APIR-033, APIR-058 | Associated; completeness and authority subject to §§04–13 |
-| FR-078 | M | APIR-036, APIR-065, APIR-066 | Associated; completeness and authority subject to §§04–13 |
-| FR-079 | M | APIR-068, APIR-085 | Associated; completeness and authority subject to §§04–13 |
-| FR-080 | M | APIR-056, APIR-057, APIR-058 | Associated; completeness and authority subject to §§04–13 |
-| FR-081 | S | APIR-055, APIR-102 | Associated; completeness and authority subject to §§04–13 |
-| FR-082 | M | APIR-005, APIR-006, APIR-010, APIR-011, APIR-012 | Associated; completeness and authority subject to §§04–13 |
-| FR-083 | M | APIR-088, APIR-089 | Associated; completeness and authority subject to §§04–13 |
-| FR-084 | M | APIR-090, APIR-091, APIR-094 | Associated; completeness and authority subject to §§04–13 |
-| FR-085 | M | APIR-005, APIR-006, APIR-010, APIR-011, APIR-012, APIR-090, APIR-091, APIR-094 | Associated; completeness and authority subject to §§04–13 |
-| FR-086 | M | APIR-086, APIR-087 | Associated; completeness and authority subject to §§04–13 |
-| FR-087 | S | None | EP-G15: deferred scoped support notes |
-| FR-088 | M | APIR-093 | Associated; completeness and authority subject to §§04–13 |
-| FR-089 | M | APIR-092 | Associated; completeness and authority subject to §§04–13 |
-| FR-090 | S | APIR-095, APIR-096 | Associated; completeness and authority subject to §§04–13 |
-| FR-091 | S | APIR-095, APIR-096 | Associated; completeness and authority subject to §§04–13 |
-| FR-092 | S | APIR-097, APIR-098 | Associated; completeness and authority subject to §§04–13 |
-| FR-093 | S | APIR-099, APIR-100 | Associated; completeness and authority subject to §§04–13 |
-| FR-094 | M | APIR-025 | Associated; completeness and authority subject to §§04–13 |
-| FR-095 | S | APIR-101, APIR-102 | Associated; completeness and authority subject to §§04–13 |
-| FR-096 | S | APIR-101, APIR-102, APIR-103 | Associated; completeness and authority subject to §§04–13 |
-| FR-097 | S | APIR-101, APIR-103 | Associated; completeness and authority subject to §§04–13 |
-| FR-098 | C | APIR-104 | Associated; completeness and authority subject to §§04–13 |
-| FR-099 | M | APIR-093 | Associated; completeness and authority subject to §§04–13 |
-| FR-100 | C | None | EP-G16: deferred review contract |
-
-### Original design verification matrix
-
-| Design capability | Verification scenario |
-| ---------------------- | ------------------------------------------ |
-| Atomic reservation | Two parallel orders for last available SKU |
-| Multi-item transaction | One unavailable SKU causes full rollback |
-| Idempotency | Concurrent identical checkout submissions |
-| Order state locking | Cancellation and dispatch race |
-| Refund consistency | Concurrent refund approvals exceed balance |
-| Payment reconciliation | Gateway succeeds but response is lost |
-| Durable jobs | Worker terminates after external operation |
-| Audit integrity | Unauthorized attempt to edit history |
-| Authorization | Customer accesses another order |
-| Role revocation | Logged-in staff loses permission |
-| Cart merging | Same guest cart merged twice |
-| Return eligibility | Overlapping item-level requests |
-| Historical data | Product edited after successful purchase |
-| Backup recovery | Restore and compare business invariants |
-
-All tests are planned; no test execution evidence.
-
-### Critical analysis test associations
-
-The following source test IDs are planned, not executed. Route links are proposed integration-test entrypoints;
-worker/DB tests are also necessary and may not be reducible to HTTP alone.
-
-| Test ID | API entrypoint(s) or operation | Required observation |
-| --- | --- | --- |
-| SA-TC-001 | APIR-033 | Parallel last-unit purchases: one committed order/reservation only. |
-| SA-TC-002 | APIR-033 | Identical submission returns original order. |
-| SA-TC-003 | APIR-033 | Same operation key, changed payload rejected. |
-| SA-TC-004 | APIR-037/038/105 + worker | Verified payment after browser close recovered independently. |
-| SA-TC-005 | APIR-037/105/071 | Distinct successful attempts preserved; excess obligation. |
-| SA-TC-006 | APIR-038/105 + worker | Unknown past deadline does not release stock. |
-| SA-TC-007 | APIR-062 + expiry worker | Unconfirmed COD expires and releases eligible allocation once. |
-| SA-TC-008 | APIR-065/066/068 | Cancel vs handover race, one valid committed effect. |
-| SA-TC-009 | APIR-066 | Non-manager denied packed exception. |
-| SA-TC-010 | APIR-057 | Repeated stock receipt increments once. |
-| SA-TC-011 | APIR-069/106 | Stale courier event cannot regress delivery. |
-| SA-TC-012 | APIR-042/076/077 | Original net partial refund, conditional coupon scenario. |
-| SA-TC-013 | APIR-076 | Concurrent commitments cannot exceed refundable funds. |
-| SA-TC-014 | APIR-004/031 | Repeated guest merge no duplicate quantities. |
-| SA-TC-015 | APIR-090/094 | Unauthorized self-escalation denied. |
-| SA-TC-016 | APIR-083 | Failed inspection cannot increase available stock. |
-| SA-TC-017 | APIR-033 + worker | Notification failure does not invalidate committed purchase. |
-| SA-TC-018 | APIR-090 + protected route | Revocation denies subsequent unauthorized request. |
-
-Additional verification by operation: valid success, invalid JSON/field shape, semantic invalid input,
-unauthenticated/wrong audience, unauthorized role and scope, foreign resource ID substitution and list filtering,
-conflicting state, duplicate/concurrent mutation, provider fault and recovery where applicable; verify response
-shape/status/correlation and no leaked data. Check public catalog filter and publication semantics; validate
-request/response against OpenAPI per slice. Use source AC-001–034 from SRS §9; relevant acceptance and critical analysis
-test references appear in the operation specifications (not duplicate narratives). All six EIR and relevant NFR/DR must
-be checked in contract tests; full traceability is Document 20. Security/performance/availability claims require
-execution evidence in later phases.
-
-### Technical dependencies
-
-Technical decisions require planned proof-of-concept experiments; documentation alone does not validate them.
-
-| Spike ID | Experiment | Success condition |
-| --------- | ------------------------------------------- | --------------------------------------------------------- |
-| SPIKE-001 | Node, Next.js, NestJS, Prisma compatibility | All packages build and run together |
-| SPIKE-002 | PostgreSQL concurrent reservations | No overselling in concurrent test |
-| SPIKE-003 | Shared transaction context | Order and inventory roll back together |
-| SPIKE-004 | SSLCOMMERZ sandbox | Initiation, validation and applicable refund queries work |
-| SPIKE-005 | Durable job recovery | Safe worker restart after interrupted operation |
-| SPIKE-006 | Authentication and MFA | Secure login, revocation and role enforcement |
-| SPIKE-007 | Object storage | Validated public/private media workflow |
-| SPIKE-008 | Docker deployment | All containers start, communicate and pass health checks |
-
-These spikes are planned, not completed.
-
-<a id="section-16-approval-and-maintenance"></a>
-
-## 16. Approval and Maintenance
-
-Preserve all original method/path pairs and stable APIR references; proposed API-### operation IDs are documentary
-identifiers. Resolve each MVP contract gap before its affected slice, including authorization review, DTO review and
-contract tests. Optional S/C contracts are deferred without changing priorities. An approval of this document does not
-approve candidate endpoints, D decompositions, P grants, provider-specific assumptions or unresolved wire details.
-Explicit owner decision with affected SRS/BRP/AUT/WFS/DBD/RTM references is required before activation. Update this
-document for material interface behavior/decision changes; exact schemas maintained in generated OpenAPI after
-implementation. No commercial payment/courier readiness, security or performance result claimed.
-
-### Final documentary checks
-
-The original source endpoint list and the generated operation inventory are checked for exact ordered method/path
-correspondence, uniqueness and source line references. All 124 operations carry logical input/output, access, candidate
-status/error, guards, effect and verification references. The source checkout and error JSON examples are syntactically
-checked; placeholders remain illustrative. This is not schema conformance or runtime verification. Mermaid rendering and
-provider compatibility remain pending. Full living traceability remains Document 20.
-
-<a id="section-appendix-a-original-source-traceability"></a>
-
-## Appendix A — Original source traceability
-
-| Source | Scope / evidence |
+| Reference | Responsibility |
 | --- | --- |
-| `SHAAJ.md` §5.25 (L6863–6897) | Idempotency identity, scopes, transaction behavior |
-| §5.26 (L6900–6921) | REST conventions |
-| §5.27 (L6922–7089) | Complete original endpoint register |
-| §§5.28–5.29 (L7090–7203) | Checkout and structured errors |
-| §§5.30–5.33 (L7206–7338) | Authentication, guest access, authorization, security |
-| §§5.34–5.39 (L7339–7545) | Provider verification, refunds, jobs/events, media |
-| §§5.40–5.42 (L7546–7610) | Search, caching and performance |
-| §§5.50, 5.54, 5.57 (L7793–7815, 8112–8128, 8163–8212) | Planned verification, spikes, preliminary contract status |
-| §§3.14, 3.40, 4.6, 4.34–4.52, 4.58 | Checkout fields, requirement/use-case relationships, guards, CR-001–008 |
-| `docs/02-requirements/srs.md` | Effective 171 requirements, FR priorities and amendment history |
-| `docs/01-product/business-rules.md` | Current BR/INV, business defaults and open calculation details |
-| `docs/03-system-analysis/{system-analysis,use-cases,workflows,authorization}.md` | Actor/use-case contexts, independent state models, E/R/D/P disposition |
-| `docs/04-architecture/{software-design,database-design}.md` | Modules, transaction boundaries, idempotency, physical gap register |
-
-### Source row / operation index
-
-Original source rows preserved verbatim as method/path pairs and physical line references. Individual operation numbers
-are document-local.
-
-| Source row | Original method(s) and path | Operation IDs |
-| --- | --- | --- |
-
-| APIR-001 / L6930 | POST `/auth/register` | API-001 |
-
-| APIR-002 / L6931 | POST `/auth/verify-email` | API-002 |
-
-| APIR-003 / L6932 | POST `/auth/resend-verification` | API-003 |
-
-| APIR-004 / L6933 | POST `/auth/login` | API-004 |
-
-| APIR-005 / L6934 | POST `/auth/logout` | API-005 |
-
-| APIR-006 / L6935 | GET `/auth/session` | API-006 |
-
-| APIR-007 / L6936 | POST `/auth/forgot-password` | API-007 |
-
-| APIR-008 / L6937 | POST `/auth/reset-password` | API-008 |
-
-| APIR-009 / L6938 | POST `/auth/change-password` | API-009 |
-
-| APIR-010 / L6939 | POST `/auth/staff/login` | API-010 |
-
-| APIR-011 / L6940 | POST `/auth/staff/mfa/verify` | API-011 |
-
-| APIR-012 / L6941 | POST `/auth/staff/mfa/enroll` | API-012 |
-
-| APIR-013 / L6942 | GET, PATCH `/me/profile` | API-013, API-014 |
-
-| APIR-014 / L6943 | GET, POST `/me/addresses` | API-015, API-016 |
-
-| APIR-015 / L6944 | PATCH, DELETE `/me/addresses/:id` | API-017, API-018 |
-
-| APIR-016 / L6950 | GET `/products` | API-019 |
-
-| APIR-017 / L6951 | GET `/products/:slug` | API-020 |
-
-| APIR-018 / L6952 | GET `/products/:slug/availability` | API-021 |
-
-| APIR-019 / L6953 | GET `/categories` | API-022 |
-
-| APIR-020 / L6954 | GET `/categories/:slug/products` | API-023 |
-
-| APIR-021 / L6955 | GET `/collections` | API-024 |
-
-| APIR-022 / L6956 | GET `/collections/:slug/products` | API-025 |
-
-| APIR-023 / L6957 | GET `/search` | API-026 |
-
-| APIR-024 / L6958 | GET `/content/homepage` | API-027 |
-
-| APIR-025 / L6959 | GET `/content/pages/:slug` | API-028 |
-
-| APIR-026 / L6960 | GET `/delivery-zones` | API-029 |
-
-| APIR-027 / L6976 | GET `/cart` | API-030 |
-
-| APIR-028 / L6977 | POST `/cart/items` | API-031 |
-
-| APIR-029 / L6978 | PATCH, DELETE `/cart/items/:id` | API-032, API-033 |
-
-| APIR-030 / L6979 | DELETE `/cart/items` | API-034 |
-
-| APIR-031 / L6980 | POST `/cart/merge` | API-035 |
-
-| APIR-032 / L6981 | POST `/checkout/quote` | API-036 |
-
-| APIR-033 / L6982 | POST `/checkout/orders` | API-037 |
-
-| APIR-034 / L6983 | GET `/me/orders` | API-038 |
-
-| APIR-035 / L6984 | GET `/me/orders/:id` | API-039 |
-
-| APIR-036 / L6985 | POST `/orders/:id/cancel` | API-040 |
-
-| APIR-037 / L6986 | POST `/orders/:id/payment-attempts` | API-041 |
-
-| APIR-038 / L6987 | GET `/orders/:id/payment-status` | API-042 |
-
-| APIR-039 / L6988 | POST `/guest-orders/access-request` | API-043 |
-
-| APIR-040 / L6989 | POST `/guest-orders/verify-access` | API-044 |
-
-| APIR-041 / L6990 | GET `/guest-orders/:orderNumber` | API-045 |
-
-| APIR-042 / L6991 | POST `/orders/:id/return-requests` | API-046 |
-
-| APIR-043 / L6992 | GET `/orders/:id/return-requests` | API-047 |
-
-| APIR-044 / L7000 | GET, POST `/admin/products` | API-048, API-049 |
-
-| APIR-045 / L7001 | GET, PATCH `/admin/products/:id` | API-050, API-051 |
-
-| APIR-046 / L7002 | POST `/admin/products/:id/publish` | API-052 |
-
-| APIR-047 / L7003 | POST `/admin/products/:id/unpublish` | API-053 |
-
-| APIR-048 / L7004 | POST `/admin/products/:id/archive` | API-054 |
-
-| APIR-049 / L7005 | GET, POST `/admin/products/:id/variants` | API-055, API-056 |
-
-| APIR-050 / L7006 | PATCH `/admin/variants/:id` | API-057 |
-
-| APIR-051 / L7007 | GET, POST `/admin/categories` | API-058, API-059 |
-
-| APIR-052 / L7008 | PATCH `/admin/categories/:id` | API-060 |
-
-| APIR-053 / L7009 | GET, POST `/admin/collections` | API-061, API-062 |
-
-| APIR-054 / L7010 | PATCH `/admin/collections/:id` | API-063 |
-
-| APIR-055 / L7011 | GET `/admin/inventory` | API-064 |
-
-| APIR-056 / L7012 | GET `/admin/inventory/:variantId/movements` | API-065 |
-
-| APIR-057 / L7013 | POST `/admin/inventory/receipts` | API-066 |
-
-| APIR-058 / L7014 | POST `/admin/inventory/adjustments` | API-067 |
-
-| APIR-059 / L7015 | POST `/admin/media/uploads` | API-068 |
-
-| APIR-060 / L7021 | GET `/admin/orders` | API-069 |
-
-| APIR-061 / L7022 | GET `/admin/orders/:id` | API-070 |
-
-| APIR-062 / L7023 | POST `/admin/orders/:id/confirm` | API-071 |
-
-| APIR-063 / L7024 | POST `/admin/orders/:id/process` | API-072 |
-
-| APIR-064 / L7025 | POST `/admin/orders/:id/pack` | API-073 |
-
-| APIR-065 / L7026 | POST `/admin/orders/:id/cancel` | API-074 |
-
-| APIR-066 / L7027 | POST `/admin/orders/:id/exception-cancel` | API-075 |
-
-| APIR-067 / L7028 | POST `/admin/orders/:id/shipments` | API-076 |
-
-| APIR-068 / L7029 | POST `/admin/shipments/:id/handover` | API-077 |
-
-| APIR-069 / L7030 | POST `/admin/shipments/:id/tracking-events` | API-078 |
-
-| APIR-070 / L7031 | GET `/admin/payments` | API-079 |
-
-| APIR-071 / L7032 | POST `/admin/payments/:id/reconcile` | API-080 |
-
-| APIR-072 / L7033 | GET, POST `/admin/settlements` | API-081, API-082 |
-
-| APIR-073 / L7034 | GET `/admin/reconciliation-cases` | API-083 |
-
-| APIR-074 / L7035 | POST `/admin/reconciliation-cases/:id/resolve` | API-084 |
-
-| APIR-075 / L7036 | GET `/admin/refunds` | API-085 |
-
-| APIR-076 / L7037 | POST `/admin/refund-obligations/:id/approve` | API-086 |
-
-| APIR-077 / L7038 | POST `/admin/refunds/:id/execute` | API-087 |
-
-| APIR-078 / L7044 | GET `/admin/return-requests` | API-088 |
-
-| APIR-079 / L7045 | GET `/admin/return-requests/:id` | API-089 |
-
-| APIR-080 / L7046 | POST `/admin/return-requests/:id/approve` | API-090 |
-
-| APIR-081 / L7047 | POST `/admin/return-requests/:id/reject` | API-091 |
-
-| APIR-082 / L7048 | POST `/admin/return-requests/:id/receive` | API-092 |
-
-| APIR-083 / L7049 | POST `/admin/return-items/:id/inspect` | API-093 |
-
-| APIR-084 / L7050 | POST `/admin/return-items/:id/exchanges` | API-094 |
-
-| APIR-085 / L7051 | POST `/admin/exchanges/:id/dispatch` | API-095 |
-
-| APIR-086 / L7052 | GET `/admin/customers` | API-096 |
-
-| APIR-087 / L7053 | GET `/admin/customers/:id` | API-097 |
-
-| APIR-088 / L7054 | GET, POST `/admin/staff` | API-098, API-099 |
-
-| APIR-089 / L7055 | PATCH `/admin/staff/:id` | API-100 |
-
-| APIR-090 / L7056 | PUT `/admin/staff/:id/roles` | API-101 |
-
-| APIR-091 / L7057 | GET `/admin/permissions` | API-102 |
-
-| APIR-092 / L7058 | GET, PATCH `/admin/settings` | API-103, API-104 |
-
-| APIR-093 / L7059 | GET `/admin/audit-logs` | API-105 |
-
-| APIR-094 / L7060 | GET, POST `/admin/privileged-approvals` | API-106, API-107 |
-
-| APIR-095 / L7066 | GET, POST `/admin/coupons` | API-108, API-109 |
-
-| APIR-096 / L7067 | PATCH `/admin/coupons/:id` | API-110 |
-
-| APIR-097 / L7068 | GET, POST `/admin/campaigns` | API-111, API-112 |
-
-| APIR-098 / L7069 | PATCH `/admin/campaigns/:id` | API-113 |
-
-| APIR-099 / L7070 | GET, POST `/admin/content/banners` | API-114, API-115 |
-
-| APIR-100 / L7071 | PATCH `/admin/content/banners/:id` | API-116 |
-
-| APIR-101 / L7072 | GET `/admin/reports/sales` | API-117 |
-
-| APIR-102 / L7073 | GET `/admin/reports/inventory` | API-118 |
-
-| APIR-103 / L7074 | GET `/admin/reports/finance` | API-119 |
-
-| APIR-104 / L7075 | GET `/admin/reports/export` | API-120 |
-
-| APIR-105 / L7083 | POST `/integrations/payments/:provider/events` | API-121 |
-
-| APIR-106 / L7084 | POST `/integrations/couriers/:provider/events` | API-122 |
-
-| APIR-107 / L7085 | GET `/health/live` | API-123 |
-
-| APIR-108 / L7086 | GET `/health/ready` | API-124 |
+| [Project Charter](../01-product/project-charter.md) | Scope, objectives and governance |
+| [Business Requirements](../01-product/business-requirements.md) | Operating model and business needs |
+| [Business Rules](../01-product/business-rules.md) | Policies, timing and invariants |
+| [SRS](../02-requirements/srs.md) | Initial 171-requirement specification, priorities and acceptance criteria |
+| [Traceability Matrix](../02-requirements/traceability-matrix.md) | Requirement-to-design and verification relationships |
+| [System Analysis](../03-system-analysis/system-analysis.md) | Actors, domains and logical flows |
+| [Use Cases](../03-system-analysis/use-cases.md) | Interaction and exception paths |
+| [Workflows](../03-system-analysis/workflows.md) | Independent lifecycles and transition guards |
+| [Authorization](../03-system-analysis/authorization.md) | Effective resource–action grants and pending decisions |
+| [Software Design](software-design.md) | Runtime structure and module collaboration |
+| [Database Design](database-design.md) | Persistence, integrity and transaction design |
+| [Security Design](security-design.md) | Threats, controls and security verification |
+| [Architecture Decision Records](adr/README.md) | Decision rationale, consequences and revisit criteria |
+| [Engineering Standards](engineering-standards.md) | Engineering conventions and delivery gates |
+
+[UI/UX Specification](../05-design/ui-ux-specification.md) and [Design System](../05-design/design-system.md) define
+views and reusable design contracts. [Development Plan](../06-planning/development-plan.md),
+[Product Backlog](../06-planning/product-backlog.md) and
+[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning.
+[Test Plan](../07-quality/test-plan.md) defines verification strategy and acceptance gates. Implementation evidence
+belongs to the relevant test and release records.

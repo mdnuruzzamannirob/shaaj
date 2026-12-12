@@ -1,98 +1,118 @@
 # SHAAJ — Business Requirements Document
 
-**Software Engineering Case Study**
-**SHAAJ-BRD-001 · Version 1.0**
-
-## Contents
-
-- [0. Document Control](#section-0-document-control)
-- [1. Business Context](#section-1-business-context)
-- [2. Market & Competitive Analysis](#section-2-market-competitive-analysis)
-- [3. Brand Strategy & Positioning](#section-3-brand-strategy-positioning)
-- [4. Business Model](#section-4-business-model)
-- [5. Target Customers](#section-5-target-customers)
-- [6. Product & Merchandising Strategy](#section-6-product-merchandising-strategy)
-- [7. Financial Business Model](#section-7-financial-business-model)
-- [8. Strategic Business Assessment](#section-8-strategic-business-assessment)
-- [9. Business Operating Model](#section-9-business-operating-model)
-- [10. Customer Journey](#section-10-customer-journey)
-- [11. Business Process Model](#section-11-business-process-model)
-- [12. Business Requirements](#section-12-business-requirements)
-- [13. Business Objectives Traceability](#section-13-business-objectives-traceability)
-- [14. Business Performance Indicators](#section-14-business-performance-indicators)
-- [15. Business Governance](#section-15-business-governance)
-- [16. Assumptions & Limitations](#section-16-assumptions-limitations)
-- [17. Document Approval](#section-17-document-approval)
-- [Appendix A — Original Source Traceability](#section-appendix-a-original-source-traceability)
-
-<a id="section-0-document-control"></a>
-
-## 0. Document Control
-
-| Attribute | Value |
-| ------------------- | --------------------------------------------------------------------------------------- |
-| Document title | SHAAJ — Business Requirements Document (BRD) |
+| Document information | Value |
+| --- | --- |
 | Document ID | SHAAJ-BRD-001 |
 | Version | 1.0 |
-| Status | Approved · [approval register](../../README.md#section-approved-documentation-baseline) |
-| Project | SHAAJ E-commerce Platform |
-| Project nature | Self-initiated portfolio project |
-| Owner | Project Owner / Solo Developer |
-| Prepared date | 10 December 2026 |
-| Repository location | `docs/01-product/business-requirements.md` |
-| Language | English |
+| Status | Approved |
+| Owner and author | Project Owner / Solo Developer |
+| Phase | 02 — Business Analysis |
+| Prepared | 12 December 2026 |
+| Planning basis | Approved Phase 02 business analysis and later approved refinements |
 
-### 0.1 Purpose and audience
+## Document Control
 
-SHAAJ sells its own inventory through a single online storefront. This document connects the retailer’s objectives to
-customer needs, merchandising decisions, operating processes and business measures. The business requirements register
-incorporates SHAAJ-BAD-001 v1.0.
+### Revision history
 
-The intended audience is the project owner acting as business analyst, designer, engineer and reviewer, as well as
-future developers and portfolio reviewers. This document specifies business needs, not software implementation
-contracts. It supports the SRS, system analysis, UI/UX specification, backlog and verification planning.
+| Version | Date | Description | Status |
+| --- | --- | --- | --- |
+| 1.0 | 12 December 2026 | Initial issue | Approved |
 
-### 0.2 Reference baselines
+### Review and approval
 
-| Reference | Version / basis | Relevance |
-| ---------------------------------------------------- | --------------------------- | ---------------------------------------------------------------------- |
-| [Project Charter](project-charter.md) — SHAAJ-PC-001 | 1.0; owner-approved | Purpose, objectives, scope and project governance |
-| SHAAJ-BAD-001 | 1.0; Phase 02 approved | Primary business analysis source |
-| SHAAJ-SRS-001 | 1.0 + CR-001–008; approved | Software requirements and release priorities; incorporated in SRS v1.1 |
-| SHAAJ-SAD-001 | 1.0; approved | Refined business behavior and analysis decisions |
-| SHAAJ-SDD-001 | 1.0; approved | Integration constraints and technical direction |
-| SHAAJ-UXD-001 | 1.0; approved | Brand direction and design specification |
-| SHAAJ-PMP-001 | 1.0; owner-confirmed | Delivery priorities and portfolio release criteria |
-| Documentation Master Plan and BRD blueprint | Owner-approved conversation | Consolidation, boundaries and build order |
+Version 1.0 is the approved first issue of this document.
 
-The historical source is the project conversation exported as `SHAAJ.md`. Section references in this document refer to
-that transcript unless otherwise stated. Phases 01–06 have explicit approvals in the transcript; the owner subsequently
-confirmed Phase 07 approval. The standalone Charter and this BRD blueprint have also been approved. No implementation or
-commercial readiness is implied.
+| Version | Approver | Decision | Approval date |
+| --- | --- | --- | --- |
+| 1.0 | Project Owner | Approved | 12 December 2026 |
 
-### 0.3 Information classification
+Approval establishes the documented scope and decisions. Implementation and release acceptance require the evidence
+specified for their applicable milestones.
 
-| Classification | Interpretation |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Established | Initial project brief and owner-confirmed project identity or governance |
-| Research-based | Secondary research observations reported in the historical conversation; not independently verified during consolidation |
-| Approved business assumption | Hypothetical business choices accepted by the owner for the simulated portfolio project |
-| Illustrative | Sample prices, financial examples, personas and performance targets, not measured SHAAJ data or binding commercial commitments |
-| Derived explanation | Business rationale, process ownership and outcomes explained from the baseline; not new mandatory requirements or authorization grants |
-| Outstanding | Details requiring validation, specification or future decision; not silently resolved |
+## Executive Summary
 
-<a id="section-1-business-context"></a>
+SHAAJ models a fictional, inventory-led apparel retailer selling to consumers in Bangladesh through its own website.
+Its business needs are accurate product and variant information, convenient purchasing, coordinated fulfillment,
+reliable inventory and financial records, and accountable after-sales service.
 
-## 1. Business Context
+The business requirements comprise 15 Must, three Should, two Could and two Future needs. Software release priorities
+are defined in the SRS. Business personas, price ranges and performance aspirations are simulated planning inputs. The
+portfolio demonstrates engineering outcomes through synthetic records and mock or sandbox integrations.
 
-### 1.1 Business definition
+## Table of Contents
 
-SHAAJ is a proposed Bangladeshi fashion and lifestyle brand offering contemporary and culturally inspired apparel
-through a dedicated digital commerce platform. The brand aims to provide accessible fashion, dependable product quality,
-transparent pricing and a convenient online shopping experience. It is a fictional operating model for a self-initiated
-portfolio project; this is not a representation of an audited existing retailer.
+- [1. Introduction](#1-introduction)
+  - [1.1 Purpose, audience and scope](#11-purpose-audience-and-scope)
+  - [1.2 Evidence and assumption conventions](#12-evidence-and-assumption-conventions)
+- [2. Business Context](#2-business-context)
+  - [2.1 Retail identity and business model](#21-retail-identity-and-business-model)
+  - [2.2 Market context and evidence limitations](#22-market-context-and-evidence-limitations)
+  - [2.3 Brand and value proposition](#23-brand-and-value-proposition)
+  - [2.4 Assortment, catalog and pricing direction](#24-assortment-catalog-and-pricing-direction)
+  - [2.5 Revenue, costs and order economics](#25-revenue-costs-and-order-economics)
+- [3. Business Problems and Opportunities](#3-business-problems-and-opportunities)
+  - [3.1 Operational problems](#31-operational-problems)
+  - [3.2 Desired business improvements](#32-desired-business-improvements)
+  - [3.3 Strategic assessment](#33-strategic-assessment)
+- [4. Customers and Stakeholders](#4-customers-and-stakeholders)
+  - [4.1 Target segments and priorities](#41-target-segments-and-priorities)
+  - [4.2 Customer personas](#42-customer-personas)
+  - [4.3 Customer needs and business responses](#43-customer-needs-and-business-responses)
+  - [4.4 Operational responsibilities](#44-operational-responsibilities)
+- [5. Business Operations](#5-business-operations)
+  - [5.1 Customer journey](#51-customer-journey)
+  - [5.2 Business process register](#52-business-process-register)
+  - [5.3 Catalog and inventory operations](#53-catalog-and-inventory-operations)
+  - [5.4 Ordering, payment and fulfillment](#54-ordering-payment-and-fulfillment)
+  - [5.5 After-sales and financial accountability](#55-after-sales-and-financial-accountability)
+  - [5.6 Marketing and reporting operations](#56-marketing-and-reporting-operations)
+- [6. Objectives and Requirements](#6-objectives-and-requirements)
+  - [6.1 Business objectives](#61-business-objectives)
+  - [6.2 Business requirements register](#62-business-requirements-register)
+  - [6.3 Priorities and release interpretation](#63-priorities-and-release-interpretation)
+  - [6.4 Objective-to-requirement mapping](#64-objective-to-requirement-mapping)
+  - [6.5 Verification handoff](#65-verification-handoff)
+- [7. Business Measures](#7-business-measures)
+  - [7.1 Metric definitions and formulas](#71-metric-definitions-and-formulas)
+  - [7.2 Recognition principles](#72-recognition-principles)
+  - [7.3 Measurement prerequisites](#73-measurement-prerequisites)
+  - [7.4 Illustrative targets](#74-illustrative-targets)
+- [8. Constraints and Open Questions](#8-constraints-and-open-questions)
+  - [8.1 Assumptions and constraints](#81-assumptions-and-constraints)
+  - [8.2 Validation needs and decision ownership](#82-validation-needs-and-decision-ownership)
+  - [8.3 Change and information ownership](#83-change-and-information-ownership)
+- [References](#references)
+- [Appendices](#appendices)
+  - [Appendix A — Business glossary](#appendix-a--business-glossary)
+  - [Appendix B — Research Directions and Benchmark References](#appendix-b--research-directions-and-benchmark-references)
 
-### 1.2 Business identity
+## 1. Introduction
+
+### 1.1 Purpose, audience and scope
+
+This document explains the business needs behind SHAAJ's software requirements. The owner, acting as analyst, designer
+and engineer, uses it to connect customer problems, retail processes and acceptance outcomes. Portfolio reviewers can
+use it to understand why the product capabilities were selected.
+
+The BRD owns business context, personas, BREQ and BPR registers, KPI definitions and objective mappings. Business
+Rules owns policies, the SRS owns software obligations, and Authorization owns action grants.
+
+### 1.2 Evidence and assumption conventions
+
+| Classification | Meaning |
+| --- | --- |
+| Agreed business decision | Choice approved for the simulated retailer |
+| Business assumption | Hypothesis requiring evidence before commercial reliance |
+| Illustrative | Fictional persona, price, financial example or aspirational target |
+| Derived rationale | Explanation connecting an agreed need to its intended outcome |
+| Pending decision | Detail requiring an explicit decision or validation |
+
+The project uses a fictional business brief. Primary interviews, audited operating data and measured customer demand
+are outside the evidence currently available.
+
+## 2. Business Context
+
+### 2.1 Retail identity and business model
 
 | Attribute | Proposed decision |
 | ------------------------- | ------------------------------ |
@@ -110,98 +130,49 @@ portfolio project; this is not a representation of an audited existing retailer.
 | Operating currency | BDT |
 | Initial fulfillment model | Centralized inventory location |
 
-### 1.3 Relationship to Project Charter
+SHAAJ is an inventory-led, direct-to-consumer, single-brand B2C retailer. Its own website is the primary sales
+channel, with social and search channels supporting discovery. Initial fulfillment uses one centralized warehouse and
+courier partners. Manufacturing and third-party seller functionality are excluded.
 
-The approved Charter defines the business problems (BP-001–007), business objectives (BO-001–008), technical objectives,
-project scope, stakeholders and success criteria. This BRD elaborates the business needs underlying those objectives; it
-does not replace the Charter or redefine project authorization. The project aims to establish an independent digital
-sales channel, reach customers across Bangladesh, improve the shopping experience, centralize operations and support
-future expansion. No actual SHAAJ operational problem has been verified with client records.
+| Business characteristic | Decision |
+| ----------------------- | -------------------------------------- |
+| Product ownership | SHAAJ owns its sellable inventory |
+| Product sourcing | Manufacturers and suppliers |
+| Sales channel | Owned e-commerce website |
+| Customers | Individual consumers |
+| Pricing authority | SHAAJ |
+| Fulfillment | Central warehouse and courier partners |
+| Payment collection | COD and digital payments |
+| Customer relationship | Direct |
+| Third-party sellers | Not allowed |
+| Manufacturing | Outside platform scope |
 
-### 1.4 Business scope and boundaries
+| Building block | Business model |
+| ---------------------- | ------------------------------------------------------------------------------------------------------ |
+| Key partners | Apparel suppliers, manufacturers, courier partners, payment providers |
+| Key activities | Product sourcing, inventory management, digital marketing, order fulfillment |
+| Key resources | Fashion inventory, e-commerce platform, brand identity, operational staff |
+| Value propositions | Accessible fashion, transparent pricing, convenient shopping, reliable customer service |
+| Customer relationships | Self-service shopping, customer support, order notifications, after-sales service |
+| Channels | E-commerce website, Facebook, Instagram, search engines |
+| Customer segments | Students, young professionals, fashion-conscious adults, festival shoppers, domestic online consumers |
+| Cost structure | Product procurement, warehousing, delivery and packaging, payment processing, marketing and technology |
+| Revenue streams | Direct apparel sales, seasonal collections, product bundles, applicable delivery charges |
 
-The business model includes online product discovery and purchasing, customer service, catalog and SKU inventory
-management, checkout, order processing, payment and settlement records, delivery, after-sales, authorized staff
-operations and transparent policies. Promotions, dynamic merchandising and reporting belong to the broader product
-vision but are governed by release priorities (Section 12). SHAAJ owns inventory and controls pricing. Suppliers are
-sourcing partners, not sellers on a marketplace. Manufacturing, procurement/ERP workflows, physical outlet POS, native
-apps, multi-vendor sales, international delivery and international multi-currency are outside the initial release.
-Actual commercial fulfillment and real financial transactions are outside the portfolio demo environment.
+Product bundles and campaigns describe business opportunities, not new mandatory software features. The SRS and
+release plan govern actual functionality.
 
-<a id="section-2-market-competitive-analysis"></a>
+### 2.2 Market context and evidence limitations
 
-## 2. Market & Competitive Analysis
+The proposed positioning combines affordable to mid-range apparel, mobile-first discovery, clear fit information and
+transparent order costs. These choices form the simulated retail brief. Qualitative research directions and benchmark
+references are listed in Appendix B.
 
-### 2.1 Bangladesh market observations
+Primary customer interviews, market-share measurement and a commercial positioning study remain outstanding. The
+fictional personas guide scenario design; feedback and usability evidence can refine them without creating new release
+commitments. Business assumptions are reviewed when they materially affect scope or operating policy.
 
-The historical Phase 02 analysis attributed the following observations to the Bangladesh Bureau of Statistics (BBS) ICT
-Access and Use by Households and Individuals Survey 2024–25, as reported by Bangladesh Sangbad Sangstha (BSS) on 2 June
-2026. These are recorded observations from the original analysis, not independently verified statistics or SHAAJ
-customer data.
-
-| Observation | Reported value |
-| ------------------------------------------------- | ------------------------------------------------------------- |
-| National online purchasing participation | 14.4% |
-| Cash on Delivery usage among online shoppers | 86.8% |
-| Dhaka division online purchasing participation | 21.3% |
-| Barishal division online purchasing participation | 8.7% |
-| Leading purchase category | Fashion-related goods (clothing, footwear and sporting goods) |
-
-The original analysis also cited the U.S. International Trade Administration's eCommerce material (`trade.gov`) for
-contextual observations concerning mobile commerce and digital payments. Exact article/report URLs and methodology
-details were not preserved in the export for these citations. Do not treat the figures as current independently verified
-measurements or use them to estimate SHAAJ revenue without further research.
-
-### 2.2 Business implications
-
-| Original market observation | Implication for SHAAJ |
-| ------------------------------------------ | ------------------------------------------------------------ |
-| Strong demand for fashion-related products | Fashion-focused product catalog |
-| High COD usage | COD as a core payment method |
-| Growing mobile commerce | Mobile-first shopping experience |
-| Regional differences in online purchasing | Nationwide delivery with Dhaka-focused initial marketing |
-| Payment and delivery concerns | Transparent checkout and order tracking |
-| Festival-driven fashion shopping | Seasonal collections and campaigns, subject to release scope |
-
-### 2.3 Competitor benchmarking
-
-The original analysis used established fashion retailers and alternative online channels as references, not as designs
-to copy. The following is a qualitative benchmark, not a measured competitor pricing or service comparison.
-
-| Reference | Benchmark area | Learning for SHAAJ |
-| ----------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------- |
-| [Aarong](https://www.aarong.com/) | Cultural identity, traditional fashion, product diversity, trust | Brand storytelling and after-sales service |
-| [YELLOW](https://www.yellowclothing.net/) | Contemporary fashion, collection-based merchandising | Branded shopping experience and merchandising |
-| [Sailor](https://sailor.clothing/) | Lifestyle fashion, discovery, size guides | Product discovery, fit information and service |
-| [Le Reve](https://www.lerevecraze.com/) | Family fashion, broad assortment, seasonal campaigns | Category organization and retail operations |
-| [Kay Kraft](https://www.kaykraft.com/) | Ethnic fashion, local textile and craftsmanship | Local cultural relevance |
-| Facebook-based shops | Social commerce | Customer acquisition |
-| Daraz | Marketplace commerce | Shopping convenience |
-
-The original conversation mentioned YELLOW's published free shipping and 15-day exchange policy and referred to other
-retailers' delivery, sizing and exchange practices. These are historical research notes with incomplete policy-page
-provenance; they are not asserted as current policy or adopted as SHAAJ's policy.
-
-### 2.4 Competitive differentiation
-
-SHAAJ's proposed differentiation combines a clean mobile-first shopping experience, accurate
-size/fabric/color/measurement information, transparent pricing and delivery costs, realistic availability, convenient
-checkout and tracking, policy-based exchange management and contemporary fashion with Bangladeshi cultural identity.
-This does not assert that competitors lack these capabilities. Customer trust and dependable fulfillment are central to
-the proposed value proposition.
-
-### 2.5 Research limitations
-
-No primary customer interviews, measured positioning study, competitor audit, market share assessment or commercial
-validation has been completed. The research provides directional context only. If used in a public portfolio case study,
-source claims should be verified against original publications and dated before presenting them as independently
-established facts.
-
-<a id="section-3-brand-strategy-positioning"></a>
-
-## 3. Brand Strategy & Positioning
-
-### 3.1 Brand identity
+### 2.3 Brand and value proposition
 
 | Attribute | Proposed brand identity |
 | ----------------- | ------------------------------------- |
@@ -215,17 +186,12 @@ established facts.
 | Primary audience | Young adults and professionals |
 | Brand philosophy | Everyday style with cultural identity |
 
-### 3.2 Brand direction
-
-**Tagline:** Style, Rooted in You.
-**Bangla expression:** নিজস্বতায় সাজ, প্রতিদিন।
+**Tagline:** Style, Rooted in You. **Bangla expression:** নিজস্বতায় সাজ, প্রতিদিন।
 
 The Phase 02 creative direction was carried into the approved Phase 06 brand specification: affordable to mid-range
 contemporary Bangladeshi fashion, modern/elegant/confident personality, refined but approachable experience and a
 minimal, editorial, warm-neutral visual direction. The positioning remains a hypothesis, not a measured competitor
 pricing map. The design system and final assets are owned by the UI/UX deliverables, not this BRD.
-
-### 3.3 Customer value proposition
 
 SHAAJ delivers accessible, contemporary Bangladeshi fashion through a trustworthy and convenient digital shopping
 experience, combining transparent product information, flexible payments and dependable customer service.
@@ -241,51 +207,149 @@ experience, combining transparent product information, flexible payments and dep
 | Difficult size exchange | Structured exchange request process |
 | Difficulty finding relevant products | Search, category and attribute-based filtering |
 
-<a id="section-4-business-model"></a>
+### 2.4 Assortment, catalog and pricing direction
 
-## 4. Business Model
+The initial assortment focuses on men's and women's apparel. Accessories are proposed post-MVP; kids, footwear and
+cosmetics are later expansion opportunities.
 
-### 4.1 Retail operating model
+```text
+Men
+├── Panjabi
+├── Shirts
+├── T-shirts
+├── Polo shirts
+├── Trousers
+└── Winter wear
+Women
+├── Saree
+├── Kurti
+├── Salwar Kameez
+├── Tops
+├── Pants
+└── Winter wear
+Accessories (post-MVP)
+```
 
-SHAAJ is an inventory-led, direct-to-consumer, single-brand B2C retailer. Its own website is the primary sales channel,
-with social and search channels supporting discovery. Initial fulfillment uses one centralized warehouse and courier
-partners. Manufacturing and third-party seller functionality are excluded.
+| Concept | Business meaning | Example |
+| ---------- | ------------------------------------------------------------------- | -------------- |
+| Category | Relatively stable classification by product type | Panjabi |
+| Collection | Curated merchandising group, potentially seasonal or campaign-based | Eid Collection |
 
-| Business characteristic | Decision |
-| ----------------------- | -------------------------------------- |
-| Product ownership | SHAAJ owns its sellable inventory |
-| Product sourcing | Manufacturers and suppliers |
-| Sales channel | Owned e-commerce website |
-| Customers | Individual consumers |
-| Pricing authority | SHAAJ |
-| Fulfillment | Central warehouse and courier partners |
-| Payment collection | COD and digital payments |
-| Customer relationship | Direct |
-| Third-party sellers | Not allowed |
-| Manufacturing | Outside platform scope |
+A product may belong to multiple collections. Proposed collections are Eid Collection, Pohela Boishakh, Summer
+Essentials, Winter Collection, Everyday Basics, Office Essentials and New Arrivals. The same Panjabi may appear under
+its category and in Eid Collection and New Arrivals. Core catalog organization is distinct from enhanced
+promotional campaign management.
 
-### 4.2 Business Model Canvas
+A product is a fashion design or offering. A variant is a sellable size/color combination (where applicable), with its
+own SKU, stock and, if required, selling price. Stock is managed at SKU level, not simply at product level. Three
+colors and five sizes can yield up to fifteen combinations; not every combination must be offered. Publication and
+sellability rules are governed by Business Rules.
 
-| Building block | Business model |
-| ---------------------- | ------------------------------------------------------------------------------------------------------ |
-| Key partners | Apparel suppliers, manufacturers, courier partners, payment providers |
-| Key activities | Product sourcing, inventory management, digital marketing, order fulfillment |
-| Key resources | Fashion inventory, e-commerce platform, brand identity, operational staff |
-| Value propositions | Accessible fashion, transparent pricing, convenient shopping, reliable customer service |
-| Customer relationships | Self-service shopping, customer support, order notifications, after-sales service |
-| Channels | E-commerce website, Facebook, Instagram, search engines |
-| Customer segments | Students, young professionals, fashion-conscious adults, festival shoppers, domestic online consumers |
-| Cost structure | Product procurement, warehousing, delivery and packaging, payment processing, marketing and technology |
-| Revenue streams | Direct apparel sales, seasonal collections, product bundles, applicable delivery charges |
+**Illustrative example:** Classic Cotton Panjabi; product code `SH-M-PNJ-001`; example selling price BDT 1,890.
+Sample sizes M, L and XL below illustrate availability; the original example also displayed S and XXL. These are
+synthetic examples, not production data.
 
-Product bundles and campaigns describe business opportunities, not new mandatory software features. The SRS and release
-plan govern actual functionality.
+| Color | Size | SKU suffix | Stock |
+| --------- | ---- | ---------- | ----- |
+| Off-white | M | OW-M | 12 |
+| Off-white | L | OW-L | 8 |
+| Black | M | BK-M | 5 |
+| Black | L | BK-L | 0 |
+| Olive | XL | OL-XL | 7 |
 
-<a id="section-5-target-customers"></a>
+A Black–L variant with zero stock does not imply the entire product is out of stock. The product's availability
+depends on its sellable variants. Inventory behavior is summarized in Section 5 and specified
+normatively in Business Rules and the SRS.
 
-## 5. Target Customers
+The following proposed ranges illustrate affordable to mid-range positioning in BDT. They are not competitor survey
+averages, mandatory price floors/ceilings or database validation constraints.
 
-### 5.1 Market segmentation
+| Product | Proposed price range |
+| ------------- | -------------------- |
+| Men's T-shirt | ৳590–990 |
+| Polo shirt | ৳890–1,490 |
+| Casual shirt | ৳1,190–1,990 |
+| Panjabi | ৳1,490–3,490 |
+| Trousers | ৳1,290–2,490 |
+| Women's Tops | ৳790–1,490 |
+| Kurti | ৳990–2,290 |
+| Salwar Kameez | ৳1,790–3,990 |
+| Saree | ৳1,490–4,990 |
+| Winter wear | ৳1,490–3,490 |
+
+### 2.5 Revenue, costs and order economics
+
+Direct product sales are the primary revenue source. Seasonal collections and bundles are business merchandising
+possibilities; applicable delivery charges contribute to customer payments. Subscription, seller commission and
+advertisement revenue are excluded from the initial business model. The principal cost categories are merchandise
+procurement, warehousing, packaging, courier costs, payment processing, marketing and technology.
+
+At business level, customer payment comprises applicable merchandise selling value after discounts plus charged
+delivery. Merchandise gross profit is net merchandise sales less applicable merchandise cost. Contribution profit
+accounts for variable costs such as delivery, packaging, payment fees and marketing attributable to an order. It is
+not net business profit; fixed operating costs, taxes, return losses and other overhead are excluded from this
+example. Detailed financial allocation, rounding, refund and reporting rules are owned by the rules and
+software requirements documents.
+
+The following fictional order-economics example illustrates variable costs and contribution:
+
+| Illustrative item | BDT unless noted |
+| ----------------------------- | ---------------: |
+| Implied net merchandise sales (product cost + product gross profit) | 1,790 |
+| Unallocated difference between customer payment and net merchandise sales | 80 |
+| Customer pays | 1,870 |
+| Product gross profit | 840 |
+| Product cost | 950 |
+| Fulfillment cost | 130 |
+| Payment fee | 37.4 |
+| Marketing cost | 120 |
+| Contribution profit per order | 632.6 |
+| Contribution margin | 33.8% |
+
+Product cost of 950 plus product gross profit of 840 implies net merchandise sales of 1,790. The customer payment of
+1,870 exceeds that amount by 80. This example does not allocate the difference to delivery or another charge; it does
+not define a checkout tariff. Actual checkout uses the configured delivery policy, including its default
+Dhaka/outside-Dhaka rates of 70/130.
+
+Contribution profit equals 1,870 − 950 − 130 − 37.4 − 120 = 632.6. The 33.8% contribution margin uses total customer
+payment as its denominator and is rounded. Actual order calculations follow Business Rules and SRS. This illustration
+does not establish a verified margin or a complete commercial cost model.
+
+## 3. Business Problems and Opportunities
+
+### 3.1 Operational problems
+
+The modeled business needs a consistent source of product information, availability and order progress. Fragmented
+handling can create inaccurate stock promises, unclear delivery costs, duplicate financial actions and uncertain
+responsibility for customer complaints. These are domain problems selected for the simulated project; primary client
+interviews and operational records have yet to establish their incidence in an actual SHAAJ business.
+
+### 3.2 Desired business improvements
+
+SHAAJ's proposed differentiation combines a clean mobile-first shopping experience, accurate
+size/fabric/color/measurement information, transparent pricing and delivery costs, realistic availability, convenient
+checkout and tracking, policy-based exchange management and contemporary fashion with Bangladeshi cultural identity.
+This does not assert that competitors lack these capabilities. Customer trust and dependable fulfillment are central
+to the proposed value proposition.
+
+The business model offers a 24/7 digital storefront, wider domestic reach, more centralized operations, direct brand
+experience and a foundation for data-informed decisions. A single warehouse, controlled assortment, one developer,
+mock/sandbox dependencies and absence of real operational data constrain execution. These are business-model
+hypotheses; the Charter governs project constraints and the Risk & Decision Register governs tracked risks.
+
+### 3.3 Strategic assessment
+
+The modeled retailer controls assortment, pricing and its digital sales channel. Constraints include an unestablished
+brand, limited resources and reliance on payment and courier services. Seasonal merchandising and domestic reach are
+opportunities to evaluate. COD refusal, returns and trust concerns inform the
+operating rules and active risk register.
+
+These are planning judgments for the fictional business. The business-case review uses validated evidence if the
+project is later considered for commercial use.
+
+## 4. Customers and Stakeholders
+
+### 4.1 Target segments and priorities
 
 | Segmentation | Proposed target |
 | ------------------- | --------------------------------------- |
@@ -300,8 +364,6 @@ plan govern actual functionality.
 | Device preference | Mobile-first |
 | Purchase occasions | Everyday, office, casual, festivals |
 
-### 5.2 Segment prioritization
-
 | Segment | Priority |
 | ------------------------------ | --------------------- |
 | Young professionals | Primary |
@@ -311,7 +373,7 @@ plan govern actual functionality.
 | Family shoppers | Secondary |
 | Premium luxury shoppers | Not a focus initially |
 
-### 5.3 Customer personas
+### 4.2 Customer personas
 
 All personas are fictional, research-informed hypotheses. Their budgets, preferences and expectations are not measured
 SHAAJ customer demographics or commitments to particular release features.
@@ -360,7 +422,7 @@ SHAAJ customer demographics or commitments to particular release features.
 | Pain points | Limited local collections |
 | Expectations | New arrivals, nationwide delivery |
 
-### 5.4 Business implications
+### 4.3 Customer needs and business responses
 
 Product information and fit guidance support purchase confidence; transparent checkout and delivery costs support
 price-sensitive buyers; guest checkout reduces friction; tracking, clear policies and after-sales workflows support
@@ -368,172 +430,11 @@ trust beyond Dhaka. Seasonal collections support occasion-based discovery. Disco
 expectations do not override approved enhancement priorities. The UI/UX specification should reference these personas
 rather than maintain a separate competing persona register.
 
-<a id="section-6-product-merchandising-strategy"></a>
-
-## 6. Product & Merchandising Strategy
-
-### 6.1 Product taxonomy
-
-The initial assortment focuses on men's and women's apparel. Accessories are proposed post-MVP; kids, footwear and
-cosmetics are later expansion opportunities.
-
-```text
-Men
-├── Panjabi
-├── Shirts
-├── T-shirts
-├── Polo shirts
-├── Trousers
-└── Winter wear
-Women
-├── Saree
-├── Kurti
-├── Salwar Kameez
-├── Tops
-├── Pants
-└── Winter wear
-Accessories (post-MVP)
-```
-
-### 6.2 Category and collection concepts
-
-| Concept | Business meaning | Example |
-| ---------- | ------------------------------------------------------------------- | -------------- |
-| Category | Relatively stable classification by product type | Panjabi |
-| Collection | Curated merchandising group, potentially seasonal or campaign-based | Eid Collection |
-
-A product may belong to multiple collections. Proposed collections are Eid Collection, Pohela Boishakh, Summer
-Essentials, Winter Collection, Everyday Basics, Office Essentials and New Arrivals. The same Panjabi may appear under
-its category and in Eid Collection and New Arrivals. Core catalog organization is distinct from enhanced promotional
-campaign management.
-
-### 6.3 Product, variant and SKU concept
-
-A product is a fashion design or offering. A variant is a sellable size/color combination (where applicable), with its
-own SKU, stock and, if required, selling price. Stock is managed at SKU level, not simply at product level. Three colors
-and five sizes can yield up to fifteen combinations; not every combination must be offered. Publication and sellability
-rules are governed by Document 03.
-
-**Illustrative example:** Classic Cotton Panjabi; product code `SH-M-PNJ-001`; example selling price BDT 1,890. Sample
-sizes M, L and XL below illustrate availability; the original example also displayed S and XXL. These are synthetic
-examples, not production data.
-
-| Color | Size | SKU suffix | Stock |
-| --------- | ---- | ---------- | ----- |
-| Off-white | M | OW-M | 12 |
-| Off-white | L | OW-L | 8 |
-| Black | M | BK-M | 5 |
-| Black | L | BK-L | 0 |
-| Olive | XL | OL-XL | 7 |
-
-A Black–L variant with zero stock does not imply the entire product is out of stock. The product's availability depends
-on its sellable variants. Inventory behavior is summarized in Section 11 and specified normatively in Document 03 and
-the SRS.
-
-### 6.4 Pricing strategy
-
-The following proposed ranges illustrate affordable to mid-range positioning in BDT. They are not competitor survey
-averages, mandatory price floors/ceilings or database validation constraints.
-
-| Product | Proposed price range |
-| ------------- | -------------------- |
-| Men's T-shirt | ৳590–990 |
-| Polo shirt | ৳890–1,490 |
-| Casual shirt | ৳1,190–1,990 |
-| Panjabi | ৳1,490–3,490 |
-| Trousers | ৳1,290–2,490 |
-| Women's Tops | ৳790–1,490 |
-| Kurti | ৳990–2,290 |
-| Salwar Kameez | ৳1,790–3,990 |
-| Saree | ৳1,490–4,990 |
-| Winter wear | ৳1,490–3,490 |
-
-<a id="section-7-financial-business-model"></a>
-
-## 7. Financial Business Model
-
-### 7.1 Revenue and costs
-
-Direct product sales are the primary revenue source. Seasonal collections and bundles are business merchandising
-possibilities; applicable delivery charges contribute to customer payments. Subscription, seller commission and
-advertisement revenue are excluded from the initial business model. The principal cost categories are merchandise
-procurement, warehousing, packaging, courier costs, payment processing, marketing and technology.
-
-### 7.2 Order economics
-
-At business level, customer payment comprises applicable merchandise selling value after discounts plus charged
-delivery. Merchandise gross profit is net merchandise sales less applicable merchandise cost. Contribution profit
-accounts for variable costs such as delivery, packaging, payment fees and marketing attributable to an order. It is not
-net business profit; fixed operating costs, taxes, return losses and other overhead are excluded from the original
-example. Detailed financial allocation, rounding, refund and reporting rules are owned by the rules and software
-requirements documents.
-
-The exported simulator in Section 2.14 retains these displayed outputs and component amounts:
-
-| Recorded illustrative item | BDT unless noted |
-| ----------------------------- | ---------------: |
-| Customer pays | 1,870 |
-| Product gross profit | 840 |
-| Product cost | 950 |
-| Fulfillment cost | 130 |
-| Payment fee | 37.4 |
-| Marketing cost | 120 |
-| Contribution profit per order | 632.6 |
-| Contribution margin | 33.8% |
-
-The displayed contribution profit equals 1,870 − 950 − 130 − 37.4 − 120 = 632.6; the displayed contribution margin is
-rounded. The original simulator does not retain every input (selling price, discount, delivery charge, separate courier
-and packaging costs and fee percentage). This document preserves its visible data without reconstructing missing inputs
-or establishing a normative calculation contract from the example.
-
-### 7.3 Financial record requirements
-
-The business needs accurate payment, refund, COD collection and settlement records (BREQ-009) and historical records
-(BREQ-014). A delivered order, payment collection and merchant settlement represent different events. Verified excess
-and late payments must be accounted for rather than discarded. Refunds must be controlled and auditable. Sales,
-discounts, merchandise returns, costs, collections and settlements must not be conflated. Detailed rules and
-CR-005/CR-008 recognition requirements apply; the operational model is not statutory accounting, taxation or complete
-ERP functionality. Financial reports are enhancement scope while accurate transactional records and reconciliation
-remain mandatory.
-
-<a id="section-8-strategic-business-assessment"></a>
-
-## 8. Strategic Business Assessment
-
-### 8.1 SWOT analysis
-
-| Strengths (hypothesized) | Weaknesses (hypothesized) |
-| --------------------------------- | ---------------------------------- |
-| Independent digital sales channel | Unestablished brand recognition |
-| Focused fashion catalog | Limited initial product assortment |
-| Direct customer relationships | No historical customer data |
-| Control over brand experience | Limited operational resources |
-| Centralized business operations | Third-party service dependencies |
-
-| Opportunities | Threats |
-| ------------------------------ | --------------------------------- |
-| Domestic online fashion demand | Established competitors |
-| Social commerce acquisition | COD order rejection |
-| Festival-driven purchases | High return and exchange costs |
-| Nationwide customer reach | Supply chain disruptions |
-| Future omnichannel expansion | Customer trust and security risks |
-
-### 8.2 Opportunities and constraints
-
-The business model offers a 24/7 digital storefront, wider domestic reach, more centralized operations, direct brand
-experience and a foundation for data-informed decisions. A single warehouse, controlled assortment, one developer,
-mock/sandbox dependencies and absence of real operational data constrain execution. These are business-model hypotheses;
-the Charter governs project constraints and the Risk & Decision Register governs tracked risks.
-
-<a id="section-9-business-operating-model"></a>
-
-## 9. Business Operating Model
-
-### 9.1 Business roles
+### 4.4 Operational responsibilities
 
 The operating roles are simulated organizational responsibilities. One staff member may hold multiple roles subject to
-approved authorization controls. Roles here do not confer resource access; the Authorization Specification establishes
-the permission matrix.
+approved authorization controls. Roles here do not confer resource access; the Authorization Specification
+establishes the permission matrix.
 
 | Business role | Responsibilities |
 | -------------------- | --------------------------------------------- |
@@ -546,8 +447,6 @@ the permission matrix.
 | Customer Support | Complaints, returns and exchanges |
 | Finance Operator | Payment, refund and settlement reconciliation |
 | System Administrator | Users, permissions and system configuration |
-
-### 9.2 Operating relationships
 
 ```mermaid
 flowchart TD
@@ -562,14 +461,14 @@ flowchart TD
     C -->|Eligible returned merchandise via courier| WH
 ```
 
-This diagram depicts business relationships, not deployed services, API calls or physical routing. Supplier sourcing and
-manufacturing are outside platform automation. The payment provider and courier are external business partners; actual
-portfolio integrations are mock or sandbox (or manual courier operations). No real dispatch or charge is permitted in
-the public demo.
+This diagram depicts business relationships, not deployed services, API calls or physical routing. Supplier sourcing
+and manufacturing are outside platform automation. The payment provider and courier are external business partners;
+actual portfolio integrations are mock or sandbox (or manual courier operations). No real dispatch or charge
+is permitted in the public demo.
 
-<a id="section-10-customer-journey"></a>
+## 5. Business Operations
 
-## 10. Customer Journey
+### 5.1 Customer journey
 
 | Stage | Touchpoints | Customer perspective / business purpose |
 | ------------- | ------------------------------------------- | --------------------------------------- |
@@ -587,18 +486,14 @@ flowchart LR
 ```
 
 Some touchpoints are outside the platform (e.g., external social marketing). Retention activities beyond the mandatory
-shopping/service experience are governed by enhancement or future scope. Detailed screen flows and interactions belong
-to the UI/UX specification.
+shopping/service experience are governed by enhancement or future scope. Detailed screen flows and interactions
+belong to the UI/UX specification.
 
-<a id="section-11-business-process-model"></a>
-
-## 11. Business Process Model
-
-### 11.1 Business process inventory
+### 5.2 Business process register
 
 The original process IDs and names below are preserved. Participants and expected outcomes are derived business-level
-responsibilities, not permission grants or new requirements. Release relevance follows the approved SRS and planning
-baseline.
+responsibilities, not permission grants or new requirements. Release relevance follows the
+approved SRS and planning baseline.
 
 | Process ID | Business process | Participating roles | Expected outcome | Release relevance |
 | ---------- | ----------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------- |
@@ -618,197 +513,357 @@ baseline.
 | BPR-014 | Campaign management | Marketing Manager | Eligible campaign and promotional benefits | Enhancement |
 | BPR-015 | Financial and operational reporting | Finance Operator; Store Manager | Reliable records and business visibility | MVP records; enhanced reports later |
 
-### 11.2 Product lifecycle
+### 5.3 Catalog and inventory operations
 
-```mermaid
-flowchart TD
-    A[Source product] --> B[Verify information and quality] --> C[Create draft product] --> D[Create variants and SKUs] --> E[Receive and verify inventory] --> F[Assign prices, images and descriptions] --> G[Review and publish] --> H[Available for purchase]
-    H --> I[Unpublish, discontinue or archive]
-    I --> J[Preserve historical sales records]
-```
+Catalog staff prepare product descriptions, images, fit information and sellable variants. Inventory staff record
+received and adjusted SKU quantities. Eligible products are published for discovery, with current variant
+availability communicated to customers.
 
-Publication must satisfy the approved catalog rules. A product referenced by historical orders cannot be permanently
-deleted. Detailed criteria and data constraints belong to Document 03 and the SRS.
+The business outcome is a consistent catalog and accountable SKU stock. The
+[inventory policy](business-rules.md#25-balance-allocation-and-physical-disposition) defines reservation,
+handover and inspection effects. Detailed state transitions belong to Workflows.
 
-### 11.3 Order placement and payment
+### 5.4 Ordering, payment and fulfillment
 
-```mermaid
-flowchart TD
-    A[Customer reviews checkout] --> B{Valid address, price and stock?}
-    B -->|No| C[Correct details or review availability and price]
-    C --> A
-    B -->|Yes| D[Record order and reserve stock]
-    D --> E{Payment method}
-    E -->|COD| F[Staff verifies order]
-    E -->|Digital| G[Initiate and verify payment]
-    G --> H{Verified successful?}
-    H -->|Yes| I[Confirm eligible order]
-    H -->|Unknown| J[Reconcile or escalate]
-    H -->|Definitively unsuccessful| K[Eligible retry or safe cancellation]
-    J --> L[Resolve payment, allocation or refund obligation]
-    F -->|Accepted| I
-    F -->|Rejected or expired| M[Cancel and release allocation]
-    I --> N[Fulfillment]
-```
+Customers review serviceability, contact details and an itemized total before placing an order. Operations must retain
+the purchase facts and allocated stock, confirm the eligible payment or COD branch, and coordinate picking, packing
+and physical courier handover. Customers can inspect recorded order progress.
 
-This is an illustrative business flow reconstructed from Sections 2.20 and 4.45–4.49, not an exhaustive state machine.
-In particular, a late payment may require separate recovery or refund treatment and a terminal cancelled order is not
-reopened. The detailed transition guards, retries and deadlines belong to Document 03 and Document 07.
+Unknown payment outcomes require financial reconciliation. Failed delivery requires an accountable resolution such as
+verified reattempt or return-to-origin. Cancellation eligibility follows
+[Business Rules](business-rules.md#5-fulfillment-and-cancellation) . These processes support
+BPR-005–011 and retain the separation of order, shipment, collection and settlement records.
 
-| Business exception | Approved business response |
-| ---------------------------------- | ------------------------------------------------------------------------------------ |
-| Stock unavailable | Prevent order completion for unavailable quantity |
-| Price changed | Inform customer and recalculate total before confirmation |
-| Online payment failed | Allow eligible retry within payment rules |
-| Payment timeout | Reconcile before safe release; unknown outcome does not establish failure |
-| COD verification failed or expired | Cancel unconfirmed order and release stock |
-| Duplicate payment notification | Do not record a payment twice |
-| Payment received after expiry | Preserve verified payment; safely resolve/recover or refund according to eligibility |
-| Invalid delivery address | Request correction |
+### 5.5 After-sales and financial accountability
 
-### 11.4 Fulfillment and order lifecycle
+Customers submit policy-eligible return or exchange requests. Staff record the review, receipt, inspection and chosen
+resolution. Replacement availability and refund obligations must be traceable to the original purchase. A request may
+remain unresolved while inspection, stock or financial recovery is pending.
 
-Confirmed orders proceed to picking the correct SKUs and quantities, quality verification, packing and invoice
-preparation, courier assignment and tracking, physical handover, delivery (or exception), and payment/courier settlement
-reconciliation. Failed delivery may require verified reattempt or return-to-origin and inspection. A normal customer
-cancellation is before packing subject to eligibility; the approved manager-only packed cancellation exception requires
-no physical handover and resolution of applicable courier booking. Exact conditions are maintained in Document 03 and
-workflows.
+The business needs accurate payment, collection, refund and settlement records, with preserved historical facts
+(BREQ-009 and BREQ-014). After-sales records connect support, inventory and finance responsibilities. Eligibility,
+quantity limits, costs and refund arithmetic are defined in
+[Business Rules](business-rules.md#6-returns-exchanges-and-refunds) . Business reports can build on the
+records when their enhancement scope is enabled.
 
-Order, payment, shipment and after-sales lifecycles are independent. A delivered COD order does not imply merchant
-settlement. The original conceptual examples below illustrate separation, not canonical state enumerations or a list of
-permitted transitions. Phase 04 state machines take precedence over these Phase 02 labels.
-
-| Order status | Payment status | Shipment status |
-| ------------ | --------------- | --------------- |
-| Pending | Unpaid | Not assigned |
-| Confirmed | Paid | Pending |
-| Shipped | Unpaid (COD) | In transit |
-| Delivered | Collected (COD) | Delivered |
-| Closed | Settled | Delivered |
-| Cancelled | Refund pending | Not shipped |
-
-### 11.5 Inventory management concept
-
-| Inventory concept | Business meaning |
-| ----------------- | ------------------------------------------------ |
-| On-hand stock | Sellable units present in the warehouse |
-| Reserved stock | Units allocated to orders |
-| Available stock | Units available for new purchases |
-| In-transit stock | Dispatched units |
-| Damaged stock | Units unfit for sale |
-| Returned stock | Returned units awaiting inspection as applicable |
-
-**Available stock = On-hand stock − Reserved stock.**
-
-```mermaid
-flowchart TD
-    A[Sellable on-hand stock] --> B[Available stock]
-    A --> C[Reserved stock]
-    B -->|Order placement| C
-    C -->|Eligible cancellation| B
-    C -->|Physical courier handover| D[In-transit stock]
-    D -->|Return to warehouse| E[Inspection]
-    E -->|Sellable| A
-    E -->|Not sellable| F[Damaged or non-sellable disposition]
-```
-
-The diagram is conceptual, not a ledger or state-transition contract. Cart additions do not reserve stock. Order
-placement creates the allocation; eligible cancellation releases it; physical courier handover consumes both reserved
-and sellable on-hand quantity. For example, if on-hand stock is 20 units and reserved stock is 6, available stock is 14.
-Reserving one additional unit changes reserved stock to 7 and available stock to 13; dispatch of one reserved unit
-reduces on-hand and reserved by one while leaving available quantity unchanged. Returned merchandise requires inspection
-before sellable restoration. The normative inventory rules and concurrency requirements are maintained in Document 03,
-SRS and Database Design.
-
-### 11.6 Return, refund and exchange overview
-
-```mermaid
-flowchart TD
-    A[Customer submits request] --> B[Verify order and policy eligibility]
-    B -->|Rejected| C[Record reason and notify]
-    B -->|Approved| D[Collect returned merchandise]
-    D --> E[Inspect condition]
-    E --> F{Eligible resolution}
-    F -->|Refund| G[Authorize and record refund obligation]
-    F -->|Exchange| H[Check and allocate eligible replacement after inspection]
-    F -->|Not eligible| I[Record disposition and decision]
-    H --> J[Fulfill replacement or resolve unavailable stock]
-    G --> K[Execute and reconcile refund]
-    J --> L[Adjust relevant records and close when resolved]
-    K --> L
-    I --> L
-```
-
-Return, refund and exchange are distinct business concepts. A physical return does not automatically complete a refund.
-The approved Phase 04 refinement limits normal exchange to eligible equal-value variants of the same product and
-allocates replacement stock after successful inspection. A replacement may be unavailable; applicable refund or other
-policy resolution is required. The original scenarios below are conditional examples, not unconditional promises.
-
-| Scenario | Proposed resolution |
-| --------------------------- | ----------------------------------------------------------------- |
-| Incorrect size | Exchange subject to availability |
-| Incorrect color delivered | Free replacement |
-| Damaged product | Replacement or refund |
-| Wrong product delivered | Free replacement or refund |
-| Replacement out of stock | Refund where applicable |
-| Customer changes preference | Subject to return policy |
-| Used or washed product | Generally ineligible, subject to defect claims and applicable law |
-| Delivery refused | Return to warehouse and inspection |
-
-The original Phase 02 scenario descriptions must be read subject to the later approved equal-value exchange, inspection
-and refund rules. An incorrect or damaged item requires the applicable authorized policy resolution; used/washed product
-restrictions remain subject to defect claims and applicable rights. Document 03 owns exact eligibility, cost
-responsibility and request windows. Financial limits include committed pending refunds, and partial merchandise refunds
-use original net purchase values with approved allocation and rounding.
-
-### 11.7 Marketing and reporting
+### 5.6 Marketing and reporting operations
 
 Campaign management (BPR-014) supports eligible seasonal or promotional merchandising and discounts. It is an
 enhancement, not an MVP prerequisite. Financial and operational reporting (BPR-015) depends on reliable order,
-inventory, payment, collection, refund and settlement records. Mandatory transaction history and auditability remain in
-scope even when enhanced sales/profit dashboards and CSV export are deferred. Section 14 describes the business KPI
-inventory.
+inventory, payment, collection, refund and settlement records. Mandatory transaction history and auditability remain
+in scope even when enhanced sales/profit dashboards and CSV export are deferred. Section 7
+describes the business KPI inventory.
 
-<a id="section-12-business-requirements"></a>
+## 6. Objectives and Requirements
 
-## 12. Business Requirements
+### 6.1 Business objectives
 
-### 12.1 Requirement classification
+| ID | Objective |
+| --- | --- |
+| BO-001 | Establish an independent digital sales channel |
+| BO-002 | Reach customers across Bangladesh |
+| BO-003 | Deliver a seamless online shopping experience |
+| BO-004 | Centralize e-commerce business operations |
+| BO-005 | Improve inventory and order management efficiency |
+| BO-006 | Support marketing and promotional activities |
+| BO-007 | Enable data-driven business decisions |
+| BO-008 | Support future business expansion |
 
-A business requirement expresses an outcome the business needs; software requirements specify observable capabilities
-and constraints to satisfy it. Business rules establish permitted operations. This register preserves the original 22
-approved BREQ statements and priorities verbatim. Rationale and expected outcomes are derived from the business
-baseline, not new functional acceptance criteria.
+### 6.2 Business requirements register
 
-### 12.2 Business requirements register
+The register preserves the accepted business need and priority. Expected outcomes guide review of the related software
+requirements. Quantitative business targets are defined separately in Section 7.
 
-| ID | Business requirement | Priority | Business rationale | Expected business outcome |
-| -------- | ---------------------------------------------- | -------- | --------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| BREQ-001 | Establish an independent online sales channel. | Must | Independent brand presence and direct relationships | Owned digital storefront supports direct sales |
-| BREQ-002 | Present accurate fashion product information. | Must | Reduce uncertainty about fit and quality | Customers can assess accurate apparel information |
-| BREQ-003 | Enable convenient product discovery. | Must | Help shoppers find relevant merchandise | Relevant items can be discovered conveniently |
-| BREQ-004 | Enable customers to purchase products online. | Must | Enable digital sales to customers | Customers can place purchase requests |
-| BREQ-005 | Support locally relevant payment methods. | Must | Accommodate domestic payment preferences | COD and eligible simulated digital payment workflows supported |
-| BREQ-006 | Maintain accurate variant-level inventory. | Must | Avoid overselling and improve stock visibility | Accurate SKU balances and allocations |
-| BREQ-007 | Centralize customer order processing. | Must | Reduce fragmented order processing | Orders can be managed through centralized operations |
-| BREQ-008 | Support nationwide delivery operations. | Must | Reach serviceable regions beyond Dhaka | Domestic delivery workflows and transparent service coverage |
-| BREQ-009 | Maintain accurate payment and refund records. | Must | Preserve financial accountability | Payments, refunds and settlements are traceable |
-| BREQ-010 | Support customer order tracking. | Must | Reduce uncertainty after purchase | Customers can obtain order progress |
-| BREQ-011 | Support product returns and exchanges. | Must | Address fit and quality issues | Eligible returns and exchanges can be resolved |
-| BREQ-012 | Enable authorized staff to manage operations. | Must | Support specialized operational responsibilities | Staff can perform permitted tasks |
-| BREQ-013 | Protect customer and business information. | Must | Protect trust and sensitive data | Access and use of information are controlled |
-| BREQ-014 | Maintain historical business records. | Must | Preserve history and accountability | Historical business records remain reliable |
-| BREQ-015 | Support transparent business policies. | Must | Make expectations and terms transparent | Applicable policy information is available |
-| BREQ-016 | Enable promotional campaigns and discounts. | Should | Support seasonal merchandising and acquisition | Eligible promotions can be managed in enhancement release |
-| BREQ-017 | Provide sales and inventory reporting. | Should | Support data-informed operational decisions | Enhanced sales and inventory reporting |
-| BREQ-018 | Manage digital merchandising content. | Should | Support flexible merchandising | Enhanced digital content administration |
-| BREQ-019 | Support customer retention activities. | Could | Encourage repeat shopping | Optional retention functionality, while mandatory transactional service remains in MVP |
-| BREQ-020 | Support customer product reviews. | Could | Support informed purchase decisions | Optional verified-purchase reviews |
-| BREQ-021 | Enable loyalty and reward programs. | Future | Support repeat purchase incentives | Deferred loyalty capability |
-| BREQ-022 | Support physical outlet integration. | Future | Support future omnichannel operations | Deferred physical outlet integration |
+| Requirement | Priority |
+| --- | --- |
+| [BREQ-001](#breq-001) | Must |
+| [BREQ-002](#breq-002) | Must |
+| [BREQ-003](#breq-003) | Must |
+| [BREQ-004](#breq-004) | Must |
+| [BREQ-005](#breq-005) | Must |
+| [BREQ-006](#breq-006) | Must |
+| [BREQ-007](#breq-007) | Must |
+| [BREQ-008](#breq-008) | Must |
+| [BREQ-009](#breq-009) | Must |
+| [BREQ-010](#breq-010) | Must |
+| [BREQ-011](#breq-011) | Must |
+| [BREQ-012](#breq-012) | Must |
+| [BREQ-013](#breq-013) | Must |
+| [BREQ-014](#breq-014) | Must |
+| [BREQ-015](#breq-015) | Must |
+| [BREQ-016](#breq-016) | Should |
+| [BREQ-017](#breq-017) | Should |
+| [BREQ-018](#breq-018) | Should |
+| [BREQ-019](#breq-019) | Could |
+| [BREQ-020](#breq-020) | Could |
+| [BREQ-021](#breq-021) | Future |
+| [BREQ-022](#breq-022) | Future |
 
-### 12.3 MoSCoW prioritization
+#### BREQ-001
+
+**Business need** — Establish an independent online sales channel.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Independent brand presence and direct relationships |
+| Priority | Must |
+| Expected outcome | Owned digital storefront supports direct sales |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-002
+
+**Business need** — Present accurate fashion product information.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Reduce uncertainty about fit and quality |
+| Priority | Must |
+| Expected outcome | Customers can assess accurate apparel information |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-003
+
+**Business need** — Enable convenient product discovery.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Help shoppers find relevant merchandise |
+| Priority | Must |
+| Expected outcome | Relevant items can be discovered conveniently |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-004
+
+**Business need** — Enable customers to purchase products online.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Enable digital sales to customers |
+| Priority | Must |
+| Expected outcome | Customers can place purchase requests |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-005
+
+**Business need** — Support locally relevant payment methods.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Accommodate domestic payment preferences |
+| Priority | Must |
+| Expected outcome | COD and eligible simulated digital payment workflows supported |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-006
+
+**Business need** — Maintain accurate variant-level inventory.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Avoid overselling and improve stock visibility |
+| Priority | Must |
+| Expected outcome | Accurate SKU balances and allocations |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-007
+
+**Business need** — Centralize customer order processing.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Reduce fragmented order processing |
+| Priority | Must |
+| Expected outcome | Orders can be managed through centralized operations |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-008
+
+**Business need** — Support nationwide delivery operations.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Reach serviceable regions beyond Dhaka |
+| Priority | Must |
+| Expected outcome | Domestic delivery workflows and transparent service coverage |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-009
+
+**Business need** — Maintain accurate payment and refund records.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Preserve financial accountability |
+| Priority | Must |
+| Expected outcome | Payments, refunds and settlements are traceable |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-010
+
+**Business need** — Support customer order tracking.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Reduce uncertainty after purchase |
+| Priority | Must |
+| Expected outcome | Customers can obtain order progress |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-011
+
+**Business need** — Support product returns and exchanges.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Address fit and quality issues |
+| Priority | Must |
+| Expected outcome | Eligible returns and exchanges can be resolved |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-012
+
+**Business need** — Enable authorized staff to manage operations.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Support specialized operational responsibilities |
+| Priority | Must |
+| Expected outcome | Staff can perform permitted tasks |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-013
+
+**Business need** — Protect customer and business information.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Protect trust and sensitive data |
+| Priority | Must |
+| Expected outcome | Access and use of information are controlled |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-014
+
+**Business need** — Maintain historical business records.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Preserve history and accountability |
+| Priority | Must |
+| Expected outcome | Historical business records remain reliable |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-015
+
+**Business need** — Support transparent business policies.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Make expectations and terms transparent |
+| Priority | Must |
+| Expected outcome | Applicable policy information is available |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-016
+
+**Business need** — Enable promotional campaigns and discounts.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Support seasonal merchandising and acquisition |
+| Priority | Should |
+| Expected outcome | Eligible promotions can be managed in enhancement release |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-017
+
+**Business need** — Provide sales and inventory reporting.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Support data-informed operational decisions |
+| Priority | Should |
+| Expected outcome | Enhanced sales and inventory reporting |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-018
+
+**Business need** — Manage digital merchandising content.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Support flexible merchandising |
+| Priority | Should |
+| Expected outcome | Enhanced digital content administration |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-019
+
+**Business need** — Support customer retention activities.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Encourage repeat shopping |
+| Priority | Could |
+| Expected outcome | Optional retention functionality, while mandatory transactional service remains in MVP |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-020
+
+**Business need** — Support customer product reviews.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Support informed purchase decisions |
+| Priority | Could |
+| Expected outcome | Optional verified-purchase reviews |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-021
+
+**Business need** — Enable loyalty and reward programs.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Support repeat purchase incentives |
+| Priority | Future |
+| Expected outcome | Deferred loyalty capability |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+#### BREQ-022
+
+**Business need** — Support physical outlet integration.
+
+| Field | Definition |
+| --- | --- |
+| Rationale | Support future omnichannel operations |
+| Priority | Future |
+| Expected outcome | Deferred physical outlet integration |
+| Review basis | Related requirement and verification associations in [RTM](../02-requirements/traceability-matrix.md); applicable release follows SRS |
+| Source | Approved Phase 02 business requirements |
+
+### 6.3 Priorities and release interpretation
 
 | Priority | Count | Interpretation |
 | -------- | ----: | --------------------------------------------- |
@@ -818,13 +873,11 @@ baseline, not new functional acceptance criteria.
 | Future | 2 | Not part of planned initial releases |
 | Total | 22 | Entire original business requirement register |
 
-### 12.4 Release boundaries
-
 Business priority is not a one-to-one software release classification. The approved SRS contains 100 functional
 requirements: 86 Must, 11 Should and 3 Could. There are also 50 non-functional, 15 data and 6 external interface
-requirements, for 171 specified requirements in the source baseline. Applicable quality requirements and approved
-amendments are part of release readiness. The effective SRS is v1.0 plus CR-001–008; standalone v1.1 is pending. The
-delivery plan, not this BRD, controls detailed milestone acceptance.
+requirements, for 171 specified requirements in the project specification. Applicable quality requirements and
+approved amendments are part of release readiness. SRS version 1.0 includes the agreed CR-001–008 planning decisions.
+The delivery plan, not this BRD, controls detailed milestone acceptance.
 
 | Release | Business interpretation |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -836,19 +889,15 @@ delivery plan, not this BRD, controls detailed milestone acceptance.
 
 Transactional notifications (FR-055), business settings (FR-089), published policy/contact information (FR-094) and
 operational audit history (FR-099) are mandatory even though retention, dynamic content and enhanced reporting have
-lower business priority. FR-090–093 and FR-095–097 are Should; FR-098 and FR-100 are Could. Coupon behavior applies when
-implemented, not as a mandate to ship it in MVP. The reporting recognition rules are approved, but advanced reports are
-deferred. The portfolio demonstration uses synthetic data and mock or eligible sandbox integration; real payment and
-live courier dispatch must be disabled.
+lower business priority. FR-090–093 and FR-095–097 are Should; FR-098 and FR-100 are Could. Coupon behavior applies
+when implemented, not as a mandate to ship it in MVP. The reporting recognition rules are approved, but advanced
+reports are deferred. The portfolio demonstration uses synthetic data and mock or eligible sandbox integration; real
+payment and live courier dispatch must be disabled.
 
-<a id="section-13-business-objectives-traceability"></a>
+### 6.4 Objective-to-requirement mapping
 
-## 13. Business Objectives Traceability
-
-### 13.1 Objective-to-requirement mapping
-
-The following original mapping is preserved. BO identifiers originate in the Charter; BREQ identifiers are owned by this
-BRD.
+The following original mapping is preserved. BO identifiers originate in the Charter; BREQ
+identifiers are owned by this BRD.
 
 | Business objective | Related requirements |
 | ------------------------------- | --------------------------------- |
@@ -861,11 +910,11 @@ BRD.
 | BO-007 — Data-driven decisions | BREQ-009, 014, 017 |
 | BO-008 — Business expansion | BREQ-019, 021, 022 |
 
-### 13.2 Downstream specification references
+### 6.5 Verification handoff
 
-The full RTM will own BREQ-to-FR/NFR, business rule, use case, acceptance, implementation and verification mapping. The
-original Section 3.40 accounts for all 22 business requirements (including two deferred ones), and Section 4.57 refines
-selected mappings. This BRD does not duplicate those tables. For illustration:
+The RTM owns BREQ-to-FR/NFR, business rule, use case, acceptance, implementation and verification mapping. The
+baseline maps the business requirements, including deferred items, and identifies proposed downstream associations.
+This BRD does not duplicate those tables. For illustration:
 
 | Trace level | Inventory example |
 | ---------------------- | --------------------------------------------------------------------------------------------------- |
@@ -879,11 +928,9 @@ selected mappings. This BRD does not duplicate those tables. For illustration:
 The chain is a planned verification path, not proof that an implementation or test has succeeded. Requirement IDs and
 trace references must remain stable when documents are consolidated.
 
-<a id="section-14-business-performance-indicators"></a>
+## 7. Business Measures
 
-## 14. Business Performance Indicators
-
-### 14.1 KPI inventory
+### 7.1 Metric definitions and formulas
 
 These are the twelve original business indicators. Formulas express intended business measurements, not necessarily
 implemented MVP reports. The refined recognition rules below apply where relevant; undefined denominators, event
@@ -904,30 +951,29 @@ definitions and data sources require specification before implementation.
 | Stockout Rate | Out-of-stock active SKUs ÷ active SKUs × 100 |
 | Customer Acquisition Cost | Acquisition spending ÷ new customers acquired |
 
-### 14.2 Approved reporting recognition refinements
+### 7.2 Recognition principles
 
-Phase 04 (SAD-023 and CR-008; Section 4.50) established that sales, collection and settlement recognition are different.
-Gross merchandise sales recognize delivered original merchandise value before discount; discounts are allocated to
-recognized sales, and recognized merchandise return adjustments reduce net sales. COGS uses recorded purchase-time cost
-for delivered items; eligible sellable returns with corresponding inventory restoration may reverse COGS, whereas
-damaged returns do not automatically reverse cost. Cash collection and settlement use separate verified events. COD
-outstanding is collected COD less reconciled settlement allocations; refund outstanding is approved obligations less
-completed applicable refunds. Placed, confirmed and delivered counts use their corresponding event timestamps. Reporting
-periods use Asia/Dhaka start-inclusive, end-exclusive date ranges. Later adjustments do not silently rewrite earlier
-sales facts. These are approved business-level recognition principles; exact calculation contracts belong to the SRS and
-reporting design, not a second independent KPI implementation in this BRD.
+Business measures use attributable events and consistent periods. Sales recognition, collections and merchant
+settlements represent different events. The
+[recognition policy](business-rules.md#73-financial-recognition-and-reporting) defines their effective treatment,
+including later
+adjustments and eligible cost reversals.
 
-### 14.3 Measurement prerequisites
+The reporting design specifies the population, period and denominator for each enabled metric. A metric in this BRD
+does not establish an implemented report. Mandatory financial records support the applicable release even
+when enhanced reporting is deferred.
+
+### 7.3 Measurement prerequisites
 
 Conversion requires reliable session and purchase-event data; acquisition cost requires acquisition spending and new
 customer attribution; repeat-customer rate needs an eligible customer identity and counting definition; inventory
 turnover requires historical inventory values and COGS; cancellation, delivery and return ratios need consistently
 defined event populations and periods. The original analysis did not fully define these measurement contracts, tax
 treatment or analytics infrastructure. No additional analytics feature is made mandatory by listing the KPIs. A zero
-denominator or unavailable data must be addressed when the relevant metric is specified; this document does not invent a
-convention.
+denominator or unavailable data must be addressed when the relevant metric is specified; this
+document does not invent a convention.
 
-### 14.4 Illustrative business targets
+### 7.4 Illustrative targets
 
 | KPI | Illustrative target |
 | ------------------------- | --------------------- |
@@ -941,160 +987,102 @@ convention.
 The six targets are simulated business aspirations, not verified industry benchmarks or mandatory portfolio release
 metrics. Delivery and dispatch targets depend on operational capabilities. Inventory record accuracy is a business
 aspiration and does not replace the system's mandatory stock consistency rules. Project completion is evaluated by the
-approved Charter, applicable requirements, test evidence and release acceptance criteria, not actual customer
-conversion, revenue or profit.
+approved Charter, applicable requirements, test evidence and release acceptance criteria, not actual
+customer conversion, revenue or profit.
 
-<a id="section-15-business-governance"></a>
+## 8. Constraints and Open Questions
 
-## 15. Business Governance
-
-### 15.1 Business rules, policies and glossary
-
-Document 03 (`business-rules.md`, planned) is the authoritative location for BR-001–045, exact
-delivery/payment/return/exchange/refund policies and the domain glossary. It will reconcile Phase 02 with approved later
-refinements; it must not silently replace original rule IDs. The following is a boundary note, not a second normative
-register:
-
-| Area | Later approved refinement to carry forward |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Online payment | 15-minute initiation deadline; reconcile unknown payment outcomes before safe release, escalate unresolved status after 60 minutes (CR-001) |
-| COD | Unconfirmed verification expires after 24 elapsed hours; confirmed orders retain allocation (CR-002) |
-| Packed cancellation | Exceptional manager authorization, no physical handover and applicable courier booking resolution (CR-003) |
-| Exchange | Eligible equal-value variant of same product; allocate replacement after successful inspection (CR-004) |
-| Refunds and allocation | Pending committed refunds count toward limit; original net purchase values and deterministic allocation/rounding (CR-005) |
-| Guest cart | Idempotent merge, revalidation and customer notice; no reservation from merge (CR-006) |
-| Authorization | Deny by default, resource-scoped access; no unrestricted self-escalation (CR-007) |
-| Reporting | Distinguish sales, collection, settlement and recognized adjustments (CR-008) |
-
-Original policy examples include area-based delivery fees, standard request window, refund initiation target and
-business eligibility rules. Exact values and configurable settings are deliberately not duplicated here; see Section
-2.25 and later analysis decisions until Document 03 is approved. Applicable consumer rights cannot be limited by
-internal policies.
-
-### 15.2 Business decision and risk registers
-
-Document 19 (`../06-planning/risk-and-decisions.md`, planned) owns the original BD-001–025 business decisions and
-BRS-001–012 business risk register, including their original mitigations and impact classifications. Core decisions are
-reflected in this BRD's business model, inventory and release boundaries. Principal risk themes are COD refusal,
-overselling, sizing returns, fraud, courier delays, incorrect dispatch, duplicate refunds, unauthorized staff actions,
-excessive promotion discounts, seasonal stock shortages, customer trust and settlement discrepancies. Their mitigations
-rely on verification, accurate information, stock reservation, SKU-based fulfillment, financial controls, access control
-and auditability, tracking, escalation and reconciliation. Do not maintain a second complete risk register here. Until
-the planned document is approved, Sections 2.29–2.30 of the original transcript remain the source baseline.
-
-### 15.3 Compliance and external dependencies
-
-The source identifies the Bangladesh Digital Commerce Operation Guidelines 2021 and applicable consumer protection,
-taxation, payment and data protection requirements as matters for review before commercial launch. No independent legal
-review has been performed. Business identity, product and price transparency, privacy, terms, delivery and refund
-policies, complaint handling and transaction records are business considerations. Actual legal obligations, merchant
-agreements, provider capabilities, tax treatment, data retention and customer rights must be validated for commercial
-operation. Payment and courier capability in the portfolio environment is a simulation, not live commercial
-authorization.
-
-### 15.4 Change management and content ownership
-
-Changes to business scope, business requirements, priorities, policies or significant business decisions require owner
-review and traceable impact analysis before acceptance. Git maintains document history. BRD changes should be linked to
-affected Charter objectives, SRS, rules, workflows, RTM and backlog as appropriate. Technical implementation changes
-that do not affect business needs need not change this document.
-
-| Information | Authoritative location |
-| ------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| Project purpose and authorization | [Project Charter](project-charter.md) |
-| Business context, personas, product strategy, BREQ, BPR, KPIs and BO-to-BREQ mapping | This BRD |
-| BR-001–045, exact operational policy values, glossary | `business-rules.md` (planned) |
-| BD-001–025 and BRS-001–012 | `../06-planning/risk-and-decisions.md` (planned) |
-| Software requirements and acceptance criteria | `../02-requirements/srs.md` (planned) |
-| Downstream requirements traceability | `../02-requirements/traceability-matrix.md` (planned) |
-| Detailed use cases, workflows and permissions | `../03-system-analysis/` (planned) |
-| Technical contracts | `../04-architecture/` (planned) |
-| UI/UX specification and design system | `../05-design/` (planned) |
-| Delivery scope, milestone and backlog execution | `../06-planning/` (planned) |
-
-Planned paths identify approved documentation destinations, not claims of existing files.
-
-<a id="section-16-assumptions-limitations"></a>
-
-## 16. Assumptions & Limitations
+### 8.1 Assumptions and constraints
 
 | Area | Current basis / limitation |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Business identity | Owner-approved hypothetical retailer; no actual client contract or validated operational records |
-| Market evidence | Original secondary research with incomplete citation details; not independently reverified |
+| Market evidence | Market assumptions require dated primary evidence before commercial reliance |
 | Customer evidence | Fictional personas; no primary interviews, usability validation or measured demographics |
 | Product and prices | Proposed assortment and hypothetical ranges; no supplier or competitor price survey |
-| Finance | Original simulator inputs partially missing; no actual revenue, COGS, taxes, or margin validation |
+| Finance | Illustrative cost model; actual revenue, costs and margins remain unmeasured |
 | Inventory and operations | Single warehouse and simulated staff; no observed operational velocity or delivery service levels |
 | Integration | Mock/sandbox payments, mock/manual courier; no actual merchant or courier contracts |
 | KPI measurement | Some formulas lack complete calculation definitions, event populations, data collection and tax treatment; reporting design remains pending |
 | Compliance | Commercial legal, privacy, taxation, retention and operational review outstanding |
-| Specifications | Standalone SRS v1.1, detailed rules, workflows, executable schema, exhaustive API contracts and full high-fidelity designs are not completed by this BRD |
+| Specifications | Approved SRS, rule and workflow baselines exist. Executable schema, exact implementation contracts and high-fidelity artifacts require their applicable implementation evidence |
 
-These limitations do not block consolidation of the owner-approved business baseline. They do constrain claims of market
-validation, real business performance, implementation completeness and commercial readiness. Any new decisions required
-to close gaps must be recorded and approved, rather than inferred as already accepted.
+These limitations do not block consolidation of the owner-approved business baseline. They do constrain claims of
+market validation, real business performance, implementation completeness and commercial readiness. Any new decisions
+required to close gaps must be recorded and approved, rather than inferred as already accepted.
 
-<a id="section-17-document-approval"></a>
+### 8.2 Validation needs and decision ownership
 
-## 17. Document Approval
+| Question | Required outcome | Accountable responsibility |
+| --- | --- | --- |
+| Do personas reflect intended users? | User feedback with sample and limitations | Owner / UX |
+| Are supplier costs and service levels realistic? | Operational inputs if commercial use is pursued | Owner / Business |
+| How will each optional KPI be computed? | Event population, denominator, period and unavailable-data convention | Owner / Reporting |
+| Which provider capabilities are available? | Adapter-specific validation at the relevant slice | Owner / Engineering |
+| What obligations apply to commercial operation? | Qualified review before any commercial launch | Owner |
 
-| Item | Status |
-| ---------------------------------------- | --------------------------------------- |
-| Original Phase 02 business baseline | Approved in source conversation |
-| Parent Project Charter | Approved and baselined by project owner |
-| BRD blueprint and consolidation strategy | Approved by project owner |
-| Reconstructed BRD v1.0 | Approved |
-| Owner approval date | Individual date unrecorded |
-| Maintenance responsibility | Project Owner / Solo Developer |
+Active risks, decisions and evidence belong in the Risk and Decision Register. Business risks include COD refusal,
+sizing returns, delivery delays, duplicate refunds and settlement discrepancies. Their current status is maintained
+there. These questions remain open until an explicit decision or evidence resolves them.
 
-Use the BRD for business requirements and [Business Rules & Policies](business-rules.md) for the operating rules that
-implement them.
+### 8.3 Change and information ownership
 
-<a id="section-appendix-a-original-source-traceability"></a>
+Changes to business needs, priorities or operating assumptions require owner review. Identify affected objectives,
+requirements, rules, workflows, backlog and verification before accepting a material change. Technical changes that
+preserve business behavior can be handled in the relevant design and implementation records.
 
-## Appendix A — Original Source Traceability
+| Information | Owner document |
+| --- | --- |
+| Project mandate and acceptance | Project Charter |
+| Business context, BREQ, BPR, personas and KPIs | This BRD |
+| Policy values and invariants | Business Rules |
+| Required software behavior and priority | SRS |
+| Actors, flows and grants | System Analysis, Workflows and Authorization |
+| Requirement associations | RTM |
+| Risks and pending decisions | Risk and Decision Register |
 
-| Original conversation section | Consolidated destination |
-| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| 2.1–2.2 Document information and analysis roadmap | Section 0; original ID retained as reference |
-| 2.3 Business definition | Section 1 |
-| 2.4 Bangladesh market research | Section 2 |
-| 2.5 Competitor analysis | Section 2 |
-| 2.6 Brand positioning | Section 3 |
-| 2.7 Business model | Section 4 |
-| 2.8 Market segmentation | Section 5 |
-| 2.9 Customer personas | Section 5 |
-| 2.10 Value proposition | Section 3 |
-| 2.11 Category strategy | Section 6 |
-| 2.12 Product/variant concept | Sections 6, 11; normative rules in Document 03 |
-| 2.13 Pricing strategy | Section 6 |
-| 2.14 Revenue model and unit economics | Section 7; visible simulator outputs retained |
-| 2.15 Business Model Canvas | Section 4 |
-| 2.16 SWOT analysis | Section 8 |
-| 2.17 Business departments | Section 9 |
-| 2.18 Customer journey | Section 10 |
-| 2.19 Process inventory | Section 11 |
-| 2.20 Business process models | Section 11; detailed workflows in Document 07 |
-| 2.21 Order lifecycle | Section 11; canonical states in Document 07 |
-| 2.22 Inventory management | Section 11; normative rules in Document 03 |
-| 2.23 Return/refund/exchange | Section 11; normative policies in Document 03 |
-| 2.24 Business rules (BR-001–045) | Document 03; referenced in Section 15 |
-| 2.25 Business policies | Document 03; governance in Section 15 |
-| 2.26 Business requirements (BREQ-001–022) | Section 12 |
-| 2.27 BO-to-BREQ traceability | Section 13 |
-| 2.28 Business KPIs and illustrative targets | Section 14 |
-| 2.29 Business risks (BRS-001–012) | Document 19; referenced in Section 15 |
-| 2.30 Business decisions (BD-001–025) | Document 19; referenced in Section 15 |
-| 2.31 Domain glossary | Document 03; referenced in Section 15 |
-| 2.32 Deliverables and limitations | Sections 0, 16, 17 |
-| 3.22 Marketing, content and reporting; 3.40–3.44 traceability and release scope | Sections 12–14 |
-| 4.45–4.50 and 4.58 analysis decisions / CR-001–008 | Sections 7, 11, 14–15; detailed consolidation in SRS and Document 03 |
-| 5 integration decisions | Sections 1, 9, 15–16 |
-| 6.5–6.6 Brand positioning and creative direction | Section 3 |
-| 7.8–7.10 release strategy and WBS; 7.52 MVP acceptance; 7.53 portfolio deliverables | Sections 12, 14–17 |
+## References
 
-All diagrams and derived rationale in this BRD are reconstructed business-level explanations based on the source, not
-additional approved requirements or implementation evidence. Where the transcript contains interactive or visual
-artifacts not fully serialized to Markdown, the visible text and approved business intent have been preserved without
-inventing missing data.
+| Document | Use |
+| --- | --- |
+| [Project Charter](project-charter.md) | Mandate, objectives and scope |
+| [Business Rules](business-rules.md) | Effective operating policies |
+| [SRS](../02-requirements/srs.md) | Requirements and release priorities |
+| [Workflows](../03-system-analysis/workflows.md) | State and event behavior |
+| [Authorization](../03-system-analysis/authorization.md) | Effective grants |
+| [RTM](../02-requirements/traceability-matrix.md) | Requirement associations |
+| [Risk and Decision Register](../06-planning/risk-and-decisions.md) | Business decisions and risks |
+
+Research provenance and its limitations are recorded in Section 2.2. Commercial claims require identified primary
+sources, dates and applicable methodology.
+
+## Appendices
+
+### Appendix A — Business glossary
+
+| Term | Meaning |
+| --- | --- |
+| Product | A fashion design or offering presented to customers |
+| Variant | A sellable combination of supported product options |
+| SKU | A unique identifier for a variant |
+| Category | Stable product-type classification |
+| Collection | A curated group of products |
+| Collection of funds | Verified receipt of customer money |
+| Settlement | Reconciliation and transfer of collected funds to the retailer |
+
+### Appendix B — Research Directions and Benchmark References
+
+The proposed retailer and customer segments are planning assumptions. Market size, COD usage, competitor policies and
+commercial performance are not established by this document. Validate relevant claims against dated primary evidence
+before using them to make commercial decisions.
+
+| Reference | Topic to investigate |
+| --- | --- |
+| [Aarong](https://www.aarong.com/) | Apparel presentation and cultural brand identity |
+| [YELLOW](https://www.yellowclothing.net/) | Collection-based merchandising |
+| [Sailor](https://sailor.clothing/) | Product discovery and sizing information |
+| [Le Reve](https://www.lerevecraze.com/) | Category organization and seasonal assortment |
+| [Kay Kraft](https://www.kaykraft.com/) | Local textile and cultural context |
+
+These links identify research subjects. Claims about their current pricing, policies or comparative performance
+require a dated review. SHAAJ's policies are defined in Business Rules.
