@@ -380,8 +380,8 @@ main, require review evidence without an impossible independent reviewer require
 rulesets, merge method (squash vs merge), release tag format, workflow trigger details, permissions and artifact
 retention must be validated on actual repository settings. Never assert GitHub Project/PRs exist from this document.
 GitHub Issues/Projects remain execution source; no separate manually synchronized daily progress document. Weekly
-review and two-week increment/retrospective per Phase 07; actual calendar/schedule in Development Plan (planned
-document).
+review and two-week increment/retrospective per Phase 07; actual calendar/schedule in
+[Development Plan](../06-planning/development-plan.md).
 
 | Purpose | Example |
 | --------------- | ------------------------------- |
@@ -419,9 +419,10 @@ long-lived environment branches by default.
 | Dependency | Blocking issue references |
 
 The illustrative board is not an actual GitHub Project. `Review / Testing` is the display label of the review stage;
-`Blocked` is a supported workflow state. Development Plan and Product Backlog (planned documents) will settle exact
-board configuration and maintain live work, not this standards document. Maximum one active implementation task and
-two awaiting review are planning baseline; 25h/week is an unvalidated capacity assumption, not a productivity target.
+`Blocked` is a supported workflow state. [Development Plan](../06-planning/development-plan.md) and
+[Product Backlog](../06-planning/product-backlog.md) will settle exact board configuration and maintain live work, not
+this standards document. Maximum one active implementation task and two awaiting review are planning baseline;
+25h/week is an unvalidated capacity assumption, not a productivity target.
 
 **Review checklist (derived practice):** check scope and traceability, correctness and exception paths, module
 boundaries, access controls, transactions and migrations, tests and reproducibility, UI states/accessibility where
@@ -856,9 +857,9 @@ tooling.
 | ENG-C13 test evidence and report retention | Redacted reproducible CI/PR artifacts, minimal retention consistent with SEC | Test/operations guide; choose policy before publication |
 
 Update this handbook when a governing practice changes. Exact scripts, lint rules and CI jobs live in repository
-configuration; schema and wire contracts live with their executable artifacts. The Risk and Decision Register (planned
-document) will own ongoing delivery decisions. Do not duplicate full requirement, permission, schema, operation or ADR
-catalogs here.
+configuration; schema and wire contracts live with their executable artifacts. The
+[Risk and Decision Register](../06-planning/risk-and-decisions.md) will own ongoing delivery decisions. Do not
+duplicate full requirement, permission, schema, operation or ADR catalogs here.
 
 ## References
 
@@ -880,5 +881,7 @@ catalogs here.
 | [Architecture Decision Records](adr/README.md) | Decision rationale, consequences and revisit criteria |
 
 [UI/UX Specification](../05-design/ui-ux-specification.md) and [Design System](../05-design/design-system.md) define
-views and reusable design contracts. Development Plan, Product Backlog, Risk and Decision Register and Test Plan are
-planned documents. Implementation evidence belongs to the relevant test and release records.
+views and reusable design contracts. [Development Plan](../06-planning/development-plan.md),
+[Product Backlog](../06-planning/product-backlog.md) and
+[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning. Test Plan remains a
+planned document. Implementation evidence belongs to the relevant test and release records.

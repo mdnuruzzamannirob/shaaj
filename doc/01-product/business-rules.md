@@ -1309,7 +1309,7 @@ impact-review process in Section 1.3.
 | [Authorization](../03-system-analysis/authorization.md) | Roles, grants and conditions |
 | [Database Design](../04-architecture/database-design.md) | Transaction and monetary implementation |
 | [Security Design](../04-architecture/security-design.md) | Data protection and control design |
-| Risk and Decision Register (planned document) | Pending decisions and active risks |
+| [Risk and Decision Register](../06-planning/risk-and-decisions.md) | Pending decisions and active risks |
 
 Named planned documents will define their related technical contracts and operational procedures.
 

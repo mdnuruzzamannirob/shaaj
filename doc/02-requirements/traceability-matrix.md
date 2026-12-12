@@ -57,9 +57,9 @@ SRS owns the requirement text and priority. Execution evidence belongs in the li
 | ENG | [Engineering Standards](../04-architecture/engineering-standards.md) | engineering and verification gates |
 | SDD | [Software Design](../04-architecture/software-design.md) | module, driver and architecture links |
 | API | [API Design](../04-architecture/api-design.md) | Planned operation and contract-gap references |
-| PBL | Product Backlog (planned document) | 101 work items and proposed acceptance associations |
-| PMP | Development Plan (planned document) | release, iteration, quality and estimate authority |
-| RDR | Risk and Decision Register (planned document) | open decisions, 24 proposed gate groups |
+| PBL | [Product Backlog](../06-planning/product-backlog.md) | 101 work items and proposed acceptance associations |
+| PMP | [Development Plan](../06-planning/development-plan.md) | release, iteration, quality and estimate authority |
+| RDR | [Risk and Decision Register](../06-planning/risk-and-decisions.md) | open decisions, 24 proposed gate groups |
 | SRS | [02-requirements/srs.md](srs.md) | 171 effective requirement IDs and 34 AC |
 | UCS | [Use Cases](../03-system-analysis/use-cases.md) | 32 UC and scenario index |
 | AUT | [Authorization](../03-system-analysis/authorization.md) | access conditions, candidate denial |
@@ -834,7 +834,7 @@ necessarily repository initialization.
 | Public API | 96 FR linked to original operation records. FR-055 internal EP-G17, FR-016/087/100 deferred EP-G14/15/16; remaining 20-gap register governs completeness. | API ; RDR-G19/G23 |
 | UI and database | 55 logical views have recorded requirement ID associations; UI-X-008 is a proposed privacy/retention link to NFR-048 and DR-013 (UXD supporting view, no operative permission). View or table link is not wire route, schema or enforcement evidence. DR-014 fixture exception. | UXD; DBD |
 | Verification | All requirements have P intent; missing original scenario anchor is a test-design task, not N/A. | Doc21; RDR-G21 |
-| Unresolved decisions | All 24 residual groups remain open; 22 directly represented in row gates, RDR-G01 (kickoff capacity/budget) and RDR-G19 (OpenAPI and client drift) are global gates; other gates apply by affected work. 19 candidate action decisions remain pending; 18 action rows have P cells and the independent approver action has no named role grant. | RDR; AUT |
+| Unresolved decisions | The 24 residual groups retain their stated open/deferred scope and evidence disposition; 22 directly represented in row gates, RDR-G01 (kickoff capacity/budget) and RDR-G19 (OpenAPI and client drift) are global gates; other gates apply by affected work. 19 candidate action decisions remain pending; 18 action rows have P cells and the independent approver action has no named role grant. | RDR; AUT |
 
 Use the requirement ID to join the three Section 2 views. A proposed relation is reviewed against the applicable
 clause before implementation. Pending scope and contract decisions are resolved in their owning document and tracked

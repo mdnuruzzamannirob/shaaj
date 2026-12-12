@@ -1927,8 +1927,8 @@ Traceability Matrix owns full requirement relationships; these selected design l
 
 UX-G01–041 identify constraints, remaining design refinements and acceptance gates. They are not counts of observed
 software defects. Project Owner owns resolution with the relevant design/API/security authority before the affected
-slice. Documented constraints remain required; executable, visual and participant evidence remains pending. Risk and
-Decision Register (planned document) will track ongoing delivery status.
+slice. Documented constraints remain required; executable, visual and participant evidence remains pending.
+[Risk and Decision Register](../06-planning/risk-and-decisions.md) will track ongoing delivery status.
 
 | ID | Impact | Related constraint | Finding and proposed treatment | Resolution gate |
 | --- | --- | --- | --- | --- |
@@ -2014,8 +2014,10 @@ own evidence; the demo must not imply live commercial guarantees.
 | [Architecture Decision Records](../04-architecture/adr/README.md) | Selected architecture and decision rationale |
 | [Design System](design-system.md) | Tokens and reusable component contracts |
 
-Development Plan, Product Backlog, Risk and Decision Register and Test Plan are planned documents. Test
-Specifications, Test Report and operational guides require the relevant later implementation/evidence.
+[Development Plan](../06-planning/development-plan.md), [Product Backlog](../06-planning/product-backlog.md) and
+[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning. Test Plan remains a
+planned document. Test Specifications, Test Report and operational guides require the relevant later
+implementation/evidence.
 
 | External reference | Use |
 | --- | --- |

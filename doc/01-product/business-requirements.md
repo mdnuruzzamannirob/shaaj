@@ -1044,7 +1044,7 @@ preserve business behavior can be handled in the relevant design and implementat
 | [Workflows](../03-system-analysis/workflows.md) | State and event behavior |
 | [Authorization](../03-system-analysis/authorization.md) | Effective grants |
 | [RTM](../02-requirements/traceability-matrix.md) | Requirement associations |
-| Risk and Decision Register (planned document) | Business decisions and risks |
+| [Risk and Decision Register](../06-planning/risk-and-decisions.md) | Business decisions and risks |
 
 Research provenance and its limitations are recorded in Section 2.2. Commercial claims require identified primary
 sources, dates and applicable methodology.

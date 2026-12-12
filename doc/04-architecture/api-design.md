@@ -3714,5 +3714,7 @@ endpoint. Candidate paths below are proposals; permission approval and exact met
 | [Engineering Standards](engineering-standards.md) | Engineering conventions and delivery gates |
 
 [UI/UX Specification](../05-design/ui-ux-specification.md) and [Design System](../05-design/design-system.md) define
-views and reusable design contracts. Development Plan, Product Backlog, Risk and Decision Register and Test Plan are
-planned documents. Implementation evidence belongs to the relevant test and release records.
+views and reusable design contracts. [Development Plan](../06-planning/development-plan.md),
+[Product Backlog](../06-planning/product-backlog.md) and
+[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning. Test Plan remains a
+planned document. Implementation evidence belongs to the relevant test and release records.

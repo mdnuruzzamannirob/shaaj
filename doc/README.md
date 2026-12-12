@@ -31,9 +31,9 @@ engineering portfolio project modeling a fictional Bangladeshi apparel retailer.
 | 05 — System Design | [Architecture Decision Records](04-architecture/adr/README.md) | Version 1.0 — Approved |
 | 06 — UI/UX Design | [UI/UX Specification](05-design/ui-ux-specification.md) | Version 1.0 — Approved |
 | 06 — UI/UX Design | [Design System](05-design/design-system.md) | Version 1.0 — Approved |
-| 07 — Project Planning | Development Plan | Pending |
-| 07 — Project Planning | Product Backlog | Pending |
-| 07 — Project Planning | Risk and Decision Register | Pending |
+| 07 — Project Planning | [Development Plan](06-planning/development-plan.md) | Version 1.0 — Approved |
+| 07 — Project Planning | [Product Backlog](06-planning/product-backlog.md) | Version 1.0 — Approved |
+| 07 — Project Planning | [Risk and Decision Register](06-planning/risk-and-decisions.md) | Version 1.0 — Approved |
 | 07 — Project Planning | Test Plan | Pending; governs Phase 08–09 verification |
 
 The phase assignments identify each document's initial preparation point. Traceability, decisions and design

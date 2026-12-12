@@ -1498,8 +1498,9 @@ permission or changed purchase/refund policy.
 For validation capture the decision ID, actual commit/artifact, dependency versions, configuration without secrets,
 procedure/input, expected and observed outcome, residual limitation and owner review. Keep failed or inconclusive
 results explicit. Update the corresponding design contract before implementation relies on a changed assumption. The
-Risk and Decision Register (planned document) owns ongoing issue status; this collection owns durable rationale.
-Future records may stay in this collection or use separately linked files; maintain one authoritative record per ID.
+[Risk and Decision Register](../../06-planning/risk-and-decisions.md) owns ongoing issue status; this collection owns
+durable rationale. Future records may stay in this collection or use separately linked files; maintain one
+authoritative record per ID.
 
 ## References
 
@@ -1521,5 +1522,7 @@ Future records may stay in this collection or use separately linked files; maint
 | [Engineering Standards](../engineering-standards.md) | Engineering conventions and delivery gates |
 
 [UI/UX Specification](../../05-design/ui-ux-specification.md) and [Design System](../../05-design/design-system.md)
-define views and reusable design contracts. Development Plan, Product Backlog, Risk and Decision Register and Test
-Plan are planned documents. Implementation evidence belongs to the relevant test and release records.
+define views and reusable design contracts. [Development Plan](../../06-planning/development-plan.md),
+[Product Backlog](../../06-planning/product-backlog.md) and
+[Risk and Decision Register](../../06-planning/risk-and-decisions.md) define delivery planning. Test Plan remains a
+planned document. Implementation evidence belongs to the relevant test and release records.

@@ -1676,10 +1676,11 @@ visual/accessibility implications, evidence and owner decision. A token/visual c
 change an order/refund rule or move an optional feature into MVP. Such changes require the governing specification's
 approval. Keep IDs stable and revise dependent implementation/frame references together.
 
-Use progressive foundations and slice work; defer complex or enhancement-only components until needed. Development
-Plan and Product Backlog (planned documents) own sequencing, Risk and Decision Register (planned document) owns live
-follow-up, and test/release records own executed evidence. This initial approved reference contains no production
-component completion, native asset delivery or verified accessibility-conformance claim.
+Use progressive foundations and slice work; defer complex or enhancement-only components until needed.
+[Development Plan](../06-planning/development-plan.md) and [Product Backlog](../06-planning/product-backlog.md) own
+sequencing, [Risk and Decision Register](../06-planning/risk-and-decisions.md) owns live follow-up, and test/release
+records own executed evidence. This initial approved reference contains no production component completion, native
+asset delivery or verified accessibility-conformance claim.
 
 ## References
 
@@ -1702,8 +1703,10 @@ component completion, native asset delivery or verified accessibility-conformanc
 | [Architecture Decision Records](../04-architecture/adr/README.md) | Selected architecture and decision rationale |
 | [UI/UX Specification](ui-ux-specification.md) | 56 logical views, journeys and usability scenarios |
 
-Development Plan, Product Backlog, Risk and Decision Register and Test Plan are planned documents. Test
-Specifications, Test Report and operational guides require the relevant later implementation/evidence.
+[Development Plan](../06-planning/development-plan.md), [Product Backlog](../06-planning/product-backlog.md) and
+[Risk and Decision Register](../06-planning/risk-and-decisions.md) define delivery planning. Test Plan remains a
+planned document. Test Specifications, Test Report and operational guides require the relevant later
+implementation/evidence.
 
 | External reference | Use |
 | --- | --- |

@@ -3081,7 +3081,7 @@ execution evidence belongs in test reports.
 
 - [Workflows](../03-system-analysis/workflows.md) — state and event guards.
 - [Authorization](../03-system-analysis/authorization.md) — scoped access and pending grants.
-- Risk and Decision Register (planned document) — current decision responsibility.
+- [Risk and Decision Register](../06-planning/risk-and-decisions.md) — current decision responsibility.
 - Test Plan (planned document) — verification strategy and acceptance evidence.
 
 ## Appendix A — Planning Decisions
