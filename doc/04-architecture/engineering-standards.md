@@ -879,5 +879,6 @@ catalogs here.
 | [Security Design](security-design.md) | Threats, controls and security verification |
 | [Architecture Decision Records](adr/README.md) | Decision rationale, consequences and revisit criteria |
 
-UI/UX Specification, Design System, Development Plan, Product Backlog, Risk and Decision Register and Test Plan are
+[UI/UX Specification](../05-design/ui-ux-specification.md) and [Design System](../05-design/design-system.md) define
+views and reusable design contracts. Development Plan, Product Backlog, Risk and Decision Register and Test Plan are
 planned documents. Implementation evidence belongs to the relevant test and release records.

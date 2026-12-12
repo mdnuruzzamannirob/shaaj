@@ -29,8 +29,8 @@ engineering portfolio project modeling a fictional Bangladeshi apparel retailer.
 | 05 — System Design | [Security Design](04-architecture/security-design.md) | Version 1.0 — Approved |
 | 05 — System Design | [Engineering Standards](04-architecture/engineering-standards.md) | Version 1.0 — Approved |
 | 05 — System Design | [Architecture Decision Records](04-architecture/adr/README.md) | Version 1.0 — Approved |
-| 06 — UI/UX Design | UI/UX Specification | Pending |
-| 06 — UI/UX Design | Design System | Pending |
+| 06 — UI/UX Design | [UI/UX Specification](05-design/ui-ux-specification.md) | Version 1.0 — Approved |
+| 06 — UI/UX Design | [Design System](05-design/design-system.md) | Version 1.0 — Approved |
 | 07 — Project Planning | Development Plan | Pending |
 | 07 — Project Planning | Product Backlog | Pending |
 | 07 — Project Planning | Risk and Decision Register | Pending |

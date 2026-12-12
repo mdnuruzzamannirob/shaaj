@@ -5,7 +5,6 @@
 | Document ID | SHAAJ-RTM-001 |
 | Requirement baseline | SRS 1.0 — 171 requirements |
 | Version | 1.0 |
-| Version | 1.0 |
 | Status | Approved |
 | Owner | Project Owner / Solo Developer |
 | Last reconciled | 12 December 2026 — document associations and IDs |
@@ -48,8 +47,8 @@ SRS owns the requirement text and priority. Execution evidence belongs in the li
 
 | Alias | Authoritative document (relative link) | Trace use |
 | --- | --- | --- |
-| DS | Design System (planned document) | token/component and accessibility handoff |
-| UXD | Ui Ux Specification (planned document) | 56 view records, 14 UX scenarios |
+| DS | [Design System](../05-design/design-system.md) | token/component and accessibility handoff |
+| UXD | [UI/UX Specification](../05-design/ui-ux-specification.md) | 56 view records, 14 UX scenarios |
 | BRP | [01-product/business-rules.md](../01-product/business-rules.md) | BR, INV, amendment guard |
 | BRD | [01-product/business-requirements.md](../01-product/business-requirements.md) | BREQ and BO links |
 | CH | [01-product/project-charter.md](../01-product/project-charter.md) | BO and scope |

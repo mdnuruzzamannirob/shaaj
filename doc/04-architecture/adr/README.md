@@ -1520,5 +1520,6 @@ Future records may stay in this collection or use separately linked files; maint
 | [Security Design](../security-design.md) | Threats, controls and security verification |
 | [Engineering Standards](../engineering-standards.md) | Engineering conventions and delivery gates |
 
-UI/UX Specification, Design System, Development Plan, Product Backlog, Risk and Decision Register and Test Plan are
-planned documents. Implementation evidence belongs to the relevant test and release records.
+[UI/UX Specification](../../05-design/ui-ux-specification.md) and [Design System](../../05-design/design-system.md)
+define views and reusable design contracts. Development Plan, Product Backlog, Risk and Decision Register and Test
+Plan are planned documents. Implementation evidence belongs to the relevant test and release records.

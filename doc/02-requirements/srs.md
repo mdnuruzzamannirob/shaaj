@@ -3136,10 +3136,9 @@ Register owns the living cross-phase decision and risk register.
 
 ## Appendix C — Supporting References
 
-The UI/UX Specification will define the logical-view inventory and screen behavior. The [RTM](traceability-matrix.md)
-maintains
-business, design, delivery and verification associations. Acceptance and critical verification
-scenarios are defined in Section 7.2.
+The [UI/UX Specification](../05-design/ui-ux-specification.md) defines the logical-view inventory and screen behavior.
+The [RTM](traceability-matrix.md) maintains business, design, delivery and verification associations. Acceptance and
+critical verification scenarios are defined in Section 7.2.
 
 ## Appendix D — Glossary
 

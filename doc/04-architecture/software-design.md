@@ -269,8 +269,9 @@ shared caches. Client forms validate for usability, but NestJS independently val
 availability, payment results and permissions. URL parameters own discovery filters, not a second global store. Typed
 clients are generated from OpenAPI; local form/interaction state is separate from server state. Use TanStack Query
 when useful, not mandatory for every request. No Redux requirement. FR-094 published policies are mandatory even if
-optional homepage CMS is deferred. UI/UX Specification and Design System (planned documents) own views, accessibility
-specifications and tokens; 56 logical views do not imply 56 routes.
+optional homepage CMS is deferred. [UI/UX Specification](../05-design/ui-ux-specification.md) and
+[Design System](../05-design/design-system.md) own views, accessibility specifications and tokens; 56 logical views do
+not imply 56 routes.
 
 | Page | Rendering and data strategy |
 | --------------------- | -------------------------------------------------------- |
@@ -1065,7 +1066,7 @@ its affected slice. The future Risk and Decision Register will track execution s
 | F-24 | Medium | Search semantics and Bengali quality not proven | Use PostgreSQL normalized text/full-text/trigram candidate; test multilingual queries, variant filters, stable cursor, indexes. No guarantee of Bengali stemming. | Database Design/API Design; catalog slice |
 | F-25 | High | Cache invalidation cannot substitute authoritative availability | Specify publication invalidation and fresh stock/pricing checks; no shared cache for checkout, account or admin sensitive data. Verify unpublished content removal and no cross-principal cache leakage. | Software Design/API Design/Security Design; catalog/checkout slices |
 | F-26 | Medium | Optional wishlist and review ownership not explicit | Identify explicit module owner during optional-feature design; do not create mandatory modules or move these features into MVP. | Software Design/Database Design/API Design; enhancement |
-| F-27 | Medium | Frontend route tree not complete screen inventory | One web app with route groups; use approved logical views and states (56 not 56 routes) in UI spec. Typed API client generated from OpenAPI; avoid duplicated domain logic. | API Design/UI/UX Specification (planned)/Design System (planned); UI slices |
+| F-27 | Medium | Frontend route tree not complete screen inventory | One web app with route groups; use approved logical views and states (56 not 56 routes) in UI spec. Typed API client generated from OpenAPI; avoid duplicated domain logic. | API Design/[UI/UX Specification](../05-design/ui-ux-specification.md)/[Design System](../05-design/design-system.md); UI slices |
 | F-28 | High | Single-host availability and sizing unvalidated | Preserve 2–4 vCPU, 8 GB, 60–80 GB starting proposal, off-host assets/backups, private network. Benchmark/resize; no HA or achieved availability assertion. | Development Plan (planned)/operations; SPIKE-008 |
 | F-29 | High | Backup restore and external reconciliation need rehearsal | Daily encrypted off-host copies, target RPO/RTO, writes restricted during restore, compatible app, reconcile payment/refund/inventory facts. Demonstrate restore before release. | Security Design/Test Plan (planned)/operations |
 | F-30 | High | CI migration/rollback not yet implemented | Dedicated migration step, immutable images, staging checks, approval, backup and schema-specific recovery; no startup migrations per replica or automatic schema rollback assumption. | Engineering Standards/Development Plan (planned)/operations |
@@ -1108,7 +1109,8 @@ its affected slice. The future Risk and Decision Register will track execution s
 | [Architecture Decision Records](adr/README.md) | Decision rationale, consequences and revisit criteria |
 | [Engineering Standards](engineering-standards.md) | Engineering conventions and delivery gates |
 
-UI/UX Specification, Design System, Development Plan, Product Backlog, Risk and Decision Register and Test Plan are
+[UI/UX Specification](../05-design/ui-ux-specification.md) and [Design System](../05-design/design-system.md) define
+views and reusable design contracts. Development Plan, Product Backlog, Risk and Decision Register and Test Plan are
 planned documents. Implementation evidence belongs to the relevant test and release records.
 
 ## Architecture Glossary
