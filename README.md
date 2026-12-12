@@ -1,59 +1,169 @@
 # SHAAJ — সাজ
 
-SHAAJ is a portfolio project for a fictional Bangladeshi apparel retailer. This repository contains the approved
-specifications for the storefront, staff tools and retail operations.
+SHAAJ is a software engineering portfolio project for a fictional, online-first Bangladeshi apparel retailer.
+It brings customer shopping and staff retail operations into one system, with particular attention to inventory,
+payment reconciliation, authorization and recovery from partial failures.
 
-**Current stage.** Phase 08, iteration 01 (engineering kickoff). The owner confirmed the documentation baseline on 10
-December 2026. The next engineering task requires a workstation check. Application verification has yet to begin.
+The project demonstrates the owner's work across business analysis, requirements, architecture, interface design,
+implementation, testing and deployment. The demonstration uses synthetic records and mock or sandbox integrations.
 
-## Contents
+## Current status
 
-- [SHAAJ — সাজ](#shaaj--সাজ)
-  - [Contents](#contents)
-  - [Project scope](#project-scope)
-  - [Architecture direction](#architecture-direction)
-  - [Approved documentation baseline](#approved-documentation-baseline)
-    - [Reading and maintenance](#reading-and-maintenance)
-  - [Repository layout](#repository-layout)
-  - [Development kickoff](#development-kickoff)
-    - [Local environment verification — next gate](#local-environment-verification--next-gate)
-  - [Verification and open gates](#verification-and-open-gates)
+Phases 01–07 established the documentation baseline. Phase 08 implementation is underway.
 
-<a id="section-project-scope"></a>
+The repository currently contains Next.js and NestJS application scaffolds, a pnpm workspace with Turborepo,
+a PostgreSQL Compose service, Prisma integration, API configuration tests and a GitHub Actions verification workflow.
+Customer shopping and staff business workflows remain planned capabilities. The source inventory was checked on
+12 December 2026; this documentation update did not execute application tests or establish release acceptance.
 
-## Project scope
+## Table of Contents
 
-SHAAJ models an online-first D2C retailer offering contemporary and ethnic-fusion apparel for men and women. The
-portfolio release supports product discovery, variant-level inventory, guest and account checkout, COD and sandbox/mock
-online payment, order fulfillment, returns, exchanges, refunds and role-scoped administration. BDT, Bangladesh-only
-delivery, English interface with Bengali Unicode support, and Asia/Dhaka business time apply. The effective SRS and
-business rules define the exact scope and release priorities. Use synthetic data, Pathao sandbox or mock/manual
-courier and sandbox/mock
-payments only. No real customer data, real payments, live courier contracts or commercial operation are authorized.
+- [Demo and Screenshots](#demo-and-screenshots)
+- [Core Capabilities](#core-capabilities)
+- [Architecture Overview](#architecture-overview)
+- [Quick Start](#quick-start)
+- [Repository Layout](#repository-layout)
+- [Documentation Index](#documentation-index)
+- [Ownership and Attribution](#ownership-and-attribution)
 
-<a id="section-architecture-direction"></a>
+## Demo and Screenshots
 
-## Architecture direction
+A portfolio demo, walkthrough and product screenshots are pending implementation. Demo access instructions will be
+published with the demonstrated release. The current web application is the initial framework scaffold.
 
-- TypeScript monorepo: Next.js App Router storefront/admin, NestJS REST API and worker, PostgreSQL with Prisma and
-  explicit SQL where required.
-- Modular monolith, shared generated contracts, durable PostgreSQL jobs/outbox, S3-compatible media storage; no
-  microservices or external broker in the baseline.
-- Cookie-based isolated customer/staff sessions, server-enforced scoped authorization, MFA for privileged access,
-  transaction-scoped inventory and monetary invariants.
-- pnpm workspace and Turborepo for package management and task orchestration, respectively; Docker Compose, GitHub Actions,
-  Vitest/Supertest/Playwright/k6/axe are the selected engineering direction. Turborepo setup is planned, not yet
-  installed.
-  Exact versions, commands, configurations and feasibility remain subject to implementation validation and SPIKE-001.
-  See the architecture and engineering standards for authority.
+## Core Capabilities
+
+The following describe the intended product scope. Release priorities and acceptance obligations are defined in the
+[SRS](docs/02-requirements/srs.md) and [Business Rules](docs/01-product/business-rules.md).
+
+### Customer storefront
+
+- Browse and search apparel, select product variants and manage a shopping cart.
+- Place guest or account orders, use COD or mock/sandbox online payment and track fulfillment.
+- Access published policies and request eligible cancellations, returns or exchanges.
+
+### Retail operations
+
+- Manage products, variant-level inventory, receipts and stock adjustments.
+- Review orders, verify COD, pack merchandise and record shipment progress.
+- Inspect returns, arrange replacements, manage refunds and reconcile collections and settlements.
+- Restrict staff actions by role, resource ownership and business state, with accountable audit history.
+
+The operating baseline uses BDT, Bangladesh delivery coverage, an English interface with Bengali Unicode support and
+Asia/Dhaka business time. Optional marketing and reporting features follow the SRS release priorities.
+
+## Architecture Overview
+
+The selected design is a TypeScript modular monolith. A Next.js application serves the storefront and staff portal;
+a NestJS API and planned worker coordinate business operations. PostgreSQL owns transactional state, with Prisma and
+explicit SQL for database-specific integrity requirements.
+
+```mermaid
+flowchart LR
+    Customer[Customer] --> Web[Next.js storefront and staff portal]
+    Staff[Staff] --> Web
+    Web --> API[NestJS API]
+    API --> DB[(PostgreSQL)]
+    Worker[Planned worker] --> DB
+    API --> Adapters[Planned provider adapters]
+    Worker --> Adapters
+    API --> Media[Planned S3-compatible storage]
+```
+
+The diagram represents the target architecture. Durable PostgreSQL jobs/outbox, isolated customer/staff sessions,
+privileged MFA and provider adapters are design commitments awaiting their implementation and verification.
+
+| Area | Repository selection |
+| --- | --- |
+| Runtime and workspace | Node.js 24, pnpm, Turborepo |
+| Web | Next.js App Router, React, TypeScript, Tailwind CSS |
+| API and persistence | NestJS, PostgreSQL 18, Prisma |
+| Current checks | ESLint/oxlint, Vitest, GitHub Actions |
+| Planned release tooling | Docker Compose deployment, Nginx, Playwright, k6 and axe |
+
+See the [Software Design](docs/04-architecture/software-design.md) and
+[Architecture Decision Records](docs/04-architecture/adr/README.md) for design rationale.
+
+## Quick Start
+
+### Prerequisites
+
+Use the Node.js version in `.node-version` and the pnpm version in the root `package.json`.
+Docker with Compose is required to run the local PostgreSQL service.
+
+### Setup
+
+Run these commands from the repository root.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+cp apps/api/.env.example apps/api/.env
+docker compose up -d db
+pnpm --filter api prisma:generate
+```
+
+The example configuration targets the Compose database on local port 5433. Its credentials are local development
+values. Review configuration before using a different environment.
+
+### Run the applications
+
+Start each application in a separate terminal.
+
+```sh
+pnpm --filter web dev
+```
+
+```sh
+pnpm --filter api start:dev
+```
+
+The default web address is `http://localhost:3000`; the API listens on `http://localhost:4000` unless `PORT` overrides it.
+Expect the initial web scaffold and the API's root greeting endpoint at this stage.
+
+### Repository checks
+
+```sh
+pnpm lint
+pnpm test
+pnpm build
+```
+
+These commands are defined by the workspace and mirrored in the current CI workflow. API test and build tasks generate
+Prisma Client through Turborepo. The steps above were checked against configuration and scripts; a clean-machine run
+remains to be recorded. A dedicated Developer Guide is planned.
+
+## Repository Layout
+
+```text
+shaaj/
+├── apps/
+│   ├── web/                   # Next.js application scaffold
+│   └── api/                   # NestJS application, Prisma and API tests
+├── docs/
+│   ├── 01-product/
+│   ├── 02-requirements/
+│   ├── 03-system-analysis/
+│   ├── 04-architecture/adr/
+│   ├── 05-design/
+│   ├── 06-planning/
+│   └── 07-quality/
+├── .github/workflows/         # Repository verification
+├── docker-compose.yml         # Local PostgreSQL service
+├── pnpm-workspace.yaml
+├── pnpm-lock.yaml
+├── package.json
+└── turbo.json
+```
+
+## Documentation Index
 
 <a id="section-approved-documentation-baseline"></a>
 
-## Approved documentation baseline
+### Approved documentation baseline
 
-The Project Owner approved the 21 documents below and authorized the I01-001 documentation closeout after the readiness
-audit. The approval covers the specifications. Individual sign-off dates and actual hours were not recorded. Open
-implementation decisions remain in the Risk and Decision Register.
+The owner approved the original 21-document specification baseline. That approval records the agreed specifications;
+implementation progress and verification evidence are tracked separately. Individual sign-off dates and actual drafting
+hours were not recorded. The documents are being revised against the agreed documentation blueprints.
 
 | # | Document | Identifier | Version | Status |
 | --: | ------------------------------------------------------------------------------------- | ------------- | ------- | -------- |
@@ -79,103 +189,44 @@ implementation decisions remain in the Risk and Decision Register.
 | 20 | [Requirements Traceability Matrix (RTM)](docs/02-requirements/traceability-matrix.md) | SHAAJ-RTM-001 | 1.0 | Approved |
 | 21 | [Test Plan](docs/07-quality/test-plan.md) | SHAAJ-TST-001 | 1.0 | Approved |
 
-### Reading and maintenance
+### Reading guide
 
-| To answer a question about | Start with |
-| -------------------------------------------------- | ------------------------------------------------------------------------ |
-| Why the retailer needs a feature | Project Charter and Business Requirements |
-| Which behavior is required for release | SRS v1.1, including CR-001–008, and Business Rules & Policies |
-| Who may act and which states can change | Authorization & Permission Matrix and System Workflows |
-| How a change affects the API, storage or interface | Architecture specifications, ADRs, UI/UX Specification and Design System |
-| When to build or verify a feature | Development Plan, Product Backlog, RTM and Test Plan |
+| Question | Start with |
+| --- | --- |
+| Why does this project exist? | Project Charter and Business Requirements |
+| What must the product do? | SRS and Business Rules |
+| Who may act, and when? | Authorization and Workflows |
+| How is the system designed? | Architecture documents and ADRs |
+| What should the interface do? | UI/UX Specification and Design System |
+| What work and verification remain? | Development Plan, Backlog, RTM and Test Plan |
 
-The Project Owner reviews changes that affect approved scope or permissions. Track execution in GitHub Issues and
-Projects once initialized. Source line references point to the private historical transcript. Keep that transcript and
-the drafting blueprints outside the public repository.
+The SRS owns requirement wording and priority; Business Rules owns policies and invariants. Authorization owns grants,
+Workflows owns state transitions, and ADRs record architectural decisions. Use stable IDs and links when reviewing a
+change across these documents.
 
-<a id="section-repository-layout"></a>
+### Planned deliverables
 
-## Repository layout
+| Document | Preparation stage |
+| --- | --- |
+| Test Specifications | Alongside feature implementation and test design |
+| Test Report | At test execution and release assessment |
+| Deployment Guide | During deployment preparation and verification |
+| Operations Guide | During operational preparation and recovery exercises |
+| Release Checklist | Before and during each release |
+| Developer Guide | Alongside verified setup and development procedures |
+| Admin User Guide | Alongside implemented staff tasks |
+| Case Study | Built from delivery evidence and finalized for portfolio presentation |
+| Retrospective | At milestone and project reviews |
 
-The pnpm monorepo contains the Next.js web and NestJS API scaffolds. The root workspace discovers packages under
-`apps/*` and `packages/*`. See [ADR-023](docs/04-architecture/adr/README.md#adr-023) for the workspace and Turborepo
-decisions. The root `pnpm-lock.yaml` is the shared lockfile for the workspace.
+Open permission, integration, precision and readiness questions remain in the
+[Risk and Decision Register](docs/06-planning/risk-and-decisions.md). Historical documentation coverage and test-plan
+associations describe the approved baseline; release claims require evidence for the demonstrated build.
 
-```text
-SHAAJ/
-├── README.md
-├── docs/
-│   ├── 01-product/
-│   ├── 02-requirements/
-│   ├── 03-system-analysis/
-│   ├── 04-architecture/adr/
-│   ├── 05-design/
-│   ├── 06-planning/
-│   └── 07-quality/
-├── apps/web/                # Next.js scaffold for storefront and admin
-├── apps/api/                # NestJS API scaffold; worker planned
-├── packages/contracts/      # planned
-├── packages/config/         # planned
-├── infra/docker/            # planned
-├── infra/nginx/             # planned
-├── infra/scripts/           # planned
-├── tests/e2e/               # planned
-├── tests/performance/       # planned
-├── .github/workflows/       # planned
-├── .gitignore
-├── .env.example             # planned
-├── docker-compose.yml       # planned
-├── pnpm-workspace.yaml
-├── package.json
-├── pnpm-lock.yaml
-└── turbo.json               # planned
-```
+## Ownership and Attribution
 
-Add test specifications/reports, deployment/operations documentation, guides and portfolio outputs as actual evidence
-becomes available. No license, public visibility or remote URL is assumed.
+SHAAJ is owned and developed by [mdnuruzzamannirob](https://github.com/mdnuruzzamannirob).
+The repository and its issue tracker provide the project contact and work history.
 
-<a id="section-development-kickoff"></a>
-
-## Development kickoff
-
-I01-001 (6h original estimate): consolidate the approved SRS amendments, index and approval record, verify the package.
-The documentation-only deliverable is complete in this exported snapshot; owner acceptance of closeout and transfer to
-the real local workspace are not yet evidenced. Record actual effort separately; do not credit the estimate
-automatically. I01-002 (4h estimate): initialize Git and pnpm workspace only after the workstation check. I01-003–010
-cover app shells, compatibility spike, PostgreSQL/Prisma/Compose, environment validation, CI, concurrency and atomic
-rollback spikes, and clean reproduction/review. See [Development Plan](docs/06-planning/development-plan.md) and
-[Engineering Standards](docs/04-architecture/engineering-standards.md).
-
-### Local environment verification — next gate
-
-Run the checks below on the actual developer workstation, not a hosted assistant container. No installation or
-initialization commands are needed for this check. Missing commands are findings, not failures requiring immediate ad
-hoc installation. Do not publish credentials, environment variables, private paths or machine identifiers.
-
-| Check | Evidence to collect |
-| ------------------- | ----------------------------------------------------------------------------------------------------- |
-| Platform | OS/version, CPU architecture, shell, native vs WSL/VM if applicable |
-| Resources | Logical CPU cores, RAM, free SSD space on intended workspace drive; Docker/virtualization support |
-| Tools | `git --version`, `node --version`, `pnpm --version`, `docker --version`, `docker compose version` |
-| Docker readiness | `docker info --format '{{.ServerVersion}}'` (daemon accessible; missing/unavailable reported as such) |
-| Workspace | Intended local project location, repo visibility preference; no existing project overwritten |
-| Capacity and budget | Sustainable hours/week and spending limit; confirm before commitments |
-
-Source hardware guidance (not universal hard limits): modern 4-core CPU, 8 GB RAM, 40 GB free SSD minimum recommended;
-6–8+ cores, 16–32 GB RAM, 100 GB+ free SSD preferred. Exact dependency versions and compatible platform setup will be
-confirmed through SPIKE-001. Original planning assumptions remain 25h/week, 1,275h base + 255h reserve (1,530h total),
-approximately 62 weeks; not a deadline. No paid infrastructure is required for initial private exploration. Do not run
-live payment or courier tests.
-
-<a id="section-verification-and-open-gates"></a>
-
-## Verification and open gates
-
-Documentation coverage: 171 requirements, 124 original API operations, 32 use cases, 26 ADRs, 56 logical views, 101
-backlog items. Executed application verification: 0/171 evidenced. All 19 candidate permissions remain denied pending
-explicit decisions; 24 residual decision gates and eight technical spikes remain tracked in the
-[Risk and Decision Register](docs/06-planning/risk-and-decisions.md). The approved 21-document package removes the
-documentation-index and approval-metadata gaps only. Actual workstation verification is still required before I01-002.
-Feature-specific contracts, permission decisions, provider validation, high-fidelity design, security, performance,
-accessibility and recovery gates must be satisfied at the applicable task or release. No production readiness or
-commercial approval is claimed.
+The initial specifications were drafted with AI assistance and are undergoing owner-led review. Future portfolio
+materials should identify the owner's contributions and credit third-party assets used in the delivered release.
+A repository-wide license has yet to be recorded.
