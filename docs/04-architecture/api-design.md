@@ -369,7 +369,7 @@ unexpected errors return 500 `INTERNAL_ERROR`. HTTP contract tests exercise a te
 4xx and 5xx statuses use `REQUEST_FAILED` and `SERVER_ERROR` respectively. Feature contracts define the exact
 success DTOs, the domain problem codes, and whether either optional field is exposed.
 
-Planned example for the stock feature:
+The stock feature uses the following proposed problem example.
 
 ```text
 {
@@ -3720,7 +3720,7 @@ endpoint. Candidate paths below are proposals; permission approval and exact met
 | API-A38 | High | Reports mix sales and cash and unbounded exports | CR-008, event timestamps, Asia/Dhaka period, explicit export permission, CSV safe fields; S/C. |
 | API-A39 | High | HTTP problem code catalog and async semantics incomplete | Define per-operation status and codes, field errors, correlation, sanitized provider error, no misleading accepted-as-complete. |
 | API-A40 | High | Health/readiness disclosure and rate limits not finalized | Minimal health response and deployment access policy, no internal diagnostics to public; Security Design/operations. |
-| API-A41 | High | No executable OpenAPI or compatibility/contract evidence | SPIKE-001, generate versioned spec from implemented DTOs, lint and contract tests; no fake generated clients. |
+| API-A41 | High | Feature OpenAPI and client compatibility evidence pending | SPIKE-001, generate versioned spec from implemented DTOs, lint and contract tests; no fake generated clients. |
 | API-A42 | High | Audit and history can be exposed or rewritten via generic CRUD | Scoped immutable business event history, redaction, no silent delete/edit; explicit commands only. |
 | API-A43 | High | Delivery serviceability and working-day calendar incomplete | EP-G06, DB-A43; use approved configurable defaults, no invented zone or commercial rules. |
 | API-A44 | High | Error-rate/latency targets and deployment contracts untested | Verify SRS workload and NFR-002/003/004/005, SPIKE-008, no performance claim. |

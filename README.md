@@ -128,8 +128,8 @@ scripts live in the repository manifests and lockfile.
 | Phase 12 — portfolio presentation | Case study and retrospective blueprints prepared | Delivered behavior, attributable work, actual results and lessons |
 
 A public demo, product screenshots and walkthrough are pending implementation. They will be added with the release
-they demonstrate. Current status is based on source/configuration inspection on 12 December 2026; documentation
-preparation does not establish application test results or release acceptance.
+they demonstrate. Review implementation evidence and remaining work in the
+[SHAAJ Development Project](https://github.com/users/mdnuruzzamannirob/projects/4).
 
 ## Quick Start
 
