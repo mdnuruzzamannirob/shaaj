@@ -1670,6 +1670,27 @@ Established restrictions such as decorative-only Stone/Bronze remain operative w
 | DS-G33 | Medium | Usability targets not evidence, no participant validation. | Retain planned UX tests; report sample and limitations. | [Test Plan](../07-quality/test-plan.md) |
 | DS-G34 | Medium | Documentation vs code/Figma authority could drift. | One token authority at implementation, docs record intent and links; no mirrored static specs. | Handoff |
 
+### BL-009 implementation decisions
+
+The light-theme implementation uses the semantic CSS values in
+[`apps/web/app/globals.css`](../../apps/web/app/globals.css). The Tailwind adapter exposes the same roles, including
+separate decorative borders and essential input boundaries. The [Figma library](https://www.figma.com/design/N5RIRKRBBmG4wG2YsVaQGH?node-id=1-77)
+mirrors the selected color and type foundations. The supporting sample is development-only.
+
+| Decision | Applied to the implemented scope |
+| --- | --- |
+| DS-G01/02/08 | Keep `surface-disabled` and `accent-bronze` as semantic roles. Map Tailwind primary, background, foreground, ring and input aliases to those CSS roles. Stone remains decorative. |
+| DS-G05/07 | Use a 2 CSS px burgundy outline with a 2 CSS px light separation. Use secondary ink on the disabled surface and keep disabled controls inoperable. |
+| DS-G09/10/27 | Serve lockfile-pinned Inter Variable, Source Serif 4 Variable and Noto Sans Bengali Variable locally through Fontsource. Their packages include OFL licenses and Unicode ranges. Editorial display uses 1.15 line height, body 1.5 and Bengali marked content 1.65. |
+| DS-G11/12 | Use one modal overlay and elevation tier. The 90 rem content maximum excludes page gutters. At wide widths, gutters scale from 40 to 64 CSS px at the default font size. |
+| DS-G15/16/17 | The local web library covers shared buttons, field inputs and selection, status and feedback, confirmation and drawer. Feature compositions retain their own state, permission and domain decisions. |
+| DS-G25/26 | Confirm and drawer use Radix focus management. Keyboard interaction, field errors, nine viewport widths and selected axe checks run through Playwright. Motion follows the reduced-motion media query. |
+
+Run `pnpm --filter web dev` and open `/design-system` to inspect the sample. Run
+`pnpm --filter web exec playwright install --only-shell chromium` and `pnpm --filter web test:ui`
+to reproduce the browser checks. These results cover the shared component sample. Individual workflow and release
+conformance tests apply to the implementation of each feature.
+
 ### 9.3 Change control and ownership
 
 Record a material design change with affected tokens/components, UI view IDs, requirement or policy impact,
