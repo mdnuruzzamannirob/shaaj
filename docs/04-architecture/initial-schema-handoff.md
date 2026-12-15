@@ -78,3 +78,17 @@ The factor uses a synthetic RFC 6238 test secret. No production issuer, credenti
 registered by this spike. Owner-approved privileged bootstrap, independent approval identity, the final role
 matrix and recovery/re-enrollment procedures remain gates for BL-015–017. Customer login integration with
 BL-039 and notification durability through BL-079 remain separate implementation dependencies.
+
+## BL-011 registration core
+
+The registration migration adds the user, customer and proof records. The core normalizes email, name and the
+local phone representation, stores salted Argon2id password hashes, and commits the records together with a
+transaction-scoped verification-intent writer. A duplicate registration returns the same core acknowledgement.
+Email ownership changes only after atomically consuming an unexpired proof with the matching purpose. Tokens
+are represented by digests in the identity tables.
+
+The PostgreSQL integration check covers concurrent duplicates, Bengali NFC text, invalid input, one-time proof
+consumption, expiry, purpose, and rollback when the intent writer fails. Public endpoints and durable notification
+outage/recovery acceptance remain open until BL-079 supplies the actual delivery path. The test writer exists
+only in the integration check. Password hashing uses the OWASP Argon2id minimum configuration as an initial
+candidate; benchmark the intended deployment before public endpoint activation.
