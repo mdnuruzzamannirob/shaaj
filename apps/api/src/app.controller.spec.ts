@@ -20,3 +20,5 @@ describe('AppController', () => {
     });
   });
 });
+
+it('fails the intentional EP-001 CI probe', () => { expect(1).toBe(2); });
