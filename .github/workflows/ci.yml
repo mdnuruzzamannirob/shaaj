@@ -35,13 +35,39 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Prepare local test configuration
+        id: prepare
         run: cp apps/api/.env.example apps/api/.env
 
       - name: Lint
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: pnpm lint
 
+      - name: Type check
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: pnpm typecheck
+
       - name: Test
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: pnpm test
 
       - name: Build
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: pnpm build
+
+      - name: Smoke test the built applications and configuration
+        run: bash .github/scripts/smoke-foundation.sh
+
+      - name: Verify PostgreSQL migrations, transactions and restart
+        env:
+          COMPOSE_PROJECT_NAME: shaaj-ci
+          SPIKE_DATABASE_URL: postgresql://shaaj:shaaj123@127.0.0.1:5433/shaaj
+        run: |
+          trap 'docker compose down --volumes' EXIT
+          docker compose up --wait db
+          pnpm --filter api prisma:migrate:deploy
+          pnpm --filter api exec node test/postgres-foundation.mjs
+          pnpm --filter api exec node test/postgres-spikes.mjs
+          docker compose down
+          docker compose up --wait db
+          pnpm --filter api exec node test/postgres-foundation.mjs
+          pnpm --filter api prisma:migrate:deploy

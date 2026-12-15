@@ -2,15 +2,35 @@
   "$schema": "https://turborepo.com/schema.json",
   "tasks": {
     "prisma:generate": {
-      "outputs": ["src/generated/prisma/**"]
+      "outputs": [
+        "src/generated/prisma/**"
+      ]
     },
     "build": {
-      "dependsOn": ["^build", "prisma:generate"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "dependsOn": [
+        "^build",
+        "prisma:generate"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "dist/**"
+      ]
     },
-    "lint": {},
+    "lint": {
+      "dependsOn": [
+        "prisma:generate"
+      ]
+    },
     "test": {
-      "dependsOn": ["prisma:generate"]
+      "dependsOn": [
+        "prisma:generate"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": [
+        "prisma:generate"
+      ]
     }
   }
 }
