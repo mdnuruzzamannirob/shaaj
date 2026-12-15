@@ -14,17 +14,19 @@ datasource db {
 }
 
 model User {
-  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  emailNormalized String        @unique @map("email_normalized") @db.Text
-  passwordHash    String        @map("password_hash") @db.Text
-  status          String        @db.Text
-  emailVerifiedAt DateTime?     @map("email_verified_at") @db.Timestamptz(3)
-  customer        Customer?
-  staffProfile    StaffProfile?
-  tokens          AuthToken[]
-  sessions        Session[]
-  roleMemberships UserRole[]    @relation("RoleSubject")
-  rolesGranted    UserRole[]    @relation("RoleGrantor")
+  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  emailNormalized    String               @unique @map("email_normalized") @db.Text
+  passwordHash       String               @map("password_hash") @db.Text
+  status             String               @db.Text
+  emailVerifiedAt    DateTime?            @map("email_verified_at") @db.Timestamptz(3)
+  customer           Customer?
+  staffProfile       StaffProfile?
+  tokens             AuthToken[]
+  sessions           Session[]
+  roleMemberships    UserRole[]           @relation("RoleSubject")
+  rolesGranted       UserRole[]           @relation("RoleGrantor")
+  privilegeRequests  PrivilegedApproval[] @relation("PrivilegeRequester")
+  privilegeDecisions PrivilegedApproval[] @relation("PrivilegeApprover")
 
   @@map("users")
 }
@@ -118,4 +120,18 @@ model RolePermission {
   @@id([roleId, permissionId])
   @@index([permissionId])
   @@map("role_permissions")
+}
+
+model PrivilegedApproval {
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requestedBy String  @map("requested_by") @db.Uuid
+  approvedBy  String? @map("approved_by") @db.Uuid
+  requester   User    @relation("PrivilegeRequester", fields: [requestedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  approver    User?   @relation("PrivilegeApprover", fields: [approvedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  action      String  @db.Text
+  targetId    String  @map("target_id") @db.Uuid
+  status      String  @db.Text
+
+  @@index([targetId, action, status])
+  @@map("privileged_approvals")
 }
