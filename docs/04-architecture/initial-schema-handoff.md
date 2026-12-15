@@ -64,3 +64,17 @@ email uniqueness, restrictive deletion with a referenced proof, purpose-scoped t
 rejection and replay, variant option-key uniqueness and the positive minor-unit price check. The restrictive delete
 reported SQLSTATE `23001` on this server. The fixture used a reduced schema and was removed with its container.
 Prisma migration generation and feature-level behavior remain in their implementation PRs.
+
+
+## SPIKE-006 verification
+
+[Issue #53](https://github.com/mdnuruzzamannirob/shaaj/issues/53) tested opaque digest lookup, audience separation,
+expiry, revocation, successful factor enrollment, invalid factor denial, atomic retirement of a provisional
+staff credential, and current scoped grant lookup. A synthetic grant allows only the fixture's own scope.
+An unrelated scope and unresolved grant both fail. Removing the live grant or revoking the session prevents
+access on the next check. The fixture passed on PostgreSQL 18.7 and runs in the protected CI database job.
+
+The factor uses a synthetic RFC 6238 test secret. No production issuer, credential store or route is
+registered by this spike. Owner-approved privileged bootstrap, independent approval identity, the final role
+matrix and recovery/re-enrollment procedures remain gates for BL-015–017. Customer login integration with
+BL-039 and notification durability through BL-079 remain separate implementation dependencies.
