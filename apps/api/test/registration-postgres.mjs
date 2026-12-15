@@ -42,6 +42,21 @@ try {
   assert.equal(user.tokens.length, 1);
   assert.equal(user.tokens[0].tokenHash, digest(proof.token));
 
+  const enqueueUnavailable = new Registration(db, async () => {
+    throw new Error('intent store unavailable');
+  }, 60_000);
+  await assert.rejects(enqueueUnavailable.resend(input.email), /intent store unavailable/);
+  assert.equal((await db.authToken.findUniqueOrThrow({
+    where: { tokenHash: digest(proof.token) },
+  })).consumedAt, null);
+  assert.deepEqual(await registration.resend('absent@example.test'), acknowledgements[0]);
+  assert.equal(observed.length, 1);
+
+  assert.deepEqual(await registration.resend(input.email.toUpperCase()), acknowledgements[0]);
+  assert.equal(observed.length, 2);
+  const [, replacement] = observed;
+  assert.equal(await registration.verifyEmail(proof.token), false);
+
   const wrong = 'e'.repeat(43);
   const expired = 'f'.repeat(43);
   await db.authToken.createMany({
@@ -53,23 +68,22 @@ try {
   assert.equal(await registration.verifyEmail(wrong), false);
   assert.equal(await registration.verifyEmail(expired), false);
   const races = await Promise.all([
-    registration.verifyEmail(proof.token),
-    registration.verifyEmail(proof.token),
+    registration.verifyEmail(replacement.token),
+    registration.verifyEmail(replacement.token),
   ]);
   assert.equal(races.filter(Boolean).length, 1);
   const verified = await db.user.findUniqueOrThrow({ where: { id: user.id } });
   assert.equal(verified.status, 'active');
   assert.ok(verified.emailVerifiedAt);
-  assert.equal(await registration.verifyEmail(proof.token), false);
+  assert.equal(await registration.verifyEmail(replacement.token), false);
+  assert.deepEqual(await registration.resend(input.email), acknowledgements[0]);
+  assert.equal(observed.length, 2);
 
   const rollbackEmail = `registration-failed-${run}@example.test`;
-  const enqueueUnavailable = new Registration(db, async () => {
-    throw new Error('intent store unavailable');
-  }, 60_000);
   await assert.rejects(enqueueUnavailable.register({ ...input, email: rollbackEmail }), /intent store unavailable/);
   assert.equal(await db.user.findUnique({ where: { emailNormalized: rollbackEmail } }), null);
   await assert.rejects(registration.register({ ...input, password: 'too short' }), /Invalid registration input/);
-  console.log('BL-011 core: concurrent email uniqueness, proof digest, expiry/purpose, replay and enqueue rollback passed');
+  console.log('BL-011 core: concurrent email uniqueness, proof digest, resend rotation, expiry/purpose, replay and enqueue rollback passed');
 } finally {
   const ids = (
     await db.user.findMany({

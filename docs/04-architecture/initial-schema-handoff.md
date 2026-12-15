@@ -172,3 +172,11 @@ The real factor fixture covers an RFC 6238 vector, randomized ciphertext, foreig
 unverified credentials, invalid codes and a concurrent replay. Runtime enrollment/recovery authority,
 key provisioning/rotation procedure and public activation stay gated.
 [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238)
+
+### BL-011 resend follow-up
+
+Resend and verification take the same pending-account row lock. A resend invalidates the prior verification
+proof and records its replacement in the same transaction as the intended notification. Failure of the
+intent writer leaves the previous proof valid. The protected PostgreSQL check verifies rotation,
+prior-proof denial, no additional proof for a verified or unknown account, and rollback. Public resend
+abuse controls and durable BL-079 dispatch remain acceptance gates.
