@@ -27,6 +27,7 @@ model User {
   rolesGranted       UserRole[]           @relation("RoleGrantor")
   privilegeRequests  PrivilegedApproval[] @relation("PrivilegeRequester")
   privilegeDecisions PrivilegedApproval[] @relation("PrivilegeApprover")
+  mfaCredential      MfaCredential?
 
   @@map("users")
 }
@@ -134,4 +135,15 @@ model PrivilegedApproval {
 
   @@index([targetId, action, status])
   @@map("privileged_approvals")
+}
+
+model MfaCredential {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String    @unique @map("user_id") @db.Uuid
+  user            User      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  encryptedSecret String    @map("encrypted_secret") @db.Text
+  verifiedAt      DateTime? @map("verified_at") @db.Timestamptz(3)
+  lastUsedStep    BigInt?   @map("last_used_step")
+
+  @@map("mfa_credentials")
 }

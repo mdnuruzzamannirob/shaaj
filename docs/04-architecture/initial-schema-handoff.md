@@ -160,3 +160,15 @@ integration tests verify actor facts, wrong target denial, write rollback when a
 staff access. Separate approval grant/revoke commands and public activation stay gated by the owner
 decisions in [Authorization §6.2](../03-system-analysis/authorization.md#62-privilege-scope-and-concurrency-decisions)
 and by the production audit integration.
+
+### BL-015 encrypted TOTP follow-up
+
+The TOTP verifier uses an externally supplied 256-bit key, AES-GCM identity binding and a fresh nonce per
+seal. It accepts a code from the current or previous 30-second step. A PostgreSQL row lock and the latest
+used step prevent the same time step from elevating two provisional sessions. Enrollment proof is required
+through the verified credential marker. The verifier does not provision a credential or choose a key.
+
+The real factor fixture covers an RFC 6238 vector, randomized ciphertext, foreign identity/wrong key,
+unverified credentials, invalid codes and a concurrent replay. Runtime enrollment/recovery authority,
+key provisioning/rotation procedure and public activation stay gated.
+[RFC 6238](https://www.rfc-editor.org/rfc/rfc6238)
