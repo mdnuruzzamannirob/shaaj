@@ -61,7 +61,6 @@ export class Registration {
   async register(input: RegistrationInput) {
     const { email, fullName, phone } = normalize(input);
     const passwordHash = await hashPassword(input.password);
-    const token = randomBytes(32).toString('base64url');
 
     await this.db.$transaction(async (tx) => {
       const [user] = await tx.user.createManyAndReturn({
@@ -76,22 +75,32 @@ export class Registration {
 
       if (!user) return;
 
-      const expiresAt = new Date(Date.now() + this.proofLifetimeMs);
       await tx.customer.create({ data: { userId: user.id, fullName, phone } });
-      await tx.authToken.create({
-        data: {
-          userId: user.id,
+      await this.queueVerification(tx, user.id, email);
+    });
+
+    return promiseStatus;
+  }
+
+  async resend(emailInput: string) {
+    const email = normalizeEmail(emailInput);
+    const match = await this.db.user.findUnique({
+      where: { emailNormalized: email },
+      select: { id: true },
+    });
+    if (!match) return promiseStatus;
+
+    await this.db.$transaction(async (tx) => {
+      if (!(await this.lockPending(tx, match.id))) return;
+      await tx.authToken.updateMany({
+        where: {
+          userId: match.id,
           purpose: verificationPurpose,
-          tokenHash: tokenDigest(token),
-          expiresAt,
+          consumedAt: null,
         },
+        data: { consumedAt: new Date() },
       });
-      await this.deliverVerification(tx, {
-        userId: user.id,
-        email,
-        token,
-        expiresAt,
-      });
+      await this.queueVerification(tx, match.id, email);
     });
 
     return promiseStatus;
@@ -99,26 +108,56 @@ export class Registration {
 
   async verifyEmail(token: string): Promise<boolean> {
     if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return false;
-    const now = new Date();
+    const tokenHash = tokenDigest(token);
+    const proof = await this.db.authToken.findUnique({
+      where: { tokenHash },
+      select: { userId: true, purpose: true },
+    });
+    if (proof?.purpose !== verificationPurpose) return false;
 
     return this.db.$transaction(async (tx) => {
-      const [proof] = await tx.$queryRaw<{ userId: string }[]>`
+      if (!(await this.lockPending(tx, proof.userId))) return false;
+      const [consumed] = await tx.$queryRaw<{ consumedAt: Date }[]>`
         UPDATE auth_tokens SET consumed_at = clock_timestamp()
-        WHERE token_hash = ${tokenDigest(token)} AND purpose = ${verificationPurpose}
-          AND consumed_at IS NULL AND expires_at > clock_timestamp()
-        RETURNING user_id AS "userId"
+        WHERE token_hash=${tokenHash} AND purpose=${verificationPurpose}
+          AND user_id=${proof.userId}::uuid AND consumed_at IS NULL
+          AND expires_at > clock_timestamp()
+        RETURNING consumed_at AS "consumedAt"
       `;
-      if (!proof) return false;
+      if (!consumed) return false;
 
-      const updated = await tx.user.updateMany({
-        where: {
-          id: proof.userId,
-          status: 'pending_verification',
-          emailVerifiedAt: null,
-        },
-        data: { status: 'active', emailVerifiedAt: now },
+      await tx.user.update({
+        where: { id: proof.userId },
+        data: { status: 'active', emailVerifiedAt: consumed.consumedAt },
       });
-      return updated.count === 1;
+      return true;
     });
+  }
+
+  private async lockPending(tx: Prisma.TransactionClient, id: string) {
+    const [customer] = await tx.$queryRaw<{ id: string }[]>`
+      SELECT u.id FROM users u JOIN customers c ON c.user_id=u.id
+      WHERE u.id=${id}::uuid AND u.status='pending_verification' AND u.email_verified_at IS NULL
+      FOR UPDATE OF u
+    `;
+    return customer;
+  }
+
+  private async queueVerification(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    email: string,
+  ) {
+    const token = randomBytes(32).toString('base64url');
+    const expiresAt = new Date(Date.now() + this.proofLifetimeMs);
+    await tx.authToken.create({
+      data: {
+        userId,
+        purpose: verificationPurpose,
+        tokenHash: tokenDigest(token),
+        expiresAt,
+      },
+    });
+    await this.deliverVerification(tx, { userId, email, token, expiresAt });
   }
 }
