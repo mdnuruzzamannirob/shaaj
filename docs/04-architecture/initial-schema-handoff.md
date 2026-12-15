@@ -1,0 +1,66 @@
+# Initial identity and catalog schema handoff
+
+I02 schema design for [issue #44](https://github.com/mdnuruzzamannirob/shaaj/issues/44). The models below specify
+the first migration boundaries and their physical mappings. The [database design](database-design.md) retains the
+full entity and lifecycle catalog. Each runtime feature ships its own reviewed migration.
+
+## Physical mapping
+
+Single-column IDs use PostgreSQL `uuid` with `DEFAULT gen_random_uuid()` and Prisma
+`String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid`. Map camel-case properties to snake-case columns
+with `@map` and models to existing design table names with `@@map`. Use `DateTime @db.Timestamptz(3)` for
+UTC instants, `String @db.Text` for text, `BigInt` for signed 64-bit minor units and `Boolean` for flags.
+Apply `@unique` and `@@unique` through migrations. Required ownership/history relations use
+`onDelete: Restrict, onUpdate: Restrict`. Add reviewed SQL migrations for CHECK constraints and keep those
+constraints under integration test. See [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html).
+
+| Model and table | Key and physical constraints | Lifecycle and application boundary |
+| --- | --- | --- |
+| User / `users` | UUID PK. Required unique `email_normalized`; required `password_hash` and `status`. Optional `email_verified_at`. | Application normalizes identity before lookup/write and validates status transitions. Preserve the approved Argon2id policy and withhold credential fields from response projections and logs. |
+| Customer / `customers` | UUID PK. Required unique UUID `user_id` referencing users; required `full_name` and `phone`. | Own-resource profile changes update this record. Orders retain separately captured snapshots. Guest checkout does not require a customer row. |
+| StaffProfile / `staff_profiles` | UUID PK. Required unique UUID `user_id` referencing users; required `display_name` and separate staff `status`. | Staff audience and privilege derive from the current staff record and approved grants. Creation of a profile alone grants no privilege. |
+| AuthToken / `auth_tokens` | UUID PK; required user FK, `purpose`, unique `token_hash`, `expires_at`; optional `consumed_at`. Index `(user_id, purpose)` for lifecycle maintenance. | Consume by digest, purpose, unconsumed state and unexpired time in the same transaction as updating identity. Only a successful guarded update permits the effect. |
+| Session / `sessions` | UUID PK; required user FK, unique `token_hash`, `audience`, `expires_at`; optional `revoked_at`, `mfa_verified_at`. Index `(user_id, audience)` and expiry. | Resolve current audience and authorization on protected requests. Keep raw opaque tokens in their transport boundary and revoke sessions in the relevant identity transition. |
+| Category / `categories` | UUID PK; optional restrictive self-FK `parent_id`; required name, slug and status. Index parent. | Adopt a global category slug candidate for the initial route model. The owning service serializes reparent operations and checks ancestor chains. A self-FK alone does not prevent cycles. |
+| Collection / `collections` | UUID PK; required name, unique slug and status; optional description. | Publication and archival follow the catalog lifecycle. Draft membership never becomes public by association alone. |
+| Product / `products` | UUID PK; required category FK, unique product code and slug; required name, description and status; optional fabric; `created_at DEFAULT now()`. Index category. | Publish with reviewed completeness checks across product, variant and applicable media. Archive to preserve references. Selling price belongs to the variant. |
+| ProductCollection / `product_collections` | Composite `@@id([productId, collectionId])`, restrictive FKs to product and collection. Reverse index `(collection_id, product_id)`. | Owning catalog operation removes memberships explicitly. |
+| Variant / `variants` | UUID PK; required product FK, unique SKU, `@@unique([productId, optionKey])`; required `active`; SQL `CHECK (selling_price_minor > 0)`. | Keep SKU and option combination stable for historical references. Check attribute membership in the catalog transaction. Prisma carries exact minor units as `BigInt`; serialize the wire value as a decimal string. |
+
+## Migration order and decisions
+
+1. **Registration and customer profile (BL-011/014).** Include user, customer and email proof tables. Confirm registration
+   fields against the required customer columns, canonical email rules, verified and disabled status codes, proof TTL
+   and outbox intent with the owning contracts. Create the normalized-email unique constraint before accepting writes.
+   Integrate notification failure handling through BL-079. Verification only commits after a successful purpose-scoped
+   token consume. Exercise concurrent registration, wrong purpose, expiry and replay. Store password hashes according
+   to the project's Argon2id decision and benchmark settings before public auth. [Security design](security-design.md) ·
+   [OWASP password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+2. **Customer sessions and recovery (BL-012/013).** Add session indexes with the first session migration. Reuse
+   purpose-scoped proof storage for recovery. Resolve token transport, sequence, expiry and audience contracts in
+   SPIKE-006. Coordinate the login outcome with BL-039. A reset and its applicable session revocations use one
+   transaction. Test expiry, replay, revocation and customer/staff audience separation.
+3. **Staff identity and authority (BL-015–017).** Add staff profiles before staff-specific enrollment is implemented.
+   Review encrypted MFA secret storage, single-use recovery and key management separately. Add role and approval
+   tables when the corresponding grants and lifecycle decisions are approved. Exclude candidate grants from seeds and
+   keep pending privileged APIs fail-closed. Review the permission map and separation of duties with
+   [Authorization](../03-system-analysis/authorization.md).
+4. **Catalog base (BL-018–024).** Migrate categories and collections before products, then variants and membership.
+   Review the global slug candidate and precise slug/name bounds, stable attribute-value identifiers, option key
+   canonicalization and lifecycle codes before the relevant migration. Use the same stable attribute ordering when
+   constructing option keys on create and update. Test cycle denial at the serialized service boundary, uniqueness,
+   positive money, prohibited deletes and publication eligibility. Keep storage and attachment grants under their
+   respective catalog and storage issues.
+
+Rehearse each migration on an empty database and against the previously applied migration baseline. Keep
+generated client validation, migration deployment, scoped PostgreSQL checks and application authorization tests
+as separate evidence. The handoff defines mapping and migration order. Production credentials, grants, data
+migrations and feature activation remain with their gated implementation PRs.
+
+## Candidate constraint rehearsal
+
+On a clean disposable PostgreSQL 18.7 database, a synthetic SQL fixture exercised native UUID defaults, normalized
+email uniqueness, restrictive deletion with a referenced proof, purpose-scoped token consumption, expired-token
+rejection and replay, variant option-key uniqueness and the positive minor-unit price check. The restrictive delete
+reported SQLSTATE `23001` on this server. The fixture used a reduced schema and was removed with its container.
+Prisma migration generation and feature-level behavior remain in their implementation PRs.
