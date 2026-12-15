@@ -78,6 +78,7 @@ jobs:
           pnpm --filter api exec node test/session-postgres.mjs
           pnpm --filter api exec node test/password-postgres.mjs
           pnpm --filter api exec node test/profile-postgres.mjs
+          pnpm --filter api exec node test/staff-postgres.mjs
           docker compose down
           docker compose up --wait db
           pnpm --filter api exec node test/postgres-foundation.mjs
