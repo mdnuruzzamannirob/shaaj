@@ -21,6 +21,7 @@ model User {
   emailVerifiedAt DateTime?   @map("email_verified_at") @db.Timestamptz(3)
   customer        Customer?
   tokens          AuthToken[]
+  sessions        Session[]
 
   @@map("users")
 }
@@ -46,4 +47,19 @@ model AuthToken {
 
   @@index([userId, purpose])
   @@map("auth_tokens")
+}
+
+model Session {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  user          User      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  tokenHash     String    @unique @map("token_hash") @db.Text
+  audience      String    @db.Text
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(3)
+  mfaVerifiedAt DateTime? @map("mfa_verified_at") @db.Timestamptz(3)
+
+  @@index([userId, audience])
+  @@index([expiresAt])
+  @@map("sessions")
 }
