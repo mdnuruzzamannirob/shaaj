@@ -23,3 +23,7 @@ ALTER TABLE "privileged_approvals" ADD CONSTRAINT "privileged_approvals_approved
 ALTER TABLE "privileged_approvals"
     ADD CONSTRAINT "privileged_approvals_separate_actor"
     CHECK ("approved_by" IS NULL OR "approved_by" <> "requested_by");
+
+ALTER TABLE "privileged_approvals"
+    ADD CONSTRAINT "privileged_approvals_approved_actor_required"
+    CHECK ("status" <> 'approved' OR "approved_by" IS NOT NULL);
