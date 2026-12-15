@@ -299,8 +299,7 @@ OpenAPI. Public default 24, bounded admin pagination; no arbitrary unbounded exp
 date filters interpret Asia/Dhaka start-inclusive/end-exclusive periods. Money is string-encoded integer minor units
 (e.g. `"196000"` ), not a decimal BDT amount or floating point. Parse and validate integer string range; no JSON
 BigInt. No client total is authoritative. Distinguish order number, resource UUID, provider reference and operation
-identity. Convert `:id` notation to `{id}` in OpenAPI, without changing route semantics. Document request correlation
-and redaction; exact header name/propagation remains open.
+identity. Convert `:id` notation to `{id}` in OpenAPI, without changing route semantics. Apply the request ID and redaction rules in [section 2.4](#24-responses-errors-and-asynchronous-outcomes).
 
 IDs are UUIDs unless an explicitly public slug, order number, external reference, operation identity or illustrative
 placeholder is intended. Quantity is an integer, money an integer minor-unit string, time an ISO 8601 instant, and
@@ -308,7 +307,7 @@ enumerations allowlisted. Path IDs, query filters, cookie audience, CSRF proof a
 part of the input even when not repeated. No raw database entity serialization; response fields must be explicitly
 allowlisted. Request bodies are logical inputs (not approved JSON field names). GETs have no body or business side
 effects. For private responses use no shared cache; public caching must not make availability or policy version stale.
-Exact cursor envelope, request ID header, conditional-write schema, default errors per operation and DTO names must be
+Exact cursor envelope, conditional-write schema, default errors per operation and DTO names must be
 decided and checked before implementing that slice.
 
 Each operation below lists method-specific logical input/output, candidate success status, access mapping, relevant
@@ -341,6 +340,36 @@ enum values and forbidden fields. Examples illustrate business flow and are not 
   tokens or credentials. Health routes return minimal status only.
 
 ### 2.4 Responses, errors and asynchronous outcomes
+
+The foundation exposes `GET /api/v1/health` as a liveness check. It returns HTTP 200 with `application/json` and
+a single required field, `{"status":"ok"}`. PostgreSQL readiness is verified separately. The existing `GET /`
+returns the starter greeting. Versioned operations return their documented JSON shape directly. HTTP 204 has an empty body.
+
+The API creates a UUID for each request, sends it as `X-Request-Id`, and uses the same ID in the problem body and
+server error log. It assigns its own ID regardless of the incoming header value. Server error logs include the status,
+problem code and correlation ID. They omit exception text, stack traces, and request data.
+
+Errors use [Problem Details](https://www.rfc-editor.org/rfc/rfc9457.html) with `application/problem+json` and
+`Cache-Control: no-store`.
+
+| Field | Presence | Meaning |
+| --- | --- | --- |
+| `type` | Required | Stable `urn:shaaj:problem:<kebab-case-code>` URI |
+| `title` | Required | Safe, human-readable summary |
+| `status` | Required | Numeric HTTP status, matching the response |
+| `code` | Required | Stable machine-readable problem code |
+| `requestId` | Required | UUID matching `X-Request-Id` |
+| `detail` | Optional per feature contract | Reviewed safe explanation |
+| `errors` | Optional per feature contract | Reviewed field issues, each with a field and machine-readable code |
+
+Declare server-side parsers or validation schemas for every input-bearing route. Use Nest's built-in parameter pipes
+for simple formats and a reviewed Standard Schema for structured DTOs. Check types, bounds and allowlisted fields
+before business processing. Invalid inputs return 400 `BAD_REQUEST`; denied access returns 403 `FORBIDDEN`;
+unexpected errors return 500 `INTERNAL_ERROR`. HTTP contract tests exercise a test-only guard for denial. Unmapped
+4xx and 5xx statuses use `REQUEST_FAILED` and `SERVER_ERROR` respectively. Feature contracts define the exact
+success DTOs, the domain problem codes, and whether either optional field is exposed.
+
+The stock feature uses the following proposed problem example.
 
 ```text
 {
@@ -3445,9 +3474,11 @@ contracts under `packages/contracts`; avoid handwritten duplicate wire models. P
 schema lint, JSON example validation, client generation and type checks in CI; compare changes against previous
 contract, reject unreviewed breaking changes. Document compatible additive changes and require change impact
 review/versioning for incompatible semantics. Use URI `/api/v1`; exact health exposure remains deployment decision.
-Never publish sensitive example credentials or private evidence. Executable OpenAPI, generated clients and contract
-test results do not yet exist. Exact DTOs and security scheme need implementation and owner review, with candidate
-endpoints and grants disabled until approved.
+Never publish sensitive example credentials or private evidence. The current shared HTTP contract is exercised with
+Supertest. For each accepted feature schema, generate the client deterministically with pinned tooling, regenerate
+and compare the output in CI, and compile a real consumer against it. Include shared problem and request ID schemas
+and test the accepted examples against the API. Domain DTOs and security schemes need owner review before schema
+publication. Candidate endpoints and grants remain disabled until approved.
 
 Document deprecations with affected operation IDs, replacement contract, consumers and removal condition before
 changing a published interface. Breaking semantics require reviewed version/change impact; additive fields still
@@ -3689,7 +3720,7 @@ endpoint. Candidate paths below are proposals; permission approval and exact met
 | API-A38 | High | Reports mix sales and cash and unbounded exports | CR-008, event timestamps, Asia/Dhaka period, explicit export permission, CSV safe fields; S/C. |
 | API-A39 | High | HTTP problem code catalog and async semantics incomplete | Define per-operation status and codes, field errors, correlation, sanitized provider error, no misleading accepted-as-complete. |
 | API-A40 | High | Health/readiness disclosure and rate limits not finalized | Minimal health response and deployment access policy, no internal diagnostics to public; Security Design/operations. |
-| API-A41 | High | No executable OpenAPI or compatibility/contract evidence | SPIKE-001, generate versioned spec from implemented DTOs, lint and contract tests; no fake generated clients. |
+| API-A41 | High | Feature OpenAPI and client compatibility evidence pending | SPIKE-001, generate versioned spec from implemented DTOs, lint and contract tests; no fake generated clients. |
 | API-A42 | High | Audit and history can be exposed or rewritten via generic CRUD | Scoped immutable business event history, redaction, no silent delete/edit; explicit commands only. |
 | API-A43 | High | Delivery serviceability and working-day calendar incomplete | EP-G06, DB-A43; use approved configurable defaults, no invented zone or commercial rules. |
 | API-A44 | High | Error-rate/latency targets and deployment contracts untested | Verify SRS workload and NFR-002/003/004/005, SPIKE-008, no performance claim. |

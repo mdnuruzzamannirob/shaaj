@@ -16,7 +16,9 @@
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "typecheck": "tsc --noEmit",
+    "prisma:migrate:deploy": "prisma migrate deploy --config prisma7.config.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

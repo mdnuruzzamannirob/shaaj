@@ -121,15 +121,15 @@ scripts live in the repository manifests and lockfile.
 | Stage | Current position | Next evidence |
 | --- | --- | --- |
 | Phases 01–07 — initiation through planning | 21 foundational documents approved at version 1.0 | Resolve slice-specific decisions and complete the design assets and technical proofs needed by implementation |
-| Phase 08 — implementation | Next.js/NestJS scaffolds, workspace, PostgreSQL Compose service, Prisma foundation, starter/configuration tests and CI workflow are present | Implement and verify dependency-ready business slices |
+| Phase 08 — implementation | Next.js/NestJS scaffolds, workspace, PostgreSQL Compose service, Prisma foundation, a shared HTTP contract, migration baseline and CI checks are present | Implement and verify dependency-ready business slices |
 | Phase 09 — testing | Test Plan approved; Test Specifications and Test Report blueprints prepared | Concrete cases, executable suites and build-specific observed results |
 | Phase 10 — deployment | Deployment, operations and release-checklist blueprints prepared | Verified target configuration, deployment, smoke and recovery evidence |
 | Phase 11 — documentation | Foundations complete; developer and staff-guide blueprints prepared | Verified setup instructions and implemented task walkthroughs |
 | Phase 12 — portfolio presentation | Case study and retrospective blueprints prepared | Delivered behavior, attributable work, actual results and lessons |
 
 A public demo, product screenshots and walkthrough are pending implementation. They will be added with the release
-they demonstrate. Current status is based on source/configuration inspection on 12 December 2026; documentation
-preparation does not establish application test results or release acceptance.
+they demonstrate. Review implementation evidence and remaining work in the
+[SHAAJ Development Project](https://github.com/users/mdnuruzzamannirob/projects/4).
 
 ## Quick Start
 
@@ -153,13 +153,19 @@ test -f apps/api/.env || cp apps/api/.env.example apps/api/.env
 ```
 
 ```sh
-docker compose up -d db
+docker compose up --wait db
+pnpm --filter api prisma:migrate:deploy
 pnpm --filter api prisma:generate
 ```
 
 The example configuration connects to local PostgreSQL on port 5433. Its credentials are development values; review
-configuration before targeting another environment. The domain schema is still to be implemented, so these commands
-prepare the current foundation rather than a seeded commerce application.
+configuration before targeting another environment. The foundation migration establishes the namespace and migration
+ledger for feature migrations. Keep `LIVE_TRANSACTIONS_ENABLED=false` in local, test and demo environments. The API
+rejects any explicit value other than `false`.
+
+Use `docker compose down` to stop and remove the local container. The named database volume persists when you run
+`docker compose up --wait db` again. Run `docker compose down --volumes` only for a disposable database you intend to
+erase.
 
 ### Run the applications
 
@@ -176,21 +182,21 @@ pnpm --filter api start:dev
 | Application | Default address | Current behavior |
 | --- | --- | --- |
 | Web | `http://localhost:3000` | Initial Next.js scaffold |
-| API | `http://localhost:4000` | NestJS root greeting; `PORT` can override the port |
+| API | `http://localhost:4000` | NestJS root greeting and `GET /api/v1/health`; `PORT` can override the port |
 
 ### Run repository checks
 
 ```sh
 pnpm lint
+pnpm typecheck
 pnpm test
 pnpm build
 ```
 
-These are declared workspace commands. API test/build tasks generate Prisma Client through Turborepo. Root test
-success does not imply browser or commerce acceptance: the web package currently has no test script, and complete
-domain suites remain to be implemented. A clean-machine run must be recorded separately. The
-[Developer Guide blueprint](docs/09-guides/developer-guide.md) reserves the future verified onboarding and workflow
-guide.
+Turborepo generates Prisma Client before API lint, type checking, tests and build. CI starts both compiled applications
+and checks the migration, transaction probes and data persistence against disposable PostgreSQL. The API's HTTP and
+configuration tests run under `pnpm test`. The web workspace currently contributes lint, type checking, build and
+startup verification.
 
 ## Repository Layout
 
@@ -199,7 +205,7 @@ shaaj/
 ├── apps/
 │   ├── web/                         # Next.js application scaffold
 │   └── api/                         # NestJS application, Prisma and API tests
-├── doc/
+├── docs/
 │   ├── README.md                    # Document register and preparation status
 │   ├── 01-product/                  # Charter, business needs and policies
 │   ├── 02-requirements/             # SRS and traceability
