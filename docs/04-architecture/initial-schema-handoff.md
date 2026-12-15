@@ -115,3 +115,11 @@ verification of the old credential.
 The PostgreSQL check covers known and unknown recovery acknowledgement, wrong-purpose/expired proof,
 concurrent reuse, reset invalidation of sibling proofs, and session revocation after reset or change.
 Public abuse controls and timing evidence, endpoints and BL-079 durable recovery notifications remain open.
+
+## BL-014 own-profile core
+
+The core projects only the customer's ID, email, name and phone. The current customer session selects the
+account. An update permits only name and phone and rechecks the session under row locks before writing.
+Profile changes never update order records. The integration fixture verifies ownership and validation,
+revoked-session denial, and unchanged synthetic order-time contact fields. Verify the actual order
+snapshot through checkout and the HTTP profile contract when its session transport is enabled.
