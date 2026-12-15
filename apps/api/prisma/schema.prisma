@@ -23,6 +23,8 @@ model User {
   staffProfile    StaffProfile?
   tokens          AuthToken[]
   sessions        Session[]
+  roleMemberships UserRole[]    @relation("RoleSubject")
+  rolesGranted    UserRole[]    @relation("RoleGrantor")
 
   @@map("users")
 }
@@ -73,4 +75,47 @@ model StaffProfile {
   status      String @db.Text
 
   @@map("staff_profiles")
+}
+
+model Role {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code        String           @unique @db.Text
+  name        String           @db.Text
+  memberships UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code        String           @unique @db.Text
+  description String           @db.Text
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model UserRole {
+  userId    String @map("user_id") @db.Uuid
+  roleId    String @map("role_id") @db.Uuid
+  grantedBy String @map("granted_by") @db.Uuid
+  user      User   @relation("RoleSubject", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  grantor   User   @relation("RoleGrantor", fields: [grantedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  role      Role   @relation(fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       String     @map("role_id") @db.Uuid
+  permissionId String     @map("permission_id") @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
 }
