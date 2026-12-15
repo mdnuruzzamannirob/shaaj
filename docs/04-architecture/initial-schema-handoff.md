@@ -92,3 +92,14 @@ consumption, expiry, purpose, and rollback when the intent writer fails. Public 
 outage/recovery acceptance remain open until BL-079 supplies the actual delivery path. The test writer exists
 only in the integration check. Password hashing uses the OWASP Argon2id minimum configuration as an initial
 candidate; benchmark the intended deployment before public endpoint activation.
+
+## BL-012 customer session core
+
+The session migration stores only token digests. Customer issuance validates the current verified account and
+customer profile, checks the stored password hash, and rechecks the credential under the account row lock before
+creating a customer-audience session. Resolution checks expiry, current account eligibility and audience.
+Logout revokes only a matching customer session and can be repeated safely.
+
+The PostgreSQL integration check covers verified login, invalid credentials, unverified and disabled accounts,
+revocation, expiry and staff-audience isolation. Cookie transport, abuse controls and the real guest-cart merge
+outcome remain public login acceptance. BL-039 stays outside the current EP-003 implementation scope.
