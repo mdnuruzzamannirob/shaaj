@@ -54,6 +54,12 @@ jobs:
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: pnpm build
 
+      - name: Install Chromium for design-system checks
+        run: pnpm --filter web exec playwright install --with-deps --only-shell chromium
+
+      - name: Verify design-system interactions
+        run: pnpm --filter web test:ui
+
       - name: Smoke test the built applications and configuration
         run: bash .github/scripts/smoke-foundation.sh
 
