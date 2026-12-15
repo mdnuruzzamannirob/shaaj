@@ -123,3 +123,15 @@ account. An update permits only name and phone and rechecks the session under ro
 Profile changes never update order records. The integration fixture verifies ownership and validation,
 revoked-session denial, and unchanged synthetic order-time contact fields. Verify the actual order
 snapshot through checkout and the HTTP profile contract when its session transport is enabled.
+
+## BL-015 staff session boundary
+
+The staff core authenticates active staff separately. Password proof issues a short-lived provisional
+credential that cannot resolve to a staff principal. Successful proof from the injected active-factor
+port retires that credential and issues a fresh MFA-assured session in one PostgreSQL transaction.
+Resolution rechecks staff activity, account state, audience, MFA and revocation.
+
+The PostgreSQL test uses a synthetic factor verifier. It covers invalid and racing challenges, expiry,
+disabled staff, revoked sessions and customer/staff isolation. The runtime factor store, bootstrap,
+recovery and public transport remain gated. An unconfigured verifier or a provisional credential
+does not authorize protected staff operations.
