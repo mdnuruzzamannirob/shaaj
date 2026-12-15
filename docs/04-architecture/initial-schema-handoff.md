@@ -103,3 +103,15 @@ Logout revokes only a matching customer session and can be repeated safely.
 The PostgreSQL integration check covers verified login, invalid credentials, unverified and disabled accounts,
 revocation, expiry and staff-audience isolation. Cookie transport, abuse controls and the real guest-cart merge
 outcome remain public login acceptance. BL-039 stays outside the current EP-003 implementation scope.
+
+## BL-013 password lifecycle core
+
+Recovery looks up an eligible customer without changing the acknowledgement shape. The intended delivery is
+written through the same transactional boundary as the proof. Verified reset and authorized password change
+replace the credential and revoke sessions and outstanding reset proofs together. The database guards proof
+purpose, expiry and consumption. A password change also requires a current customer-audience session and
+verification of the old credential.
+
+The PostgreSQL check covers known and unknown recovery acknowledgement, wrong-purpose/expired proof,
+concurrent reuse, reset invalidation of sibling proofs, and session revocation after reset or change.
+Public abuse controls and timing evidence, endpoints and BL-079 durable recovery notifications remain open.
