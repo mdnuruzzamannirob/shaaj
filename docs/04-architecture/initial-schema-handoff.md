@@ -135,3 +135,15 @@ The PostgreSQL test uses a synthetic factor verifier. It covers invalid and raci
 disabled staff, revoked sessions and customer/staff isolation. The runtime factor store, bootstrap,
 recovery and public transport remain gated. An unconfigured verifier or a provisional credential
 does not authorize protected staff operations.
+
+## BL-016 scoped staff authorization
+
+The authorization core intersects an explicit server-side action allowlist with the current staff account,
+MFA session and role associations. It requires a resource/state check inside the same transaction as
+the action. The data-access locks serialize protected effects with current membership and permission
+revocation. The PostgreSQL test observes that an overlapping permission removal waits for an earlier
+authorized transaction and that the next call is denied.
+
+Only synthetic grants are used in the test. Persisted role associations do not activate candidate actions.
+The affected operations still need the owner-approved action matrix, resource-specific policy and public
+MFA acceptance before deployment.
