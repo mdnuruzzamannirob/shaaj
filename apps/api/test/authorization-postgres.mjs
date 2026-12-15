@@ -110,7 +110,7 @@ try {
   console.log('BL-016 core: deny by default, scope/state, MFA/audience and observed revocation serialization passed');
 } finally {
   pause.resolve();
-  await Promise.allSettled([revocation, pendingAccess].filter(Boolean));
+  await Promise.allSettled([revocation ?? Promise.resolve(), pendingAccess ?? Promise.resolve()]);
   try {
     if (roleId) await db.$transaction([
       db.rolePermission.deleteMany({ where: { roleId } }),
