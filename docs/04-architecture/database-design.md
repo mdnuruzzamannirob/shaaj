@@ -2793,6 +2793,9 @@ facts first.
 
 ### 7.2 Migration, recovery and verification
 
+The [initial identity and catalog schema handoff](initial-schema-handoff.md) records I02 physical mappings,
+migration order and the candidate constraint rehearsal.
+
 #### Incremental migration sequence (candidate)
 
 | Increment | Schema work | Gate |

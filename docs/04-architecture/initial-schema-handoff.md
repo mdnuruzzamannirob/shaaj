@@ -56,3 +56,11 @@ Rehearse each migration on an empty database and against the previously applied 
 generated client validation, migration deployment, scoped PostgreSQL checks and application authorization tests
 as separate evidence. The handoff defines mapping and migration order. Production credentials, grants, data
 migrations and feature activation remain with their gated implementation PRs.
+
+## Candidate constraint rehearsal
+
+On a clean disposable PostgreSQL 18.7 database, a synthetic SQL fixture exercised native UUID defaults, normalized
+email uniqueness, restrictive deletion with a referenced proof, purpose-scoped token consumption, expired-token
+rejection and replay, variant option-key uniqueness and the positive minor-unit price check. The restrictive delete
+reported SQLSTATE `23001` on this server. The fixture used a reduced schema and was removed with its container.
+Prisma migration generation and feature-level behavior remain in their implementation PRs.
