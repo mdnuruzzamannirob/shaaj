@@ -80,6 +80,8 @@ jobs:
           pnpm --filter api exec node test/profile-postgres.mjs
           pnpm --filter api exec node test/staff-postgres.mjs
           pnpm --filter api exec node test/authorization-postgres.mjs
+          pnpm --filter api exec node test/approval-postgres.mjs
+          pnpm --filter api exec node test/staff-lifecycle-postgres.mjs
           docker compose down
           docker compose up --wait db
           pnpm --filter api exec node test/postgres-foundation.mjs

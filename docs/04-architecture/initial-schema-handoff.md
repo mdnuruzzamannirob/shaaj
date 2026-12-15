@@ -147,3 +147,16 @@ authorized transaction and that the next call is denied.
 Only synthetic grants are used in the test. Persisted role associations do not activate candidate actions.
 The affected operations still need the owner-approved action matrix, resource-specific policy and public
 MFA acceptance before deployment.
+
+## BL-017 staff lifecycle and approval storage
+
+The approval migration stores action, target and independent actor references. PostgreSQL rejects an
+approved record without an approver and rejects requester self-approval. This storage creates no roles,
+assignments, owner bootstrap or authority to apply an approval.
+
+The staff lifecycle core uses the approved staff lifecycle action family and a mandatory target policy.
+Authorized deactivation and staff-session revocation commit with a transactional audit writer. The
+integration tests verify actor facts, wrong target denial, write rollback when auditing fails, and revoked
+staff access. Separate approval grant/revoke commands and public activation stay gated by the owner
+decisions in [Authorization §6.2](../03-system-analysis/authorization.md#62-privilege-scope-and-concurrency-decisions)
+and by the production audit integration.
