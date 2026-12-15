@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { createHash, randomBytes } from 'node:crypto';
 import type { Prisma, PrismaClient } from '../generated/prisma/client';
 import { hashPassword, isAcceptablePassword } from './password';
+import { normalizeFullName, normalizePhone } from './profile-fields';
 
 const promiseStatus = { status: 'verification_required' } as const;
 const verificationPurpose = 'verify_email';
@@ -24,14 +25,13 @@ export function normalizeEmail(email: string): string {
 
 function normalize(input: RegistrationInput) {
   const email = normalizeEmail(input.email);
-  const fullName = input.fullName.trim().normalize('NFC');
-  const phone = input.phone.trim().replace(/^\+880/, '0');
+  const fullName = normalizeFullName(input.fullName);
+  const phone = normalizePhone(input.phone);
   if (
     email.length > 254 ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-    fullName.length < 1 ||
-    fullName.length > 120 ||
-    !/^01[3-9]\d{8}$/.test(phone) ||
+    !fullName ||
+    !phone ||
     !isAcceptablePassword(input.password)
   ) {
     throw new BadRequestException('Invalid registration input');
