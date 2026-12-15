@@ -14,12 +14,13 @@ datasource db {
 }
 
 model User {
-  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  emailNormalized String      @unique @map("email_normalized") @db.Text
-  passwordHash    String      @map("password_hash") @db.Text
-  status          String      @db.Text
-  emailVerifiedAt DateTime?   @map("email_verified_at") @db.Timestamptz(3)
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  emailNormalized String        @unique @map("email_normalized") @db.Text
+  passwordHash    String        @map("password_hash") @db.Text
+  status          String        @db.Text
+  emailVerifiedAt DateTime?     @map("email_verified_at") @db.Timestamptz(3)
   customer        Customer?
+  staffProfile    StaffProfile?
   tokens          AuthToken[]
   sessions        Session[]
 
@@ -62,4 +63,14 @@ model Session {
   @@index([userId, audience])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+model StaffProfile {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String @unique @map("user_id") @db.Uuid
+  user        User   @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  displayName String @map("display_name") @db.Text
+  status      String @db.Text
+
+  @@map("staff_profiles")
 }
